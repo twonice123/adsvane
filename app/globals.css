@@ -1101,3 +1101,11 @@ body:has(.lp) main{padding-bottom:0!important}
 /* Promotions hidden: the bar only holds the + post button */
 .pbar.pbar-solo{background:none;padding:0;justify-content:flex-end}
 @media (max-width:700px){.pbar.pbar-solo{position:absolute;width:0;height:0;margin:0;overflow:hidden}}
+
+/* Home: round icon shortcuts */
+.lp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.lp-tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:var(--ink-2)}
+.lp-tile-ic{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(20,10,40,.15);transition:transform .15s}
+.lp-tile:active .lp-tile-ic{transform:scale(.93)}
+.lp-tile-t{font-weight:600;font-size:15px;line-height:1.2}
+.lp-tile small{font-size:11.5px;color:var(--ink-3);line-height:1.25;margin-top:-4px}
