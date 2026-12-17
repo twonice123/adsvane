@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/app/components/Logo";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import SignInScreen from "./components/SignInScreen";
@@ -33,9 +34,13 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   if (!me) return <SignInScreen deleted={!!sp.deleted} />;
   // Logged in: one button back to their own page (their business, or their customer page).
   let mine = "/me";
+  let pic: { name: string; url: string | null; focus: string | null } | null = null;
   {
-    const { data } = await supabase.from("businesses").select("id").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
-    if (data) mine = `/dashboard/${data.id}`;
+    const { data } = await supabase.from("businesses").select("id, name, logo_url, logo_focus").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
+    if (data) {
+      mine = `/dashboard/${data.id}`;
+      pic = { name: data.name, url: data.logo_url, focus: data.logo_focus };
+    }
   }
 
   // The home screen is only the logo, Log in / Create account, and the round icons.
@@ -44,7 +49,10 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <header className="home-top">
         <Link href="/" className="logo">Ads<span>Vane</span></Link>
         <nav className="home-acc">
-          <Link href={mine} className="home-btn solid">My account</Link>
+          <Link href={mine} className={`home-btn solid${pic ? " has-pic" : ""}`}>
+            {pic && <Logo name={pic.name} url={pic.url} size="sm" focus={pic.focus} />}
+            My account
+          </Link>
         </nav>
       </header>
       <nav className="lp-tiles home-tiles" aria-label="AdsVane">

@@ -1206,3 +1206,6 @@ footer{background:transparent;border-top-color:#eadff3}
 @keyframes bpIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 .bpage>.pfhead,.bpage>.grid{animation:bpIn .24s ease-out}
 @media (prefers-reduced-motion:reduce){.bpage>.pfhead,.bpage>.grid{animation:none}}
+/* Home: your profile picture at the left of "My account" */
+.home-btn.has-pic{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px}
+.home-btn.has-pic .lg{width:32px;height:32px;font-size:14px;border:2px solid #fff;flex:none;margin:0}
