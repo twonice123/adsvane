@@ -12,6 +12,7 @@ const I = {
   store: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6" /></svg>,
   archive: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" /></svg>,
   saved: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>,
+  explore: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>,
   home: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /></svg>,
   search: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>,
   gear: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>,
@@ -63,7 +64,13 @@ export default function AccountBar() {
         </Link>
       </nav>
       <nav className="bnav" aria-label="Main">
-        <Link href="/" aria-label="Home" className={path === "/" ? "on" : undefined}>{I.home}</Link>
+        <Link
+          href={s?.business ? "/dashboard" : "/me"}
+          aria-label="My page"
+          className={path?.startsWith("/dashboard") || path === "/me" ? "on" : undefined}
+        >
+          {I.home}
+        </Link>
         <Link href="/find" aria-label="Search" className={path?.startsWith("/find") ? "on" : undefined}>{I.search}</Link>
         <button
           type="button"
@@ -81,11 +88,7 @@ export default function AccountBar() {
           {I.bell}
           {unread > 0 && <span className="bnav-n">{unread > 99 ? "99+" : unread}</span>}
         </Link>
-        {s?.business ? (
-          <Link href="/dashboard" aria-label="My business" className={path?.startsWith("/dashboard") ? "on" : undefined}>{I.store}</Link>
-        ) : (
-          <Link href="/me" aria-label="My page" className={path?.startsWith("/me") ? "on" : undefined}>{I.me}</Link>
-        )}
+        <Link href="/explore" aria-label="Explore businesses" className={path?.startsWith("/explore") || path?.startsWith("/b/") ? "on" : undefined}>{I.explore}</Link>
       </nav>
       {s?.bizId && (
         <PhotoUpload
@@ -114,6 +117,7 @@ export default function AccountBar() {
               <button type="button" className="sh-x" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
             </div>
             <Link href="/me">{I.me} My page</Link>
+            <Link href="/explore">{I.explore} Explore businesses</Link>
             <Link href="/dashboard">{I.store} My business</Link>
             <Link href="/notifications">{I.bell} Notifications{unread > 0 && <span className="drawer-n">{unread}</span>}</Link>
             <Link href="/archive">{I.archive} Archive</Link>
