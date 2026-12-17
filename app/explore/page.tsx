@@ -3,11 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import Gallery from "@/app/components/Gallery";
 import { toPosts } from "@/lib/posts";
+import { rankExplore } from "@/lib/explore";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Explore" };
 
-type B = { id: string; owner_id: string; slug: string; name: string; logo_url: string | null };
+type B = { id: string; owner_id: string; slug: string; name: string; logo_url: string | null; category: string };
 type Row = { id: string; business_id: string; url: string; caption: string | null; post_text: string | null; post_id: string | null; position: number | null; view_count: number | null; poster_url: string | null };
 
 // Instagram-style Explore: posts and videos from every other business.
@@ -15,7 +16,7 @@ type Row = { id: string; business_id: string; url: string; caption: string | nul
 export default async function Explore() {
   const supabase = await createClient();
   const me = await getMe(supabase);
-  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url").limit(1000);
+  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url, category").limit(1000);
   const biz = new Map(((bizRows as B[]) || []).filter((b) => b.owner_id !== me?.id).map((b) => [b.id, b]));
   const ids = [...biz.keys()];
   const { data } = ids.length
@@ -29,26 +30,32 @@ export default async function Explore() {
     : { data: [] };
   const rows = (data as Row[]) || [];
 
-  // Keep each post's photos together, then take turns between businesses
-  // (newest first) so scrolling moves from one business to the next.
-  const posts = new Map<string, Row[]>();
+  // What this person opens most (last 3 days, else last 30) and what they've seen.
+  const since = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
+  const [{ data: recent }, { data: seenRows }] = me
+    ? await Promise.all([
+        supabase.from("explore_clicks").select("category, created_at").gte("created_at", since(30)).order("created_at", { ascending: false }).limit(500),
+        supabase.rpc("my_seen_photos", { p_days: 2 }),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const clicks = (recent as { category: string; created_at: string }[]) || [];
+  const today = clicks.filter((c) => c.created_at >= since(3));
+  const likes = new Map<string, number>();
+  for (const c of today.length ? today : clicks) likes.set(c.category, (likes.get(c.category) || 0) + 1);
+  const seen = new Set(((seenRows as { photo_id: string }[]) || []).map((r) => r.photo_id));
+
+  // Keep each post's photos together (lead photo first), then order the posts.
+  const groups = new Map<string, Row[]>();
   for (const r of rows) {
     const k = r.post_id || r.id;
-    if (!posts.has(k)) posts.set(k, []);
-    posts.get(k)!.push(r);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
   }
-  const queues = new Map<string, Row[][]>();
-  for (const g of posts.values()) {
-    const b = g[0].business_id;
-    if (!queues.has(b)) queues.set(b, []);
-    queues.get(b)!.push(g);
-  }
-  const order: Row[] = [];
-  let lists = [...queues.values()];
-  while (lists.length) {
-    for (const q of lists) order.push(...q.shift()!);
-    lists = lists.filter((q) => q.length);
-  }
+  const items = [...groups.values()].map((g) => {
+    g.sort((a, b) => (a.position || 0) - (b.position || 0));
+    return { id: g[0].id, business: g[0].business_id, category: biz.get(g[0].business_id)!.category, rows: g };
+  });
+  const order = rankExplore(items, likes, seen).flatMap((x) => x.rows);
 
   const feed = await toPosts(supabase, order, me?.id || null, (r) => {
     const b = biz.get(r.business_id!)!;
@@ -61,6 +68,7 @@ export default async function Explore() {
       <Gallery
         photos={feed}
         loginNext="/explore"
+        explore
         initial={90}
         empty={<p className="muted">No posts from other businesses yet. Check back soon.</p>}
       />

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // Sound stays on or off for the next video too.
 let soundOn = true;
 
-export default function PostVideo({ src, poster, label, active = true }: { src: string; poster?: string; label: string; active?: boolean }) {
+export default function PostVideo({ src, poster, label, active = true, onTap }: { src: string; poster?: string; label: string; active?: boolean; onTap?: () => void }) {
   const v = useRef<HTMLVideoElement>(null);
   const tap = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [muted, setMuted] = useState(!soundOn);
@@ -65,7 +65,8 @@ export default function PostVideo({ src, poster, label, active = true }: { src: 
           if (tap.current) return;
           tap.current = setTimeout(() => {
             tap.current = null;
-            toggle();
+            if (onTap) onTap();
+            else toggle();
           }, 260);
         }}
         onDoubleClick={() => {

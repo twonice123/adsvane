@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideo } from "@/lib/posts";
 import { useBackClose } from "@/lib/useBackClose";
 import PostVideo from "./PostVideo";
+import { noteClick } from "@/app/explore/actions";
 import { addComment, deletePhoto, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
 export type Post = {
@@ -75,7 +76,10 @@ export default function Gallery({
   loginNext,
   initial = 60,
   empty,
+  explore = false,
 }: {
+  /** Explore page: tapping a post's picture or video opens that business's page */
+  explore?: boolean;
   photos: Post[];
   owner?: boolean;
   loginNext: string;
@@ -102,6 +106,7 @@ export default function Gallery({
   const feedRef = useRef<HTMLDivElement>(null);
   const jumpTo = useRef<number | null>(null);
   const openAt = (i: number) => {
+    if (explore && photos[i]) noteClick(photos[i].biz.slug).catch(() => {});
     jumpTo.current = i;
     setOpen(i);
   };
@@ -112,6 +117,13 @@ export default function Gallery({
     setMenu("menu");
   };
   const [viewers, setViewers] = useState<Viewer[] | null>(null);
+  const tapT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toProfile = (p: Post) => {
+    noteClick(p.biz.slug).catch(() => {});
+    leaving();
+    close();
+    router.push(`/b/${p.biz.slug}`);
+  };
 
   const list = photos.map((p) => ({ ...p, ...mine[p.id] }));
   const n = list.length;
@@ -384,10 +396,23 @@ export default function Gallery({
                     const k = sl + (dx < 0 ? 1 : -1);
                     if (k >= 0 && k < p.pics.length) setSl(k);
                   }}
-                  onDoubleClick={() => p.social && !p.liked && flip("like")}
+                  onClick={(e) => {
+                    if (!explore || isVideo(src) || (e.target as Element).closest("button")) return;
+                    // Wait a moment so a double tap (like) doesn't also open the page.
+                    if (tapT.current) return;
+                    tapT.current = setTimeout(() => {
+                      tapT.current = null;
+                      toProfile(p);
+                    }, 260);
+                  }}
+                  onDoubleClick={() => {
+                    if (tapT.current) clearTimeout(tapT.current);
+                    tapT.current = null;
+                    if (p.social && !p.liked) flip("like");
+                  }}
                 >
                   {isVideo(src) ? (
-                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} />
+                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} />
                   ) : (
                     <img key={src} src={src} alt={p.text || `${p.biz.name} photo`} loading={Math.abs(i - open) < 3 ? "eager" : "lazy"} />
                   )}
