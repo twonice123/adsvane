@@ -8,7 +8,7 @@ import { rankExplore } from "@/lib/explore";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Explore" };
 
-type B = { id: string; owner_id: string; slug: string; name: string; logo_url: string | null; cover_url: string | null; category: string };
+type B = { id: string; owner_id: string; slug: string; name: string; logo_url: string | null; category: string };
 type Row = { id: string; business_id: string; url: string; caption: string | null; post_text: string | null; post_id: string | null; position: number | null; view_count: number | null; poster_url: string | null };
 
 // Instagram-style Explore: posts and videos from every other business.
@@ -16,7 +16,7 @@ type Row = { id: string; business_id: string; url: string; caption: string | nul
 export default async function Explore() {
   const supabase = await createClient();
   const me = await getMe(supabase);
-  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url, cover_url, category").limit(1000);
+  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url, category").limit(1000);
   const biz = new Map(((bizRows as B[]) || []).filter((b) => b.owner_id !== me?.id).map((b) => [b.id, b]));
   const ids = [...biz.keys()];
   const { data } = ids.length
@@ -55,14 +55,6 @@ export default async function Explore() {
     g.sort((a, b) => (a.position || 0) - (b.position || 0));
     return { id: g[0].id, business: g[0].business_id, category: biz.get(g[0].business_id)!.category, rows: g };
   });
-  // Businesses that haven't posted yet still show, with their cover (or profile) picture.
-  const posted = new Set(rows.map((r) => r.business_id));
-  for (const b of biz.values()) {
-    const url = b.cover_url || b.logo_url;
-    if (posted.has(b.id) || !url) continue;
-    const row: Row = { id: `pic-${b.id}`, business_id: b.id, url, caption: null, post_text: null, post_id: null, position: 0, view_count: 0, poster_url: null };
-    items.push({ id: row.id, business: b.id, category: b.category, rows: [row] });
-  }
   const order = rankExplore(items, likes, seen).flatMap((x) => x.rows);
 
   const feed = await toPosts(supabase, order, me?.id || null, (r) => {
