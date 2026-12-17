@@ -26,17 +26,25 @@ type Feature = {
 };
 
 export async function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 120) || "";
+  const raw = new URL(req.url).searchParams.get("q")?.trim().slice(0, 120) || "";
+  // The map service doesn't know suite or apartment numbers: look up without them, then add them back.
+  const unitRe = /[,\s]+(?:(?:suite|ste|apt|apartment|unit|bldg|building|fl|floor)\b\.?|#)\s*[\w-]+/i;
+  const unit = raw.match(unitRe)?.[0].replace(/^[,\s]+/, "") || "";
+  const q = raw.replace(unitRe, "").replace(/,\s*(usa|us|united states)\s*$/i, "").trim();
   if (q.length < 3) return NextResponse.json([]);
   // Prefer places near the visitor (Vercel tells us their rough location).
   const lat = Number(req.headers.get("x-vercel-ip-latitude"));
   const lon = Number(req.headers.get("x-vercel-ip-longitude"));
   const near = lat && lon ? `&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&zoom=9&location_bias_scale=0.3` : "";
-  const url = `${PHOTON}?q=${encodeURIComponent(q)}&limit=10&lang=en&bbox=-171,18,-66,72${near}`;
-  try {
+  const ask = async (text: string) => {
+    const url = `${PHOTON}?q=${encodeURIComponent(text)}&limit=10&lang=en&bbox=-171,18,-66,72${near}`;
     const res = await fetch(url, { headers: { "User-Agent": "AdsVane/1.0 (local business directory)" }, next: { revalidate: 86400 } });
-    if (!res.ok) return NextResponse.json([]);
-    const data = (await res.json()) as { features?: Feature[] };
+    return res.ok ? ((await res.json()) as { features?: Feature[] }) : { features: [] };
+  };
+  try {
+    let data = await ask(q);
+    // A full address with ZIP sometimes finds nothing; try again without the ZIP.
+    if (!data.features?.length && /\d{5}(-\d{4})?$/.test(q)) data = await ask(q.replace(/\s*\d{5}(-\d{4})?$/, ""));
     const seen = new Set<string>();
     const out: Place[] = [];
     for (const f of data.features || []) {
@@ -45,7 +53,8 @@ export async function GET(req: Request) {
       const state = p.state ? STATE_ABBR[p.state.toLowerCase()] || (p.state.length === 2 ? p.state.toUpperCase() : null) : null;
       if (!state) continue;
       const city = p.city || p.town || p.village || p.district || (p.type === "city" ? p.name : null) || null;
-      const street = p.street ? [p.housenumber, p.street].filter(Boolean).join(" ") : p.type === "street" ? p.name || null : null;
+      const base = p.street ? [p.housenumber, p.street].filter(Boolean).join(" ") : p.type === "street" ? p.name || null : null;
+      const street = base && unit && p.housenumber ? `${base} ${unit}` : base;
       const zip = p.postcode ? p.postcode.slice(0, 5) : null;
       const kind: Place["kind"] = p.housenumber && street ? "address" : street ? "street" : p.type === "city" || (!street && city) ? "city" : zip ? "zip" : "place";
       const place = kind === "place" && p.name ? p.name : null;

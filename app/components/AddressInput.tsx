@@ -12,6 +12,7 @@ export default function AddressInput({
   className,
   onPick,
   pickText,
+  onText,
   required,
   autoComplete = "off",
 }: {
@@ -23,6 +24,7 @@ export default function AddressInput({
   className?: string;
   onPick?: (p: Place) => void;
   pickText?: (p: Place) => string;
+  onText?: (v: string) => void;
   required?: boolean;
   autoComplete?: string;
 }) {
@@ -88,6 +90,7 @@ export default function AddressInput({
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         onChange={(e) => {
           setValue(e.target.value);
+          onText?.(e.target.value);
           lookup(e.target.value);
         }}
         onFocus={() => items.length && setOpen(true)}

@@ -25,6 +25,13 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
   const [hasAccount, setHasAccount] = useState(!needAccount);
   const set = (k: keyof typeof b, v: string | boolean) => { setErr(""); setB((x) => ({ ...x, [k]: v })); };
 
+  // Typed or pasted a full address ("123 Main St, Sugar Land, TX 77478")? Fill the boxes from it.
+  function typed(v: string) {
+    const m = v.match(/^\s*(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\.?\s*(\d{5})?(?:-\d{4})?(?:,\s*(?:USA|US|United States))?\s*$/);
+    const st = m && STATES[m[3].toUpperCase()] ? m[3].toUpperCase() : "";
+    setErr("");
+    setB((x) => (m && st ? { ...x, street: m[1].trim(), city: m[2].trim(), state: st, zip: m[4] || x.zip } : { ...x, street: v }));
+  }
   function pick(p: Place) {
     setB((x) => ({ ...x, street: p.street || p.label || x.street, city: p.city || x.city, state: p.state || x.state, zip: p.zip || x.zip }));
   }
@@ -124,7 +131,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
         <div key="s2">
           <div className="fld">
             <label htmlFor="st-street">Street address</label>
-            <AddressInput id="st-street" name="street" defaultValue={b.street} placeholder="Start typing, then pick your address" onPick={pick} pickText={(p) => p.street || p.label} />
+            <AddressInput id="st-street" name="street" defaultValue={b.street} placeholder="Start typing, then pick your address" onPick={pick} onText={typed} pickText={(p) => p.street || p.label} />
           </div>
           <div className="three">
             <div className="fld"><label htmlFor="st-city">City</label><input id="st-city" type="text" value={b.city} onChange={(e) => set("city", e.target.value)} /></div>
