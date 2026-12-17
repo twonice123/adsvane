@@ -58,11 +58,10 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
         </div>
         <div className="si-links">
           <Link className="si-forgot" href={`/forgot${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
-          <Link className="si-create" href="/join?next=%2F">Create account →</Link>
+          <Link className="si-create" href="/signup">Create account →</Link>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
         <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
-        <p className="si-biz">Own a business? <Link href="/signup">Show your business to clients</Link></p>
       </form>
     </div>
   );
