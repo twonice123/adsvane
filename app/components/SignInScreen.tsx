@@ -37,6 +37,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
     <div className="si">
       <header className="si-top">
         <span className="si-logo">Ads<span>Vane</span></span>
+        <p className="si-tag">Find trusted local pros near you</p>
       </header>
       <form className="si-box" onSubmit={submit} noValidate>
         {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of AdsVane.</p>}
@@ -56,8 +57,8 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
           </button>
         </div>
         <div className="si-links">
-          <Link href={`/forgot${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>Forgot password?</Link>
-          <Link href="/join?next=%2F">Create account</Link>
+          <Link className="si-forgot" href={`/forgot${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
+          <Link className="si-create" href="/join?next=%2F">Create account →</Link>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
         <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
