@@ -1,0 +1,68 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { logIn } from "../signup/actions";
+
+// The first screen for people who aren't logged in: sign in, or create an account.
+export default function SignInScreen({ deleted = false }: { deleted?: boolean }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const ready = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && pw.length > 0;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setErr("");
+    setBusy(true);
+    let r: Awaited<ReturnType<typeof logIn>>;
+    try {
+      r = await logIn(email, pw);
+    } catch {
+      r = { error: "We couldn't sign you in. Please try again." };
+    }
+    if (r.ok) {
+      router.refresh();
+      return;
+    }
+    setBusy(false);
+    setErr(r.error || "Please try again.");
+  }
+
+  return (
+    <div className="si">
+      <header className="si-top">
+        <span className="si-logo">Ads<span>Vane</span></span>
+      </header>
+      <form className="si-box" onSubmit={submit} noValidate>
+        {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of AdsVane.</p>}
+        <h1>Sign in</h1>
+        <p className="si-sub">Welcome back to AdsVane</p>
+        <label htmlFor="si-email">Email</label>
+        <input id="si-email" className="si-in" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="si-pw">Password</label>
+        <div className="si-pw">
+          <input id="si-pw" className="si-in" type={show ? "text" : "password"} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+          <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" fill={show ? "none" : "currentColor"} />
+              {show && <path d="M3 3l18 18" />}
+            </svg>
+          </button>
+        </div>
+        <div className="si-links">
+          <Link href={`/forgot${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>Forgot password?</Link>
+          <Link href="/join?next=%2F">Create account</Link>
+        </div>
+        {err && <p className="err" role="alert">{err}</p>}
+        <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
+        <p className="si-biz">Own a business? <Link href="/signup">Show your business to clients</Link></p>
+      </form>
+    </div>
+  );
+}

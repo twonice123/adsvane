@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
+import SignInScreen from "./components/SignInScreen";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,11 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const supabase = await createClient();
   const me = await getMe(supabase);
+  // You need an account before you can use AdsVane: logged-out visitors see the sign-in screen.
+  if (!me) return <SignInScreen deleted={!!sp.deleted} />;
   // Logged in: one button back to their own page (their business, or their customer page).
   let mine = "/me";
-  if (me) {
+  {
     const { data } = await supabase.from("businesses").select("id").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
     if (data) mine = `/dashboard/${data.id}`;
   }
@@ -35,17 +38,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <header className="home-top">
         <Link href="/" className="logo">Ads<span>Vane</span></Link>
         <nav className="home-acc">
-          {me ? (
-            <Link href={mine} className="home-btn solid">My account</Link>
-          ) : (
-            <>
-              <Link href="/login" className="home-btn">Log in</Link>
-              <Link href="/join" className="home-btn solid">Create account</Link>
-            </>
-          )}
+          <Link href={mine} className="home-btn solid">My account</Link>
         </nav>
       </header>
-      {sp.deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of AdsVane.</p>}
       <nav className="lp-tiles home-tiles" aria-label="AdsVane">
         {TILES.map((t) => (
           <Link key={t.label} href={t.href} className="lp-tile">

@@ -1121,3 +1121,26 @@ body:has(.home) main{padding-bottom:0!important}
 .home-btn{padding:9px 14px;border-radius:999px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
 .home-btn.solid{background:var(--brand);color:#fff}
 .home-tiles{margin-top:18px}
+
+/* First screen: sign in (logged-out visitors) */
+body:has(.si)>header.bar,body:has(.si)>footer,body:has(.si) .bnav{display:none!important}
+body:has(.si) main{padding-bottom:0!important}
+.si{min-height:100dvh;background:#faf8f5;display:flex;flex-direction:column}
+.si-top{padding:16px 20px;border-bottom:1px solid #e9e5df}
+.si-logo{font:700 26px Georgia,serif;color:var(--ink)}
+.si-logo span{color:var(--brand)}
+.si-box{width:100%;max-width:440px;margin:auto;padding:40px 24px 60px;display:flex;flex-direction:column}
+.si-box h1{margin:0;font:700 34px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#2a2340}
+.si-sub{margin:8px 0 34px;font-size:17px;color:#5c5668}
+.si-box label{font-size:15px;color:#9a95a3;margin:0 0 10px}
+.si-in{width:100%;box-sizing:border-box;border:0;border-radius:999px;background:#f1efed;padding:17px 20px;font:inherit;font-size:17px;color:var(--ink);outline:none;box-shadow:0 2px 6px rgba(0,0,0,.04);margin-bottom:22px}
+.si-in:focus{box-shadow:0 0 0 2px var(--brand)}
+.si-pw{position:relative}
+.si-pw .si-in{padding-right:56px}
+.si-pw button{position:absolute;right:12px;top:8px;width:40px;height:40px;border:0;background:none;color:#2a2340;cursor:pointer;display:grid;place-items:center}
+.si-links{display:flex;justify-content:space-between;margin:-4px 0 24px}
+.si-links a{color:#2a2340;font-size:16px;text-decoration:none}
+.si-go{width:100%;padding:18px;border:0;border-radius:999px;background:#958fa0;color:#fff;font:600 18px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.si-go.on{background:var(--brand)}
+.si-biz{margin:26px 0 0;text-align:center;font-size:15px;color:#5c5668}
+.si-biz a{color:var(--brand);font-weight:600}
