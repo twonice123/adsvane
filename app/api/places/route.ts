@@ -54,9 +54,12 @@ export async function GET(req: Request) {
       if (!state) continue;
       const city = p.city || p.town || p.village || p.district || (p.type === "city" ? p.name : null) || null;
       const base = p.street ? [p.housenumber, p.street].filter(Boolean).join(" ") : p.type === "street" ? p.name || null : null;
-      const street = base && unit && p.housenumber ? `${base} ${unit}` : base;
+      // The map may know the street but not the house number: keep the number they typed.
+      const typedNo = !p.housenumber && base ? q.match(/^\s*(\d+[A-Za-z]?)\s+\S/)?.[1] : null;
+      const withNo = typedNo ? `${typedNo} ${base}` : base;
+      const street = withNo && unit && (p.housenumber || typedNo) ? `${withNo} ${unit}` : withNo;
       const zip = p.postcode ? p.postcode.slice(0, 5) : null;
-      const kind: Place["kind"] = p.housenumber && street ? "address" : street ? "street" : p.type === "city" || (!street && city) ? "city" : zip ? "zip" : "place";
+      const kind: Place["kind"] = (p.housenumber || typedNo) && street ? "address" : street ? "street" : p.type === "city" || (!street && city) ? "city" : zip ? "zip" : "place";
       const place = kind === "place" && p.name ? p.name : null;
       const label = [place, street, city || p.county, [state, zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       if (!label || seen.has(label)) continue;
