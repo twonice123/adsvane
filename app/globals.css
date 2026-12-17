@@ -1216,3 +1216,5 @@ footer{background:transparent;border-top-color:#eadff3}
   .bar .nav a:not(.bell){display:none}
   .menu-btn{order:2;margin-left:0}
 }
+/* Top bar stays put while the page scrolls under it */
+body>header.bar{position:sticky;top:0;z-index:40}
