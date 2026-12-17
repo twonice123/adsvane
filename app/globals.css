@@ -1153,3 +1153,26 @@ body:has(.si) main{padding-bottom:0!important}
 .si-go:active{transform:scale(.98)}
 .si-biz{margin:22px 0 0;padding-top:18px;border-top:1px solid #f0ebf6;text-align:center;font-size:14.5px;color:#6b6478}
 .si-biz a{color:#c2408f;font-weight:700;text-decoration:none}
+
+/* ===== Site-wide look: same purple-pink as the Sign in screen (Dec 17) ===== */
+:root{--grad:linear-gradient(90deg,#4c3a99,#8a3fb8 55%,#d0468f);--grad-dark:linear-gradient(160deg,#3b2a86 0%,#6a3fb5 45%,#c2408f 100%);--pink:#d0468f}
+html{background:#f6f1fb linear-gradient(180deg,#f3edfc 0%,#faf3f9 55%,#fdf2f8 100%) fixed;min-height:100%}
+body{background:transparent}
+.bar{background:var(--grad-dark);box-shadow:0 4px 18px rgba(59,42,134,.25)}
+.logo span{color:#ffc2e2}
+.nav a{color:#efe6ff}
+h1{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;color:#3b2a86}
+h2{font-family:Inter,system-ui,sans-serif;font-weight:700;color:#3b2a86}
+.card,.row{border:1px solid #eee6f7;border-radius:20px;box-shadow:0 8px 24px rgba(76,58,153,.08)}
+.b,.search button{background:var(--grad);border-radius:999px;box-shadow:0 6px 16px rgba(106,63,181,.3);font-weight:700}
+.b.ghost{background:#fff;color:#6a3fb5;border:1.5px solid #e3d7f5;box-shadow:none}
+.b.danger{box-shadow:none;border-radius:999px}
+.fld input[type=text],.fld input[type=email],.fld input[type=url],.fld input[type=tel],.fld input[type=number],.fld input[type=password],.fld select,.fld textarea,.in,.fld .ac input{border:1.5px solid #ece6f6;border-radius:14px;background:#faf7fd}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.in:focus{outline:0;border-color:#a067d6;box-shadow:0 0 0 4px rgba(160,103,214,.18);background:#fff}
+.fld label,.lbl{color:#4c3a99}
+footer{background:transparent;border-top-color:#eadff3}
+.home-top .logo span{color:var(--pink)}
+.home-btn.solid{background:var(--grad);border-color:transparent;box-shadow:0 6px 16px rgba(106,63,181,.3)}
+.home-btn{border-color:#d9c8f0;color:#6a3fb5;background:#fff}
+.bnav{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top-color:#eadff3}
+.bnav .bnav-plus::before{background:var(--grad)}
