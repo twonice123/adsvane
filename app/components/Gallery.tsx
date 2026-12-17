@@ -118,10 +118,10 @@ export default function Gallery({
   };
   const [viewers, setViewers] = useState<Viewer[] | null>(null);
   const tapT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Stay on the post until their page is ready, then it slides in (no jump back to the grid).
   const toProfile = (p: Post) => {
     noteClick(p.biz.slug).catch(() => {});
     leaving();
-    close();
     router.push(`/b/${p.biz.slug}`);
   };
 
@@ -129,6 +129,18 @@ export default function Gallery({
   const n = list.length;
   const shown = all ? list : list.slice(0, initial);
   const cur = open !== null ? list[open] : null;
+
+  // Explore: load the pages of the post on screen and the next ones ahead of time,
+  // so tapping a post opens the business page straight away.
+  useEffect(() => {
+    if (!explore || open === null) return;
+    const seen = new Set<string>();
+    for (const p of photos.slice(open, open + 3)) {
+      if (seen.has(p.biz.slug)) continue;
+      seen.add(p.biz.slug);
+      router.prefetch(`/b/${p.biz.slug}`, { kind: "full" as never });
+    }
+  }, [explore, open, photos, router]);
 
   // Arrow keys move to the next or previous post on the page.
   const go = useCallback((d: number) => {

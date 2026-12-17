@@ -1202,3 +1202,7 @@ footer{background:transparent;border-top-color:#eadff3}
 .ex{padding-bottom:90px}
 .ex-h{margin:16px 0 12px}
 @media (max-width:700px){.ex .gal{margin-left:-16px;margin-right:-16px}}
+/* A business page slides in, like opening a profile in a social app */
+@keyframes bpIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.bpage>.pfhead,.bpage>.grid{animation:bpIn .24s ease-out}
+@media (prefers-reduced-motion:reduce){.bpage>.pfhead,.bpage>.grid{animation:none}}

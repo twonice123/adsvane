@@ -87,7 +87,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   };
 
   return (
-    <div className="wrap">
+    <div className="wrap bpage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <p className="muted" style={{ marginTop: 14 }}>
         <Link href="/" style={{ color: "inherit" }}>AdsVane</Link> › <Link href={`/find?where=${encodeURIComponent(biz.city + " " + biz.state)}`} style={{ color: "inherit" }}>{biz.city}, {biz.state}</Link> › {biz.category}
