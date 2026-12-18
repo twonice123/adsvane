@@ -1271,9 +1271,10 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .sp-pic{display:block;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;color:inherit}
 .sp-pic:disabled{cursor:default}
 .sp .lg{box-shadow:none}
-.sp-add{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;border:3px solid #fff;background:#111;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.sp-add .spin{width:14px;height:14px;border-width:2px}
-@media (max-width:600px){.sp-add{width:26px;height:26px;right:4px;bottom:4px}}
+.sp-add{position:absolute;right:8px;bottom:8px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sp-add .spin{width:10px;height:10px;border-width:2px}
+.sp-add svg{width:12px;height:12px}
+@media (max-width:600px){.sp-add{width:18px;height:18px;right:6px;bottom:6px}.sp-add svg{width:11px;height:11px}}
 .sp-msg{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:max-content;max-width:240px;margin:0;font-size:13px;background:#fff;padding:5px 10px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .sv{position:fixed;inset:0;z-index:95;background:#000;display:flex;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .sv-box{position:relative;width:min(100%,calc(100dvh * 9 / 16));height:100dvh;background:#111;color:#fff;overflow:hidden}
