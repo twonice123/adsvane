@@ -29,12 +29,11 @@ export default async function Setup({ params, searchParams }: { params: Promise<
           <h1>Complete your profile</h1>
           <p className="sub">Your account is ready. Add a few details so customers can trust you and reach you.</p>
 
-          <div className="st-pics">
-            <PicFrame businessId={biz.id} kind="cover" url={biz.cover_url} focus={biz.cover_focus} name={biz.name} />
+          <div className="st-pics nocover">
             <div className="st-avatar"><PicFrame businessId={biz.id} kind="logo" url={biz.logo_url} focus={biz.logo_focus} name={biz.name} /></div>
           </div>
 
-          <ProfileSetupForm biz={biz} hasPics={!!biz.logo_url && !!biz.cover_url} />
+          <ProfileSetupForm biz={biz} hasPics={!!biz.logo_url} />
         </div>
       </div>
     );

@@ -5,7 +5,6 @@ import { CATEGORIES, STATES } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import AddressInput from "./AddressInput";
 import { Logo } from "./Logo";
-import { Cover } from "./Cover";
 import PhotoUpload from "@/app/dashboard/[id]/photos/PhotoUpload";
 import FrameEditor from "@/app/dashboard/[id]/FrameEditor";
 import SaveBiz from "./SaveBiz";
@@ -56,11 +55,10 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-// Profile picture and cover photo, at the top of Edit profile.
+// Profile picture, at the top of Edit profile.
 function PhotoSection({ p }: { p: ProfileInfo }) {
   return (
-    <div className="ef-pics">
-      <Cover url={p.cover_url} focus={p.cover_focus} />
+    <div className="ef-pics nocover">
       <div className="ef-avatar">
         <Logo name={p.name} url={p.logo_url} size="xl" focus={p.logo_focus} />
       </div>
@@ -72,18 +70,6 @@ function PhotoSection({ p }: { p: ProfileInfo }) {
           <form action={removePhoto}>
             <input type="hidden" name="business_id" value={p.id} />
             <input type="hidden" name="what" value="logo" />
-            <button className="lnk lnk-bad" type="submit">Remove</button>
-          </form>
-        )}
-      </div>
-      <div className="ef-picrow">
-        <span className="ef-pl">Cover photo</span>
-        <PhotoUpload businessId={p.id} kind="cover" label={p.cover_url ? "Change" : "Add"} className="lnk" wrapClass="inl2" />
-        {p.cover_url && <FrameEditor businessId={p.id} kind="cover" url={p.cover_url} focus={p.cover_focus} className="lnk" />}
-        {p.cover_url && (
-          <form action={removePhoto}>
-            <input type="hidden" name="business_id" value={p.id} />
-            <input type="hidden" name="what" value="cover" />
             <button className="lnk lnk-bad" type="submit">Remove</button>
           </form>
         )}

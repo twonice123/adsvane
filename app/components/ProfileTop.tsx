@@ -6,7 +6,6 @@ import ProfileButtons from "./ProfileButtons";
 // picture and numbers, then name, bio, website and address, then the buttons.
 export default async function ProfileTop({
   biz,
-  cover,
   picture,
   photoCount,
   rating,
@@ -16,7 +15,6 @@ export default async function ProfileTop({
   saved = null,
 }: {
   biz: Business;
-  cover: React.ReactNode;
   picture: React.ReactNode;
   photoCount: number;
   rating: number | null;
@@ -33,8 +31,7 @@ export default async function ProfileTop({
   const site = biz.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
   return (
-    <div className="igp">
-      {cover}
+    <div className="igp nocover">
       <div className="igp-row">
         <div className="igp-pic">{picture}</div>
         <ul className="igp-stats">

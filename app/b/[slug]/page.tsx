@@ -10,7 +10,6 @@ import ProfileTabs from "@/app/components/ProfileTabs";
 import { profileTabs } from "@/app/components/tabIcons";
 import { toPosts } from "@/lib/posts";
 import { memberPosts } from "@/lib/member";
-import { Cover } from "@/app/components/Cover";
 import ProfileTop from "@/app/components/ProfileTop";
 import { getMe } from "@/lib/auth";
 
@@ -66,7 +65,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   // Everything the business has posted shows under Photos, like a social page.
   const photos = [
     ...workPhotos,
-    ...(biz.cover_url ? [{ id: "cover", url: biz.cover_url, caption: "Cover photo" }] : []),
     ...(biz.logo_url && /\/storage\/v1\/object\/public\//.test(biz.logo_url) ? [{ id: "logo", url: biz.logo_url, caption: "Profile picture" }] : []),
   ];
   const posts = await toPosts(supabase, photos, user?.id || null, () => ({ name: biz.name, slug: biz.slug, logo_url: biz.logo_url }));
@@ -95,7 +93,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       <div className="pfhead">
         <ProfileTop
           biz={biz}
-          cover={<Cover url={biz.cover_url} focus={biz.cover_focus} label={`${biz.name} cover photo`} />}
           picture={<Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />}
           photoCount={posts.filter((p) => p.social).length}
           rating={r ? Number(r.rating) : null}
