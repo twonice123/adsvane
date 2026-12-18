@@ -25,7 +25,7 @@ export async function middleware(request: NextRequest) {
   const user = data?.claims?.sub ? { id: String(data.claims.sub) } : null;
 
   const path = request.nextUrl.pathname;
-  const guarded = path.startsWith("/dashboard") || path === "/me" || path === "/notifications" || path === "/archive" || path === "/settings";
+  const guarded = path.startsWith("/dashboard") || path === "/me" || path === "/notifications" || path === "/archive" || path === "/settings" || path.startsWith("/support");
   // Customers create a free account before they search or open business pages.
   // (Review links from a shop's QR code stay open.)
   const browse = path === "/find" || path === "/explore" || path === "/reels" || (path.startsWith("/b/") && !path.endsWith("/review")) || path.startsWith("/u/");
@@ -73,5 +73,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/login", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/support/:path*", "/login", "/auth/:path*"],
 };
