@@ -39,7 +39,7 @@ export default function Privacy() {
       </ul>
       <h3>Information collected automatically</h3>
       <ul>
-        <li><b>Approximate location:</b> your approximate area, based on your device&apos;s location if you allow it or on your internet address, so we can show businesses near you. We do not keep a history of your locations.</li>
+        <li><b>Approximate location:</b> your approximate area, based on your device&apos;s location if you allow it or on your internet address, so we can show you businesses and posts near you, and show businesses&apos; posts to people near them. We do not keep a history of your locations.</li>
         <li><b>Basic technical data:</b> browser type, device type, pages viewed and error logs, used to run and secure the Service.</li>
         <li><b>Cookies:</b> we use only the cookies needed to keep you signed in and to remember simple preferences. We do not use advertising or tracking cookies.</li>
       </ul>

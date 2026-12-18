@@ -28,7 +28,7 @@ function askSpot(): Promise<boolean> {
 const reload = () => location.reload();
 
 // Asks once, in plain words, before the phone's own location prompt.
-function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
+export function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
   const [state, setState] = useState<"hidden" | "ask" | "waiting" | "off">("hidden");
   useEffect(() => {
     if (savedSpot()) return;
@@ -57,7 +57,7 @@ function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
         {state === "off" ? (
           <>
             <h2 id="locask-t">Location is off</h2>
-            <p>Turn on Location in your phone settings to see shops around you and how far away they are.</p>
+            <p>Turn on Location in your phone settings to see shops and posts around you, and so people near you can see your posts.</p>
             <div className="btns">
               <button
                 type="button"
@@ -76,7 +76,7 @@ function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
         ) : (
           <>
             <h2 id="locask-t">Allow Goozio to use your location</h2>
-            <p>We use your location to find shops around you and show how many miles away they are.</p>
+            <p>We use your location to show you shops and posts near you, and to show your business and its posts to people around you.</p>
             <div className="btns">
               <button
                 type="button"
