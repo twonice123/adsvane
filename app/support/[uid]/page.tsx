@@ -20,7 +20,7 @@ export default async function SupportThread({ params }: { params: Promise<{ uid:
   const t = ((data as T[]) || []).find((x) => x.user_id === uid);
   return (
     <div className="wrap narrow sc-wrap">
-      <Chat userId={uid} me={me.id} staff title={t?.label || "Member"} back="/support" />
+      <Chat userId={uid} me={me.id} staff title={t?.label || "Member"} back="/support/inbox" />
     </div>
   );
 }

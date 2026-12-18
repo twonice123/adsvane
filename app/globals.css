@@ -1355,3 +1355,18 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .sc-pick p{flex-basis:100%;margin:0;font-size:13.5px;color:var(--ink-2,#555)}
 .sc-pick a{color:#c2408f;font-weight:700}
 .si-topic{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;color:#4c3a99;background:#f1eafb;border-radius:999px;padding:1px 8px;margin:2px 0}
+.sc-bot{display:block;font-size:11.5px;font-weight:700;color:#c2408f;margin-bottom:2px}
+.sc-acct{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+.sc-acct .sc-tag{align-self:flex-start}
+.sc-acct-opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+.sc-acct-opt:active{transform:scale(.98);background:#f7f2fd}
+.sc-acct-opt b{display:block;font-size:15px}
+.sc-acct-opt small{display:block;color:var(--ink-3);font-size:13px;word-break:break-all}
+.sc-acct-form{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.sc-acct-form label{font-size:13.5px;font-weight:600;color:#4c3a99}
+.sc-acct-form input{border:1.5px solid #ece6f6;border-radius:999px;background:#f7f4fc;padding:12px 16px;font:inherit;font-size:16px;outline:none}
+.sc-acct-form input:focus{border-color:#a067d6;background:#fff}
+.sc-acct-form .cm-send{align-self:flex-end}
+.sc-about{display:block;font-size:12px;color:var(--ink-3);margin-bottom:4px;word-break:break-all}
+.sc-msg.me .sc-about{color:rgba(255,255,255,.85)}
+.sc-pick .sc-about{display:inline;margin:0}

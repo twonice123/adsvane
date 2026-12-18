@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import { TOPICS, topicByTitle, type Topic } from "@/lib/support-topics";
 
-type Msg = { id: string; body: string; from_staff: boolean; created_at: string; topic: string | null };
+type Msg = { id: string; body: string; from_staff: boolean; created_at: string; topic: string | null; auto?: boolean; about_email?: string | null };
 
 const time = (t: string) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const day = (t: string) => new Date(t).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 
 // One support conversation. Members see "Goozio support" on the other side;
 // staff (staff=true) see the member. New messages show within a few seconds.
-export default function Chat({ userId, me, staff, title, back }: { userId: string; me: string; staff: boolean; title: string; back?: string }) {
+export default function Chat({ userId, me, staff, title, back, email = "" }: { userId: string; me: string; staff: boolean; title: string; back?: string; email?: string }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -21,12 +21,18 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
   // Members pick what their question is about before writing.
   const [picking, setPicking] = useState(false);
   const [topic, setTopic] = useState<Topic | null>(null);
+  // Which account the question is about (asked after the topic, like Meta's help center).
+  const [acct, setAcct] = useState<string | null>(null);
+  const [other, setOther] = useState(false);
+  const [otherEmail, setOtherEmail] = useState("");
+  const asking = !staff && !!topic && acct === null;
 
+  const reload = useRef<() => void>(() => {});
   useEffect(() => {
     const sb = browserClient();
     let live = true;
     const load = async () => {
-      const { data } = await sb.from("support_messages").select("id, body, from_staff, created_at, topic").eq("user_id", userId).order("created_at", { ascending: true }).limit(500);
+      const { data } = await sb.from("support_messages").select("id, body, from_staff, created_at, topic, auto, about_email").eq("user_id", userId).order("created_at", { ascending: true }).limit(500);
       if (live && data) {
         setMsgs((old) => {
           if (old === null && !staff && data.length === 0) setPicking(true);
@@ -35,6 +41,7 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
       }
     };
     load();
+    reload.current = () => setTimeout(load, 700);
     const t = setInterval(() => document.visibilityState === "visible" && load(), 3000);
     return () => {
       live = false;
@@ -57,14 +64,16 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
     setErr("");
     const { data, error } = await browserClient()
       .from("support_messages")
-      .insert({ user_id: userId, sender: me, from_staff: staff, body: body.slice(0, 2000), topic: staff ? null : topic?.title ?? null })
-      .select("id, body, from_staff, created_at, topic")
+      .insert({ user_id: userId, sender: me, from_staff: staff, body: body.slice(0, 2000), topic: staff ? null : topic?.title ?? null, about_email: staff ? null : acct || null })
+      .select("id, body, from_staff, created_at, topic, auto, about_email")
       .single();
     setSending(false);
     if (error || !data) return setErr("Couldn't send. Please try again.");
     setText("");
     setTopic(null);
+    setAcct(null);
     setMsgs((m) => [...(m || []), data as Msg]);
+    if (!staff) reload.current();
   }
 
   let lastDay = "";
@@ -89,7 +98,7 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
             <ul>
               {TOPICS.map((t) => (
                 <li key={t.title}>
-                  <button type="button" onClick={() => { setTopic(t); setPicking(false); }}>
+                  <button type="button" onClick={() => { setTopic(t); setAcct(null); setOther(false); setOtherEmail(""); setPicking(false); }}>
                     <span className="sc-ti" aria-hidden="true">{t.icon}</span>
                     <span><b>{t.title}</b><small>{t.sub}</small></span>
                     <span className="sc-chev" aria-hidden="true">›</span>
@@ -98,6 +107,40 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
               ))}
             </ul>
             {msgs && msgs.length > 0 && <button type="button" className="sc-cancel" onClick={() => setPicking(false)}>Back to chat</button>}
+          </div>
+        ) : asking ? (
+          <div className="sc-acct">
+            <span className="sc-tag">{topic!.icon} {topic!.title}</span>
+            <b className="sc-topics-h">Which account is this about?</b>
+            <span className="muted">This helps our agent find the right account.</span>
+            {email && (
+              <button type="button" className="sc-acct-opt" onClick={() => setAcct(email)}>
+                <span className="sc-ti" aria-hidden="true">👤</span>
+                <span><b>This account</b><small>{email}</small></span>
+                <span className="sc-chev" aria-hidden="true">›</span>
+              </button>
+            )}
+            {!other ? (
+              <button type="button" className="sc-acct-opt" onClick={() => setOther(true)}>
+                <span className="sc-ti" aria-hidden="true">✉️</span>
+                <span><b>A different account</b><small>Enter the email on that account</small></span>
+                <span className="sc-chev" aria-hidden="true">›</span>
+              </button>
+            ) : (
+              <form
+                className="sc-acct-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = otherEmail.trim();
+                  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) setAcct(v.toLowerCase());
+                }}
+              >
+                <label htmlFor="sc-oe">Email on that account</label>
+                <input id="sc-oe" type="email" inputMode="email" autoComplete="email" autoFocus value={otherEmail} onChange={(e) => setOtherEmail(e.target.value)} placeholder="name@example.com" />
+                <button type="submit" className="cm-send" disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otherEmail.trim())}>Continue</button>
+              </form>
+            )}
+            <button type="button" className="sc-cancel" onClick={() => { setTopic(null); setPicking(true); }}>Pick a different problem</button>
           </div>
         ) : msgs === null ? (
           <p className="muted sc-empty">Loading…</p>
@@ -116,7 +159,9 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
               <div key={m.id}>
                 {show && <p className="sc-day">{d}</p>}
                 <div className={`sc-msg${mine ? " me" : ""}`}>
+                  {m.auto && <span className="sc-bot">Goozio assistant</span>}
                   {m.topic && <span className="sc-tag">{topicByTitle(m.topic)?.icon} {m.topic}</span>}
+                  {m.about_email && <span className="sc-about">Account: {m.about_email}</span>}
                   <p>{m.body}</p>
                   <small>{time(m.created_at)}</small>
                 </div>
@@ -126,16 +171,17 @@ export default function Chat({ userId, me, staff, title, back }: { userId: strin
         )}
         <div ref={end} />
       </div>
-      {topic && !picking && (
+      {topic && !picking && !asking && (
         <div className="sc-pick">
           <span className="sc-tag">{topic.icon} {topic.title}</span>
+          {acct && <span className="sc-about">{acct}</span>}
           <button type="button" aria-label="Change topic" onClick={() => setPicking(true)}>Change</button>
           {msgs && msgs.length > 0 && <p>{topic.ask}</p>}
           {topic.tip && <p>{topic.tip.text} <Link href={topic.tip.href}>{topic.tip.link}</Link></p>}
         </div>
       )}
       {err && <p className="err sc-err" role="alert">{err}</p>}
-      {!picking && <form className="cm-say sc-say" onSubmit={send}>
+      {!picking && !asking && <form className="cm-say sc-say" onSubmit={send}>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
