@@ -41,7 +41,6 @@ export default async function Manage({ params, searchParams }: { params: Promise
     memberPosts(supabase, user!.id, "reposts", user!.id),
     memberPosts(supabase, user!.id, "saved", user!.id),
   ]);
-  const address = [biz.street, biz.city, `${biz.state} ${biz.zip || ""}`.trim()].filter(Boolean).join(", ");
   const photos = (photoRows as Photo[]) || [];
   const posts = await toPosts(supabase, photos, user!.id, () => ({ name: biz.name, slug: biz.slug, logo_url: biz.logo_url }));
   const running = ((promos as Promotion[]) || []).find(isRunning);
@@ -98,20 +97,6 @@ export default async function Manage({ params, searchParams }: { params: Promise
             />
           </div>
 
-
-          <section className="card tabp" data-p="contact" id="contact">
-            <h2>Contact details</h2>
-            <p className="sub">This is how customers reach you from your page.</p>
-            <div className="review"><b>Phone</b><p>{biz.phone || <span className="muted">Not added</span>}</p></div>
-            <div className="review"><b>Email</b><p>{biz.contact_email || <span className="muted">Not added</span>}</p></div>
-            <div className="review"><b>Website</b><p>{biz.website || <span className="muted">Not added</span>}</p></div>
-            <div className="review"><b>Address</b><p>{biz.show_address && biz.street ? address : `${biz.city}, ${biz.state}`}</p></div>
-            <div className="btns" style={{ marginTop: 12 }}>
-              <Link className="b" href={`/dashboard/${id}/edit`}>Hours, services &amp; social links</Link>
-              <Link className="b ghost" href={`/b/${biz.slug}`}>View my page</Link>
-              <Link className="b ghost" href="/dashboard">All my businesses</Link>
-            </div>
-          </section>
 
           <section className="card tabp" data-p="reviews" id="reviews">
             <h2>Recent reviews</h2>
