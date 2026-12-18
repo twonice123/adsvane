@@ -13,7 +13,6 @@ export const TAB_ICONS = {
 export function profileTabs(withSaved: boolean) {
   return [
     { key: "photos", label: "Photos", icon: TAB_ICONS.photos },
-    { key: "contact", label: "Contact", icon: TAB_ICONS.contact },
     { key: "reviews", label: "Reviews", icon: TAB_ICONS.reviews },
     { key: "reposts", label: "Reposts", icon: TAB_ICONS.reposts },
     ...(withSaved ? [{ key: "saved", label: "Saved", icon: TAB_ICONS.saved }] : []),
