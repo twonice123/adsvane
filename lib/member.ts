@@ -40,5 +40,5 @@ export async function memberPosts(supabase: SupabaseClient, who: string, tab: Ta
 
 export async function memberName(supabase: SupabaseClient, who: string) {
   const { data } = await supabase.rpc("member_name", { p_user: who });
-  return (typeof data === "string" && data) || "AdsVane member";
+  return (typeof data === "string" && data) || "Goozio member";
 }

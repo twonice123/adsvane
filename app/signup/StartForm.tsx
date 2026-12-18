@@ -95,7 +95,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
     );
 
   const heads: Record<number, [string, string]> = {
-    1: ["Start with your business name", "This is how customers will find you on AdsVane."],
+    1: ["Start with your business name", "This is how customers will find you on Goozio."],
     2: ["Where is your business?", "Customers nearby will see you first when they search."],
     3: ["Create your login", "You'll use this email and password to sign in and manage your page."],
   };

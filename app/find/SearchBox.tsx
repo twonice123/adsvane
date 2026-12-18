@@ -75,7 +75,7 @@ function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
           </>
         ) : (
           <>
-            <h2 id="locask-t">Allow AdsVane to use your location</h2>
+            <h2 id="locask-t">Allow Goozio to use your location</h2>
             <p>We use your location to find shops around you and show how many miles away they are.</p>
             <div className="btns">
               <button

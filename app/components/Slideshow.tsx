@@ -21,7 +21,7 @@ export default function Slideshow({ slides, interval = 5500 }: { slides: Slide[]
     <section
       className="hero"
       aria-roledescription="carousel"
-      aria-label="AdsVane highlights"
+      aria-label="Goozio highlights"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

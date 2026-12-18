@@ -3,7 +3,7 @@ import { PROMOTIONS_ON } from "@/lib/flags";
 import { COMPANY, UPDATED } from "@/lib/legal";
 import ContactLine from "@/app/components/ContactLine";
 
-export const metadata = { title: "Privacy Policy", description: "How AdsVane collects, uses, shares, keeps and deletes your information, including data from Facebook and Instagram." };
+export const metadata = { title: "Privacy Policy", description: "How Goozio collects, uses, shares, keeps and deletes your information, including data from Facebook and Instagram." };
 
 export default function Privacy() {
   return (
@@ -11,7 +11,7 @@ export default function Privacy() {
       <h1>Privacy Policy</h1>
       <p className="muted">Last updated {UPDATED}</p>
       <p>
-        This Privacy Policy explains how {COMPANY} (&ldquo;AdsVane&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares, keeps and deletes information when you use the AdsVane website at adsvane.vercel.app and any AdsVane app (together, the &ldquo;Service&rdquo;). By using the Service you agree to this policy.
+        This Privacy Policy explains how {COMPANY} (&ldquo;Goozio&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares, keeps and deletes information when you use the Goozio website at adsvane.vercel.app and any Goozio app (together, the &ldquo;Service&rdquo;). By using the Service you agree to this policy.
       </p>
       <nav className="legal-toc" aria-label="On this page">
         <a href="#collect">What we collect</a>
@@ -25,7 +25,7 @@ export default function Privacy() {
       </nav>
 
       <h2>About the Service</h2>
-      <p>AdsVane is a local business directory. Customers create a free account to search for local businesses, save their favorites and leave reviews. Business owners create a free profile, post photos and short videos of their work{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}. Business owners can also connect their own Facebook Page and Instagram professional account so that posts they choose to publish on AdsVane are also published to those accounts.</p>
+      <p>Goozio is a local business directory. Customers create a free account to search for local businesses, save their favorites and leave reviews. Business owners create a free profile, post photos and short videos of their work{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}. Business owners can also connect their own Facebook Page and Instagram professional account so that posts they choose to publish on Goozio are also published to those accounts.</p>
 
       <h2 id="collect">1. Information we collect</h2>
       <h3>Information you give us</h3>
@@ -45,14 +45,14 @@ export default function Privacy() {
       </ul>
 
       <h2 id="meta">2. Data we receive from Facebook and Instagram (Meta)</h2>
-      <p>This section applies only to business owners who choose to connect a Facebook Page or Instagram professional account in AdsVane Settings. Customers never need to connect anything.</p>
+      <p>This section applies only to business owners who choose to connect a Facebook Page or Instagram professional account in Goozio Settings. Customers never need to connect anything.</p>
       <ul>
-        <li><b>What we receive:</b> when you tap Connect and approve access on Facebook or Instagram&apos;s own login screen, we receive the name and ID of the Facebook Pages you choose, the username and ID of the linked Instagram professional account, and an access token that lets AdsVane publish on those accounts on your behalf.</li>
-        <li><b>What we use it for:</b> only to show you which accounts are connected and to publish the photos, videos and captions <i>you</i> choose to share from AdsVane to your own Facebook Page and Instagram account. We never post anything without your action.</li>
+        <li><b>What we receive:</b> when you tap Connect and approve access on Facebook or Instagram&apos;s own login screen, we receive the name and ID of the Facebook Pages you choose, the username and ID of the linked Instagram professional account, and an access token that lets Goozio publish on those accounts on your behalf.</li>
+        <li><b>What we use it for:</b> only to show you which accounts are connected and to publish the photos, videos and captions <i>you</i> choose to share from Goozio to your own Facebook Page and Instagram account. We never post anything without your action.</li>
         <li><b>What we do not do:</b> we do not read your private messages, friends, followers or other personal Facebook or Instagram content. We do not sell, rent or share Meta data with anyone, do not use it for advertising or profiling, and do not combine it with data from other sources.</li>
         <li><b>How it is protected:</b> access tokens are stored encrypted at rest in our database, are never sent to your browser, and can be used only by our server for your own account.</li>
-        <li><b>How long we keep it:</b> until you disconnect, delete your account, or remove AdsVane from your Facebook settings, whichever comes first. Then the token and account details are deleted.</li>
-        <li><b>How to remove access:</b> tap Disconnect in <Link href="/settings">Settings</Link> (deleted immediately), or remove AdsVane in Facebook under Settings &amp; privacy → Settings → Apps and websites, or in Instagram under Settings → Website permissions → Apps and websites. See also our <Link href="/data-deletion">data deletion instructions</Link>.</li>
+        <li><b>How long we keep it:</b> until you disconnect, delete your account, or remove Goozio from your Facebook settings, whichever comes first. Then the token and account details are deleted.</li>
+        <li><b>How to remove access:</b> tap Disconnect in <Link href="/settings">Settings</Link> (deleted immediately), or remove Goozio in Facebook under Settings &amp; privacy → Settings → Apps and websites, or in Instagram under Settings → Website permissions → Apps and websites. See also our <Link href="/data-deletion">data deletion instructions</Link>.</li>
       </ul>
       <p>Our use of information received from Meta follows the Meta Platform Terms and Developer Policies.</p>
 
@@ -70,11 +70,11 @@ export default function Privacy() {
 
       <h2 id="share">4. Who we share information with</h2>
       <ul>
-        <li><b>The public:</b> business profiles, business posts, public reviews (with the reviewer&apos;s first name) and reposts are visible to people using AdsVane.</li>
+        <li><b>The public:</b> business profiles, business posts, public reviews (with the reviewer&apos;s first name) and reposts are visible to people using Goozio.</li>
         <li><b>Service providers</b> who host and run the Service for us under contract: Vercel (website hosting) and Supabase (database, file storage and sign-in).</li>
         <li><b>Meta</b> (Facebook and Instagram), only the posts a business owner chooses to publish to their own connected accounts.</li>
         <li><b>Legal reasons:</b> if required by law, or to protect the rights and safety of our users or the public.</li>
-        <li><b>Business transfers:</b> if AdsVane is merged or sold, information may transfer under this same policy.</li>
+        <li><b>Business transfers:</b> if Goozio is merged or sold, information may transfer under this same policy.</li>
       </ul>
 
       <h2 id="keep">5. How long we keep information</h2>

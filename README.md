@@ -1,9 +1,9 @@
-# AdsVane
+# Goozio
 
 Local business directory. Listing is free; businesses pay only to promote their profile.
 
 - **Customers** find businesses, read reviews, and leave a review from a shop's QR code or link.
-  Posting a review creates their AdsVane account; promo emails are opt-in only.
+  Posting a review creates their Goozio account; promo emails are opt-in only.
 - **Owners** sign in by email link, create their listing, get a printable review QR code,
   and run "Promote profile" campaigns that show as **Sponsored** in search and in customer emails.
 

@@ -36,13 +36,13 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
   return (
     <div className="si">
       <header className="si-top">
-        <span className="si-logo">Ads<span>Vane</span></span>
+        <span className="si-logo">Goo<span>zio</span></span>
         <p className="si-tag">Find trusted local pros near you</p>
       </header>
       <form className="si-box" onSubmit={submit} noValidate>
-        {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of AdsVane.</p>}
+        {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of Goozio.</p>}
         <h1>Sign in</h1>
-        <p className="si-sub">Welcome back to AdsVane</p>
+        <p className="si-sub">Welcome back to Goozio</p>
         <label htmlFor="si-email">Email</label>
         <input id="si-email" className="si-in" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="si-pw">Password</label>

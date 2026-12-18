@@ -12,7 +12,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         {sp.who === "member" ? (
           <>
             <p className="eyebrow">Welcome back</p>
-            <h1 style={{ marginTop: 4 }}>Log in to AdsVane</h1>
+            <h1 style={{ marginTop: 4 }}>Log in to Goozio</h1>
             <p className="sub">Use your email and password. No password yet? Tap &ldquo;Email me a sign-in link&rdquo;.</p>
           </>
         ) : (
@@ -26,11 +26,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <LoginForm next={next} email={sp.email?.slice(0, 200) || ""}  />
         {sp.who === "member" ? (
           <p className="su-alt">
-            New to AdsVane? <Link href={`/join?next=${encodeURIComponent(next)}`}>Create an account</Link>
+            New to Goozio? <Link href={`/join?next=${encodeURIComponent(next)}`}>Create an account</Link>
           </p>
         ) : (
           <p className="su-alt">
-            New to AdsVane? <Link href="/signup">Create your business profile</Link>
+            New to Goozio? <Link href="/signup">Create your business profile</Link>
           </p>
         )}
       </div>

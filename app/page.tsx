@@ -30,7 +30,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const supabase = await createClient();
   const me = await getMe(supabase);
-  // You need an account before you can use AdsVane: logged-out visitors see the sign-in screen.
+  // You need an account before you can use Goozio: logged-out visitors see the sign-in screen.
   if (!me) return <SignInScreen deleted={!!sp.deleted} />;
   // Logged in: one button back to their own page (their business, or their customer page).
   let mine = "/me";
@@ -47,7 +47,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   return (
     <div className="home">
       <header className="home-top">
-        <Link href="/" className="logo">Ads<span>Vane</span></Link>
+        <Link href="/" className="logo">Goo<span>zio</span></Link>
         <nav className="home-acc">
           <Link href={mine} className={`home-btn solid${pic ? " has-pic" : ""}`}>
             {pic && <Logo name={pic.name} url={pic.url} size="sm" focus={pic.focus} />}
@@ -55,7 +55,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </Link>
         </nav>
       </header>
-      <nav className="lp-tiles home-tiles" aria-label="AdsVane">
+      <nav className="lp-tiles home-tiles" aria-label="Goozio">
         {TILES.map((t) => (
           <Link key={t.label} href={t.href} className="lp-tile">
             <span className="lp-tile-ic" style={{ background: t.color }}>{t.icon}</span>

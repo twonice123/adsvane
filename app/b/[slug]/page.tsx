@@ -90,7 +90,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <div className="wrap bpage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <p className="muted" style={{ marginTop: 14 }}>
-        <Link href="/" style={{ color: "inherit" }}>AdsVane</Link> › <Link href={`/find?where=${encodeURIComponent(biz.city + " " + biz.state)}`} style={{ color: "inherit" }}>{biz.city}, {biz.state}</Link> › {biz.category}
+        <Link href="/" style={{ color: "inherit" }}>Goozio</Link> › <Link href={`/find?where=${encodeURIComponent(biz.city + " " + biz.state)}`} style={{ color: "inherit" }}>{biz.city}, {biz.state}</Link> › {biz.category}
       </p>
       <div className="pfhead">
         <ProfileTop
@@ -130,7 +130,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           )}
           <section className="card contact tabp" data-p="contact" id="contact">
             <h2>Contact {biz.name}</h2>
-            <p className="sub">Like what you see? Get in touch directly. AdsVane doesn&apos;t charge you anything.</p>
+            <p className="sub">Like what you see? Get in touch directly. Goozio doesn&apos;t charge you anything.</p>
             <div className="cgrid">
               {tel && (
                 <a className="cbtn" href={`tel:${tel}`}>
@@ -145,7 +145,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
                 </a>
               )}
               {biz.contact_email && (
-                <a className="cbtn" href={`mailto:${biz.contact_email}?subject=${encodeURIComponent("Question from AdsVane")}`}>
+                <a className="cbtn" href={`mailto:${biz.contact_email}?subject=${encodeURIComponent("Question from Goozio")}`}>
                   <span className="cic" aria-hidden="true">@</span>
                   <span><b>Email</b><small>{biz.contact_email}</small></span>
                 </a>

@@ -286,7 +286,7 @@ export default function Gallery({
     const told = () => cur.social && noteShare(cur.id).catch(() => {});
     try {
       if (navigator.share) {
-        await navigator.share({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on AdsVane`, url });
+        await navigator.share({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on Goozio`, url });
         told();
         return;
       }

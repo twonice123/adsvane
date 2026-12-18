@@ -250,7 +250,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
             <h2>{placeMiss ? `No businesses in ${placeLabel} yet` : raw ? "No businesses found for that search" : "No businesses yet"}</h2>
             <p className="sub">
               {raw && "Try fewer words, like “braids near me”, or a nearby city. "}
-              Own a local business? <Link href="/dashboard">List it free on AdsVane</Link>. It takes about five minutes.
+              Own a local business? <Link href="/dashboard">List it free on Goozio</Link>. It takes about five minutes.
             </p>
           </div>
         )}

@@ -11,7 +11,7 @@ export async function geocode(text: string): Promise<Point | null> {
   if (q.length < 3) return null;
   try {
     const res = await fetch(`${PHOTON}?q=${encodeURIComponent(q)}&limit=3&lang=en&bbox=-171,18,-66,72`, {
-      headers: { "User-Agent": "AdsVane/1.0 (local business directory)" },
+      headers: { "User-Agent": "Goozio/1.0 (local business directory)" },
       next: { revalidate: 60 * 60 * 24 * 7 },
     });
     if (!res.ok) return null;

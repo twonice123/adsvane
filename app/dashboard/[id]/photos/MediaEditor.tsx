@@ -968,7 +968,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
                       <button type="button" className="ed-play" onClick={() => listen(x)} aria-label={hear === x.id ? `Stop ${x.title}` : `Listen to ${x.title}`}>{hear === x.id ? "■" : "▶"}</button>
                       <span className="ed-sinfo">
                         <b>{x.title}</b>
-                        <small>{[x.added_name, x.uses ? `${x.uses} post${x.uses === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "AdsVane sound"}</small>
+                        <small>{[x.added_name, x.uses ? `${x.uses} post${x.uses === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "Goozio sound"}</small>
                       </span>
                       <button type="button" className={`ed-chip${music?.soundId === x.id ? " on" : ""}`} onClick={() => pickSound(x)}>{music?.soundId === x.id ? "Added" : "Use"}</button>
                     </li>

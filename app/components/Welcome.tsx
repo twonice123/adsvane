@@ -29,7 +29,7 @@ export default function Welcome() {
     <div className="locask wel" role="dialog" aria-modal="true" aria-labelledby="wel-h" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="locask-box">
         <button type="button" className="wel-x" onClick={close} aria-label="Close">✕</button>
-        <p className="wel-logo">Ads<span>Vane</span></p>
+        <p className="wel-logo">Goo<span>zio</span></p>
         <h2 id="wel-h">Welcome! What would you like to do?</h2>
         <div className="btns">
           <Link href="/find" className="b" onClick={close}>Search for services</Link>

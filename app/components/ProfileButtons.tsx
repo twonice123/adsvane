@@ -279,7 +279,7 @@ export default function ProfileButtons({
               <p className="muted" style={{ margin: 0 }}>{isOwner ? "Add your phone number in Edit profile so customers can call or text you." : "This business hasn't added a phone number yet."}</p>
             )}
             {info.contact_email && (
-              <a className="cbtn" href={`mailto:${info.contact_email}?subject=${encodeURIComponent("Question from AdsVane")}`}>
+              <a className="cbtn" href={`mailto:${info.contact_email}?subject=${encodeURIComponent("Question from Goozio")}`}>
                 <span className="cic" aria-hidden="true">@</span>
                 <span><b>Email</b><small>{info.contact_email}</small></span>
               </a>
