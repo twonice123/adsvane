@@ -10,7 +10,7 @@ export default async function Mfa({ searchParams }: { searchParams: Promise<{ ne
       <div className="card su-card">
         <p className="eyebrow">Two-step login</p>
         <h1 style={{ marginTop: 4 }}>Enter your 6-digit code</h1>
-        <p className="sub">Open your authenticator app (like Google Authenticator) and type the code it shows for AdsVane.</p>
+        <p className="sub">Open your authenticator app (like Google Authenticator) and type the code it shows for Goozio.</p>
         <MfaForm next={next} />
       </div>
     </div>

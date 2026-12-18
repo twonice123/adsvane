@@ -43,7 +43,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <Security />
       <section className="card set-card">
         <h2>Connected accounts</h2>
-        <p className="sub">Post once on AdsVane and share it to your other pages at the same time.</p>
+        <p className="sub">Post once on Goozio and share it to your other pages at the same time.</p>
         {cm?.ok && <p className="ok" role="status">{cm.ok}{sp.ig === "none" ? " (No Instagram was found. Make your Instagram a Professional account linked to this Page, then connect again.)" : ""}</p>}
         {cm?.err && <p className="err" role="alert">{cm.err}</p>}
         {NETS.map((n) => {

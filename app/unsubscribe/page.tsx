@@ -17,7 +17,7 @@ export default async function Unsubscribe({ searchParams }: { searchParams: Prom
         <h1 style={{ marginTop: 0 }}>{ok ? "You're unsubscribed" : "Link not recognized"}</h1>
         <p className="sub">
           {ok
-            ? "You won't get any more promotional emails from AdsVane. Your reviews stay posted."
+            ? "You won't get any more promotional emails from Goozio. Your reviews stay posted."
             : "This unsubscribe link isn't valid. If you keep getting emails, reply to one and we'll remove you."}
         </p>
       </div>

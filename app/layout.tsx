@@ -9,7 +9,7 @@ import NavProgress from "./components/NavProgress";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "AdsVane: find local businesses near you", template: "%s · AdsVane" },
+  title: { default: "Goozio: find local businesses near you", template: "%s · Goozio" },
   description: "Find trusted local businesses, read real reviews from customers, and get featured places near you.",
 };
 
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="bar">
           <div className="wrap">
             <Link href="/" className="logo">
-              Ads<span>Vane</span>
+              Goo<span>zio</span>
             </Link>
             <AccountBar />
           </div>
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <footer>
           <div className="wrap">
-            AdsVane · Free listings for local businesses.{PROMOTIONS_ON && " Paid placements are always labeled Sponsored."} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+            Goozio · Free listings for local businesses.{PROMOTIONS_ON && " Paid placements are always labeled Sponsored."} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
           </div>
         </footer>
       </body>

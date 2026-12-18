@@ -19,7 +19,7 @@ export default function ForgotForm({ email: start }: { email: string }) {
   if (sent)
     return (
       <div className="ok">
-        If <b>{email}</b> has an AdsVane account, a link to reset your password is on its way. Check your inbox (and spam folder).
+        If <b>{email}</b> has an Goozio account, a link to reset your password is on its way. Check your inbox (and spam folder).
       </div>
     );
   return (

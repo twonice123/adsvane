@@ -92,7 +92,7 @@ export default function ReviewForm({ slug, name }: { slug: string; name: string 
       <button className="b" type="submit" disabled={busy} style={{ width: "100%", marginTop: 8 }}>
         {busy ? "Posting…" : "Post review"}
       </button>
-      <p className="muted" style={{ fontSize: 12 }}>Posting creates your free AdsVane account with this email.</p>
+      <p className="muted" style={{ fontSize: 12 }}>Posting creates your free Goozio account with this email.</p>
     </form>
   );
 }

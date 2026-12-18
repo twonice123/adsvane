@@ -38,7 +38,7 @@ export async function GET(req: Request) {
   const near = lat && lon ? `&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&zoom=9&location_bias_scale=0.3` : "";
   const ask = async (text: string) => {
     const url = `${PHOTON}?q=${encodeURIComponent(text)}&limit=10&lang=en&bbox=-171,18,-66,72${near}`;
-    const res = await fetch(url, { headers: { "User-Agent": "AdsVane/1.0 (local business directory)" }, next: { revalidate: 86400 } });
+    const res = await fetch(url, { headers: { "User-Agent": "Goozio/1.0 (local business directory)" }, next: { revalidate: 86400 } });
     return res.ok ? ((await res.json()) as { features?: Feature[] }) : { features: [] };
   };
   try {

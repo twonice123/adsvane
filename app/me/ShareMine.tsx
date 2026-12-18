@@ -12,7 +12,7 @@ export default function ShareMine({ path }: { path: string }) {
         onClick={async () => {
           const url = location.origin + path;
           try {
-            if (navigator.share) return await navigator.share({ title: "My AdsVane page", url });
+            if (navigator.share) return await navigator.share({ title: "My Goozio page", url });
           } catch {
             return;
           }

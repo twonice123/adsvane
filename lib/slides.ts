@@ -17,7 +17,7 @@ export const SLIDES: Slide[] = [
     colors: ["#241b4d", "#5a48a8"],
   },
   {
-    title: "Put your business on AdsVane, free",
+    title: "Put your business on Goozio, free",
     text: "Create your page in five minutes. Get found, get reviews, grow.",
     cta: { label: "Add your business", href: "/dashboard" },
     colors: ["#0d0b12", "#3e2f80"],

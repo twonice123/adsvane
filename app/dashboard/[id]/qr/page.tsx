@@ -18,7 +18,7 @@ export default async function Poster({ params }: { params: Promise<{ id: string 
   const qr = await QRCode.toString(url, { type: "svg", margin: 1 });
   return (
     <div className="wrap narrow" style={{ textAlign: "center", margin: "30px auto" }}>
-      <p className="eyebrow">AdsVane</p>
+      <p className="eyebrow">Goozio</p>
       <h1>Enjoyed your visit to {data.name}?</h1>
       <p className="sub" style={{ fontSize: 20 }}>Scan to leave a quick review</p>
       <div style={{ width: 320, maxWidth: "100%", margin: "0 auto" }} dangerouslySetInnerHTML={{ __html: qr }} />

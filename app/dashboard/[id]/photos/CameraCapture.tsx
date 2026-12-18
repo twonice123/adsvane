@@ -168,7 +168,7 @@ function Blocked({ onRetry, onGallery }: { onRetry: () => void; onGallery: () =>
     <div className="cam-err cam-blocked">
       <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 3l18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
       <h2>Allow your camera</h2>
-      <p>To record here, AdsVane needs your camera and microphone. Turn them on in 4 taps:</p>
+      <p>To record here, Goozio needs your camera and microphone. Turn them on in 4 taps:</p>
       <ol>{steps.map((t) => <li key={t}>{t}</li>)}</ol>
       <button type="button" className="ed-btn cam-retry" onClick={onRetry}>Try again</button>
       <button type="button" className="cam-link" onClick={onGallery}>Choose from gallery instead</button>

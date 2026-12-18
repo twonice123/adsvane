@@ -30,7 +30,7 @@ export default function Security() {
     // Clear any half-finished setup first.
     const { data: list } = await sb.auth.mfa.listFactors();
     for (const f of ((list?.all || []) as { id: string; status: string }[]).filter((x) => x.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `AdsVane ${Date.now()}` });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Goozio ${Date.now()}` });
     setBusy(false);
     if (error || !data) return setMsg({ err: "Couldn't start two-step login. Please try again." });
     setCode("");
