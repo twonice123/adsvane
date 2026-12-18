@@ -1259,3 +1259,8 @@ body:has(.reels)>header.bar .logo,body:has(.reels)>header.bar .nav,body:has(.ree
 /* Dark bottom bar on Reels */
 body:has(.reels) .bnav{background:#000;border-top-color:#1d1d1d;backdrop-filter:none}
 body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
+/* No cover photo: the profile picture sits at the top, like Instagram */
+.igp.nocover .igp-row{margin-top:18px;align-items:center}
+.st-pics.nocover{margin:4px 0 18px;display:flex;justify-content:center}
+.st-pics.nocover .st-avatar{position:static}
+.ef-pics.nocover .ef-avatar{margin-top:4px}

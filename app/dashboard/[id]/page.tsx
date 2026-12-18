@@ -9,7 +9,6 @@ import { Logo } from "@/app/components/Logo";
 import PhotoUpload from "./photos/PhotoUpload";
 import Gallery from "@/app/components/Gallery";
 import { toPosts } from "@/lib/posts";
-import { Cover } from "@/app/components/Cover";
 import CopyLink from "./CopyLink";
 import ScrollTop from "@/app/components/ScrollTop";
 import ProfileTop from "@/app/components/ProfileTop";
@@ -58,7 +57,6 @@ export default async function Manage({ params, searchParams }: { params: Promise
           rating={r ? Number(r.rating) : null}
           reviewCount={r ? r.review_count : 0}
           sponsored={PROMOTIONS_ON && !!running}
-          cover={<Cover url={biz.cover_url} focus={biz.cover_focus} />}
           picture={<Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />}
         />
         <div className={`pbar${PROMOTIONS_ON ? "" : " pbar-solo"}`}>
