@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import StoryPic from "@/app/components/StoryPic";
+import { loadStories } from "@/lib/stories";
 import { AMENITIES, AMENITY_LABEL, DAYS, SOCIAL, STATES, socialLink, socialText, starText, type Business, type Photo, type Review } from "@/lib/data";
 import { ratingsFor, sponsoredIds } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
@@ -67,6 +69,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     ...workPhotos,
     ...(biz.logo_url && /\/storage\/v1\/object\/public\//.test(biz.logo_url) ? [{ id: "logo", url: biz.logo_url, caption: "Profile picture" }] : []),
   ];
+  const stories = await loadStories(supabase, biz.id);
   const posts = await toPosts(supabase, photos, user?.id || null, () => ({ name: biz.name, slug: biz.slug, logo_url: biz.logo_url }));
   const tel = biz.phone ? biz.phone.replace(/[^\d+]/g, "") : "";
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
@@ -93,7 +96,11 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       <div className="pfhead">
         <ProfileTop
           biz={biz}
-          picture={<Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />}
+          picture={
+            <StoryPic businessId={biz.id} name={biz.name} logo={biz.logo_url} isOwner={isOwner} stories={stories}>
+              <Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />
+            </StoryPic>
+          }
           photoCount={posts.filter((p) => p.social).length}
           rating={r ? Number(r.rating) : null}
           reviewCount={r ? r.review_count : 0}
