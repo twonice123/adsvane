@@ -15,7 +15,7 @@ const jpeg = (c: HTMLCanvasElement, q: number) => new Promise<Blob | null>((r) =
 
 // Photos for posts: 1080 wide, cropped to Instagram's shapes (from the middle), compressed.
 // Profile pictures and covers keep their shape and are only made smaller.
-export async function shrinkPhoto(file: File, kind: "gallery" | "logo" | "cover"): Promise<File> {
+export async function shrinkPhoto(file: File, kind: "gallery" | "logo" | "cover" | "story"): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
@@ -33,7 +33,7 @@ export async function shrinkPhoto(file: File, kind: "gallery" | "logo" | "cover"
       w = Math.min(PHOTO_W, sw);
       h = Math.round((w * sh) / sw);
     } else {
-      const max = kind === "logo" ? 640 : 1600;
+      const max = kind === "logo" ? 640 : kind === "story" ? 1920 : 1600;
       const s = Math.min(1, max / Math.max(sw, sh));
       w = Math.round(sw * s);
       h = Math.round(sh * s);

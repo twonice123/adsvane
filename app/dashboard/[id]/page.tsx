@@ -3,6 +3,8 @@ import { PROMOTIONS_ON } from "@/lib/flags";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
+import StoryPic from "@/app/components/StoryPic";
+import { loadStories } from "@/lib/stories";
 import { siteUrl, starText, isRunning, type Business, type Photo, type Promotion, type Review } from "@/lib/data";
 import { ratingsFor } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
@@ -28,6 +30,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
   const { data } = await supabase.from("businesses").select("*").eq("id", id).eq("owner_id", user!.id).maybeSingle();
   if (!data) notFound();
   const biz = data as Business;
+  const stories = await loadStories(supabase, id);
   const { data: paused } = await supabase.rpc("is_paused", { p_user: user!.id });
 
   const [{ data: promos }, { data: reviews }, { data: photoRows }, ratings, reposts, saved] = await Promise.all([
@@ -57,7 +60,11 @@ export default async function Manage({ params, searchParams }: { params: Promise
           rating={r ? Number(r.rating) : null}
           reviewCount={r ? r.review_count : 0}
           sponsored={PROMOTIONS_ON && !!running}
-          picture={<Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />}
+          picture={
+            <StoryPic businessId={biz.id} name={biz.name} logo={biz.logo_url} isOwner stories={stories}>
+              <Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />
+            </StoryPic>
+          }
         />
         <div className={`pbar${PROMOTIONS_ON ? "" : " pbar-solo"}`}>
           {PROMOTIONS_ON && (<>
