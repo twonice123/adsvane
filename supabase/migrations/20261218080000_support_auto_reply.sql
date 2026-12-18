@@ -1,34 +1,38 @@
--- Automatic first answer in Help & support: topic help + "a live agent will join shortly".
--- Sent when a member starts a new question (topic set) or writes after 2 quiet hours.
+-- Help & support, part 2: the Goozio assistant (guided help in the app) hands people to a
+-- live agent or an appeal. This adds what the hand-off carries and the "please hold" reply.
 alter table public.support_messages add column if not exists auto boolean not null default false;
--- The account the question is about (the member's own email, or another account they typed).
+-- The account the question is about (their own email, or another account they typed).
 alter table public.support_messages add column if not exists about_email text check (char_length(about_email) <= 254);
+-- Answers picked in the assistant (e.g. "When: this week · Broke rules: no").
+alter table public.support_messages add column if not exists details text check (char_length(details) <= 500);
+-- 'appeal' = a disabled/restricted page appeal with a photo of their ID in file_path.
+alter table public.support_messages add column if not exists kind text not null default 'message' check (kind in ('message', 'appeal'));
+alter table public.support_messages add column if not exists file_path text check (char_length(file_path) <= 300);
 
+-- Private bucket for ID photos sent with appeals: one folder per member; staff can read all.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('support-files', 'support-files', false, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'])
+on conflict (id) do nothing;
+create policy support_files_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'support-files' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy support_files_read on storage.objects for select to authenticated
+  using (bucket_id = 'support-files' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_support_admin())));
+
+-- "Please hold" answer when someone is handed to a live agent (or sends an appeal).
 create or replace function public.support_auto_reply() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare
-  help text;
 begin
   if new.from_staff then return new; end if;
-  if new.topic is null and exists (
+  if new.topic is null and new.kind = 'message' and exists (
     select 1 from public.support_messages m
     where m.user_id = new.user_id and m.from_staff and m.created_at > now() - interval '2 hours'
   ) then return new; end if;
-  help := case new.topic
-    when 'Page disabled' then 'Pages can be turned off after many reports or when something breaks our rules. If you haven''t already, tell us your business name and we''ll check it for you.'
-    when 'Page restricted' then 'Some features can be limited for a while after unusual activity. Most limits lift on their own within 24 hours.'
-    when 'Forgot password' then 'You can reset it right away: on the sign-in screen tap "Forgot password?" and we''ll email you a link.'
-    when 'Change email' then 'For your safety, an agent will confirm it''s really you before changing the email on your account.'
-    when 'Lost phone or number' then 'No problem. An agent will confirm it''s you and turn off two-step login so you can sign in again.'
-    when 'Account hacked' then 'Please change your password now in ☰ → Settings and turn on two-step login. An agent will review recent changes on your account.'
-    when 'Posting problem' then 'Tip: videos can be up to 15 seconds and stories up to 30 seconds. A stronger connection or reopening the app often fixes stuck uploads.'
-    when 'Business details' then 'You can change most details yourself under My business → Edit profile.'
-    when 'Report a problem' then 'Thank you for letting us know. Our team reviews every report.'
-    else 'Thanks for reaching out to Goozio support.'
-  end;
   insert into public.support_messages (user_id, sender, from_staff, auto, body)
   values (new.user_id, new.user_id, true, true,
-    'Hi, I''m the Goozio assistant. ' || help || ' Please hold on, a live agent will join this chat shortly.');
+    case when new.kind = 'appeal'
+      then 'Thanks, we got your appeal and your ID. Our team will review it and reply in this chat. Please hold on.'
+      else 'Thanks. You''re now in line for a live agent. Please hold on, an agent will join this chat shortly.'
+    end);
   return new;
 end $$;
 
