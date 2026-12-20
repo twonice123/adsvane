@@ -144,7 +144,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
           )}
           <div className="fld">
             <label htmlFor="st-name">Profile name</label>
-            <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Braids by MM" />
+            <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="Profile name" />
             <small className="muted">This is the name customers see on your page.</small>
           </div>
         </div>
