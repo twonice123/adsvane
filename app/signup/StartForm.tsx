@@ -1,21 +1,28 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORIES, STATES } from "@/lib/data";
+import { STATES } from "@/lib/data";
 import AddressInput from "@/app/components/AddressInput";
+import { CAT_ORDER, CAT_TILES, catIcon } from "@/app/components/catTiles";
 import type { Place } from "@/app/api/places/route";
 import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-// Create a business, one short screen at a time:
-// 1. name and type, 2. where it is, 3. email and password (skipped if already logged in).
+type Step = "names" | "password" | "service" | "where";
+
+// Create an account, one short screen at a time:
+// 1. email, name and preferred name, 2. password, 3. pick your service, 4. where you work.
+// Then the profile picture screen (/dashboard/[id]/setup).
+// Already logged in (/dashboard/new): only the preferred name, the service and where.
 export default function StartForm({ needAccount }: { needAccount: boolean }) {
-  const total = needAccount ? 3 : 2;
-  const [step, setStep] = useState(1);
+  const steps: Step[] = needAccount ? ["names", "password", "service", "where"] : ["names", "service", "where"];
+  const [i, setI] = useState(0);
+  const step = steps[i];
   const [b, setB] = useState({ name: "", category: "", street: "", city: "", state: "", zip: "", show_address: true });
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +31,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
   const [confirm, setConfirm] = useState(false);
   const [hasAccount, setHasAccount] = useState(!needAccount);
   const set = (k: keyof typeof b, v: string | boolean) => { setErr(""); setB((x) => ({ ...x, [k]: v })); };
+  const next = () => { setErr(""); setI((n) => Math.min(n + 1, steps.length - 1)); };
 
   // Typed or pasted a full address ("123 Main St, Sugar Land, TX 77478")? Fill the boxes from it.
   function typed(v: string) {
@@ -42,7 +50,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
     try {
       r = await startBusiness(b);
     } catch {
-      r = { error: "Couldn't create your business. Please try again." };
+      r = { error: "Couldn't create your page. Please try again." };
     }
     if (r.id) {
       // A full page load so the menu and bottom bar pick up the new login.
@@ -57,80 +65,130 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
     e.preventDefault();
     setErr("");
     setExists(false);
-    if (step === 1) {
-      if (!b.name.trim()) return setErr("Enter your business name.");
-      if (!b.category) return setErr("Pick what kind of business it is.");
-      return setStep(2);
+    if (step === "names") {
+      if (needAccount) {
+        if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
+        if (!fullName.trim()) return setErr("Enter your name.");
+      }
+      if (!b.name.trim()) return setErr("Enter your preferred name. This is the name people see on your page.");
+      return next();
     }
-    if (step === 2) {
-      if (!b.city.trim()) return setErr("Enter your city.");
-      if (!b.state) return setErr("Pick your state.");
-      if (hasAccount) return finish();
-      return setStep(3);
+    if (step === "password") {
+      if (hasAccount) return next();
+      if (pw.length < 8) return setErr("Use at least 8 characters for your password.");
+      setBusy(true);
+      let r: Awaited<ReturnType<typeof createAccount>>;
+      try {
+        r = await createAccount(email, pw, "/dashboard/new", { fullName, preferredName: b.name });
+      } catch {
+        r = { error: "We couldn't create your account. Please try again." };
+      }
+      setBusy(false);
+      if (r.ok) {
+        setHasAccount(true);
+        return next();
+      }
+      if (r.confirm) return setConfirm(true);
+      if (r.exists) setExists(true);
+      return setErr(r.error || "Please try again.");
     }
-    if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
-    if (pw.length < 8) return setErr("Use at least 8 characters for your password.");
-    setBusy(true);
-    let r: Awaited<ReturnType<typeof createAccount>>;
-    try {
-      r = await createAccount(email, pw);
-    } catch {
-      r = { error: "We couldn't create your account. Please try again." };
+    if (step === "service") {
+      if (!b.category) return setErr("Pick what you do.");
+      return next();
     }
-    if (r.ok) {
-      setHasAccount(true);
-      return finish();
-    }
-    setBusy(false);
-    if (r.confirm) return setConfirm(true);
-    if (r.exists) setExists(true);
-    setErr(r.error || "Please try again.");
+    if (!b.city.trim()) return setErr("Enter your city.");
+    if (!b.state) return setErr("Pick your state.");
+    return finish();
   }
 
   if (confirm)
     return (
       <div className="ok">
-        Almost done. We sent a link to <b>{email}</b>. Tap it to finish creating your account, then add your business.
+        Almost done. We sent a link to <b>{email}</b>. Tap it to finish creating your account.
       </div>
     );
 
-  const heads: Record<number, [string, string]> = {
-    1: ["Start with your business name", "This is how customers will find you on Goozio."],
-    2: ["Where is your business?", "Customers nearby will see you first when they search."],
-    3: ["Create your login", "You'll use this email and password to sign in and manage your page."],
+  const heads: Record<Step, [string, string]> = {
+    names: needAccount
+      ? ["Create your account", "Tell us who you are. Your preferred name is the name people see on your page."]
+      : ["Name your page", "This is the name people see at the top of your page."],
+    password: ["Create a password", "You'll use your email and this password to log in."],
+    service: ["Select your service", "What do you do? Pick the one that fits you best."],
+    where: ["Where do you work?", "People near you will see your page first."],
   };
   const [h, sub] = heads[step];
-  const last = step === total;
+  const last = i === steps.length - 1;
 
   return (
     <form onSubmit={submit} noValidate className="st">
       <div className="st-bar" aria-hidden="true">
-        {Array.from({ length: total }, (_, k) => <span key={k} className={k < step ? "on" : ""} />)}
+        {steps.map((_, k) => <span key={k} className={k <= i ? "on" : ""} />)}
       </div>
-      <p className="st-step">Step {step} of {total}</p>
+      <p className="st-step">Step {i + 1} of {steps.length}</p>
       <h1>{h}</h1>
       <p className="sub">{sub}</p>
 
-      {step === 1 && (
+      {step === "names" && (
         <div key="s1">
+          {needAccount && (
+            <>
+              <div className="fld">
+                <label htmlFor="st-email">Email</label>
+                <input id="st-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(e) => { setErr(""); setEmail(e.target.value); }} />
+              </div>
+              <div className="fld">
+                <label htmlFor="st-full">Your name</label>
+                <input id="st-full" type="text" autoComplete="name" maxLength={120} value={fullName} onChange={(e) => { setErr(""); setFullName(e.target.value); }} placeholder="First and last name" />
+              </div>
+            </>
+          )}
           <div className="fld">
-            <label htmlFor="st-name">Business name</label>
-            <input id="st-name" type="text" maxLength={120} autoFocus value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Braids by MM" />
-          </div>
-          <div className="fld">
-            <label htmlFor="st-cat">What kind of business is it?</label>
-            <select id="st-cat" value={b.category} onChange={(e) => set("category", e.target.value)}>
-              <option value="" disabled>Pick one</option>
-              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
+            <label htmlFor="st-name">Preferred name</label>
+            <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Braids by MM" />
+            <small className="muted">This name shows at the top of your page. It's what customers see.</small>
           </div>
         </div>
       )}
 
-      {step === 2 && (
+      {step === "password" && (
         <div key="s2">
           <div className="fld">
-            <label htmlFor="st-street">Street address</label>
+            <label htmlFor="st-pw">Password</label>
+            <div className="pw">
+              <input id="st-pw" type={show ? "text" : "password"} autoComplete="new-password" autoFocus value={pw} disabled={hasAccount} onChange={(e) => { setErr(""); setPw(e.target.value); }} />
+              <button type="button" className="pw-eye" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>{show ? "Hide" : "Show"}</button>
+            </div>
+            <small className="muted">{hasAccount ? "Your account is created." : "At least 8 characters. Mix letters and numbers to keep it safe."}</small>
+          </div>
+        </div>
+      )}
+
+      {step === "service" && (
+        <div key="s3" className="lp-tiles st-tiles" role="radiogroup" aria-label="Select your service">
+          {CAT_ORDER.map((c) => {
+            const t = CAT_TILES[c];
+            const on = b.category === c;
+            return (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className={`lp-tile${on ? " on" : ""}`}
+                onClick={() => { set("category", c); next(); }}
+              >
+                <span className="lp-tile-ic" style={{ background: t.color }}>{catIcon(t.icon)}</span>
+                <span className="lp-tile-t">{c}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {step === "where" && (
+        <div key="s4">
+          <div className="fld">
+            <label htmlFor="st-street">Street address <span className="muted">(optional)</span></label>
             <AddressInput id="st-street" name="street" defaultValue={b.street} placeholder="Start typing, then pick your address" onPick={pick} onText={typed} pickText={(p) => p.street || p.label} />
           </div>
           <div className="three">
@@ -148,33 +206,20 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
         </div>
       )}
 
-      {step === 3 && (
-        <div key="s3">
-          <div className="fld">
-            <label htmlFor="st-email">Email</label>
-            <input id="st-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div className="fld">
-            <label htmlFor="st-pw">Create a password</label>
-            <div className="pw">
-              <input id="st-pw" type={show ? "text" : "password"} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-              <button type="button" className="pw-eye" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>{show ? "Hide" : "Show"}</button>
-            </div>
-            <small className="muted">At least 8 characters. Mix letters and numbers to keep it safe.</small>
-          </div>
-        </div>
-      )}
-
       {err && (
         <p className="err" role="alert">
           {err} {exists && <Link href={`/login?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/dashboard/new")}`}>Log in</Link>}
         </p>
       )}
       <div className="st-btns">
-        {step > 1 && <button type="button" className="b ghost" onClick={() => { setStep(step - 1); setErr(""); }} disabled={busy}>Back</button>}
-        <button className="b" type="submit" disabled={busy}>
-          {busy ? "Creating…" : last ? (needAccount ? "Create account" : "Create business") : "Next"}
-        </button>
+        {i > 0 && !(hasAccount && needAccount && step === "service") && (
+          <button type="button" className="b ghost" onClick={() => { setI(i - 1); setErr(""); }} disabled={busy}>Back</button>
+        )}
+        {step !== "service" && (
+          <button className="b" type="submit" disabled={busy}>
+            {busy ? (step === "password" ? "Creating…" : "Saving…") : step === "password" && !hasAccount ? "Create account" : "Next"}
+          </button>
+        )}
       </div>
     </form>
   );
