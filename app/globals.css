@@ -1417,3 +1417,4 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .si-flow .st-h2{color:#4c3a99}
 .si-flow .st-tiles .lp-tile-t{color:#3b3350}
 .si-flow .three .fld select{padding:15px 6px 15px 12px;font-size:16px}
+.si-flow .req{color:#e0245e;font-weight:800}

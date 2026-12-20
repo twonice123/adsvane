@@ -14,7 +14,7 @@ async function origin() {
 }
 
 // Create a business owner's login: email, then password. Like Instagram, they're signed in right away.
-export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { fullName?: string; preferredName?: string }): Promise<AuthResult> {
+export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { firstName?: string; lastName?: string; preferredName?: string }): Promise<AuthResult> {
   const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   const p = String(password ?? "");
   if (!EMAIL.test(e)) return { error: "Enter a valid email address." };
@@ -26,7 +26,9 @@ export async function createAccount(email: string, password: string, next = "/da
     password: p,
     options: {
       data: {
-        full_name: String(names?.fullName ?? "").trim().slice(0, 120) || undefined,
+        first_name: String(names?.firstName ?? "").trim().slice(0, 60) || undefined,
+        last_name: String(names?.lastName ?? "").trim().slice(0, 60) || undefined,
+        full_name: `${String(names?.firstName ?? "").trim()} ${String(names?.lastName ?? "").trim()}`.trim().slice(0, 120) || undefined,
         preferred_name: String(names?.preferredName ?? "").trim().slice(0, 120) || undefined,
       },
       emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next.startsWith("/") && !next.startsWith("//") ? next : "/")}`,
