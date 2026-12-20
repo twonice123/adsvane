@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import StartForm from "./StartForm";
 
-export const metadata = { title: "Create your business profile", robots: { index: false } };
+export const metadata = { title: "Create account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function Signup() {
