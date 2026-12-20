@@ -13,9 +13,9 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 type Step = "names" | "password" | "service" | "where";
 
 // Create an account, one short screen at a time:
-// 1. email, name and preferred name, 2. password, 3. pick your service, 4. where you work.
+// 1. email, name and profile name, 2. password, 3. pick your service, 4. where you work.
 // Then the profile picture screen (/dashboard/[id]/setup).
-// Already logged in (/dashboard/new): only the preferred name, the service and where.
+// Already logged in (/dashboard/new): only the profile name, the service and where.
 export default function StartForm({ needAccount }: { needAccount: boolean }) {
   const steps: Step[] = needAccount ? ["names", "password", "service", "where"] : ["names", "service", "where"];
   const [i, setI] = useState(0);
@@ -70,7 +70,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
         if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
         if (!fullName.trim()) return setErr("Enter your name.");
       }
-      if (!b.name.trim()) return setErr("Enter your preferred name. This is the name people see on your page.");
+      if (!b.name.trim()) return setErr("Enter your profile name. This is the name customers see on your page.");
       return next();
     }
     if (step === "password") {
@@ -110,7 +110,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
 
   const heads: Record<Step, [string, string]> = {
     names: needAccount
-      ? ["Create your account", "Tell us who you are. Your preferred name is the name people see on your page."]
+      ? ["Create your account", "Tell us who you are."]
       : ["Name your page", "This is the name people see at the top of your page."],
     password: ["Create a password", "You'll use your email and this password to log in."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
@@ -143,9 +143,9 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
             </>
           )}
           <div className="fld">
-            <label htmlFor="st-name">Preferred name</label>
+            <label htmlFor="st-name">Profile name</label>
             <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Braids by MM" />
-            <small className="muted">This name shows at the top of your page. It's what customers see.</small>
+            <small className="muted">This is the name customers see on your page.</small>
           </div>
         </div>
       )}
