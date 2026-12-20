@@ -9,6 +9,8 @@ import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Red star next to a label: this box must be filled in.
+const req = <span className="req" aria-hidden="true"> *</span>;
 
 type Step = "names" | "password" | "service" | "where";
 
@@ -22,7 +24,8 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
   const step = steps[i];
   const [b, setB] = useState({ name: "", category: "", street: "", city: "", state: "", zip: "", show_address: true });
   const [email, setEmail] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,7 +71,8 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
     if (step === "names") {
       if (needAccount) {
         if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
-        if (!fullName.trim()) return setErr("Enter your name.");
+        if (!first.trim()) return setErr("Enter your first name.");
+        if (!last.trim()) return setErr("Enter your last name.");
       }
       if (!b.name.trim()) return setErr("Enter your profile name. This is the name customers see on your page.");
       return next();
@@ -79,7 +83,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
       setBusy(true);
       let r: Awaited<ReturnType<typeof createAccount>>;
       try {
-        r = await createAccount(email, pw, "/dashboard/new", { fullName, preferredName: b.name });
+        r = await createAccount(email, pw, "/dashboard/new", { firstName: first, lastName: last, preferredName: b.name });
       } catch {
         r = { error: "We couldn't create your account. Please try again." };
       }
@@ -117,7 +121,6 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
     where: ["Where do you work?", "People near you will see your page first."],
   };
   const [h, sub] = heads[step];
-  const last = i === steps.length - 1;
 
   return (
     <form onSubmit={submit} noValidate className="st">
@@ -133,17 +136,21 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
           {needAccount && (
             <>
               <div className="fld">
-                <label htmlFor="st-email">Email</label>
+                <label htmlFor="st-email">Email{req}</label>
                 <input id="st-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(e) => { setErr(""); setEmail(e.target.value); }} />
               </div>
               <div className="fld">
-                <label htmlFor="st-full">Your name</label>
-                <input id="st-full" type="text" autoComplete="name" maxLength={120} value={fullName} onChange={(e) => { setErr(""); setFullName(e.target.value); }} placeholder="First and last name" />
+                <label htmlFor="st-first">First name{req}</label>
+                <input id="st-first" type="text" autoComplete="given-name" maxLength={60} required value={first} onChange={(e) => { setErr(""); setFirst(e.target.value); }} placeholder="First name" />
+              </div>
+              <div className="fld">
+                <label htmlFor="st-last">Last name{req}</label>
+                <input id="st-last" type="text" autoComplete="family-name" maxLength={60} required value={last} onChange={(e) => { setErr(""); setLast(e.target.value); }} placeholder="Last name" />
               </div>
             </>
           )}
           <div className="fld">
-            <label htmlFor="st-name">Profile name</label>
+            <label htmlFor="st-name">Profile name{req}</label>
             <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="Profile name" />
             <small className="muted">This is the name customers see on your page.</small>
           </div>
@@ -153,7 +160,7 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
       {step === "password" && (
         <div key="s2">
           <div className="fld">
-            <label htmlFor="st-pw">Password</label>
+            <label htmlFor="st-pw">Password{req}</label>
             <div className="pw">
               <input id="st-pw" type={show ? "text" : "password"} autoComplete="new-password" autoFocus value={pw} disabled={hasAccount} onChange={(e) => { setErr(""); setPw(e.target.value); }} />
               <button type="button" className="pw-eye" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>{show ? "Hide" : "Show"}</button>
@@ -192,9 +199,9 @@ export default function StartForm({ needAccount }: { needAccount: boolean }) {
             <AddressInput id="st-street" name="street" defaultValue={b.street} placeholder="Start typing, then pick your address" onPick={pick} onText={typed} pickText={(p) => p.street || p.label} />
           </div>
           <div className="three">
-            <div className="fld"><label htmlFor="st-city">City</label><input id="st-city" type="text" value={b.city} onChange={(e) => set("city", e.target.value)} /></div>
+            <div className="fld"><label htmlFor="st-city">City{req}</label><input id="st-city" type="text" value={b.city} onChange={(e) => set("city", e.target.value)} /></div>
             <div className="fld">
-              <label htmlFor="st-state">State</label>
+              <label htmlFor="st-state">State{req}</label>
               <select id="st-state" value={b.state} onChange={(e) => set("state", e.target.value)}>
                 <option value="" disabled>State</option>
                 {Object.keys(STATES).map((s) => <option key={s} value={s}>{s}</option>)}
