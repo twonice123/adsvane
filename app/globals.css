@@ -1389,3 +1389,31 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .st-tiles .lp-tile-ic{width:62px;height:62px}
 .st-tiles .lp-tile-t{font-size:13.5px}
 .st-tiles .lp-tile.on .lp-tile-ic{outline:3px solid var(--brand);outline-offset:3px}
+
+/* Create account steps use the Sign in screen's look (SignupShell) */
+.si-flow{display:block}
+.si-flow .st h1{margin:4px 0 6px;font:800 30px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(90deg,#4c3a99,#c2408f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.si-flow .st .sub{margin:0 0 22px;font-size:16px;color:#6b6478}
+.si-flow .st-step{color:#c2408f}
+.si-flow .st-bar span{background:#efe9f7}
+.si-flow .st-bar span.on{background:linear-gradient(90deg,#4c3a99,#d0468f)}
+.si-flow .fld{margin-bottom:16px}
+.si-flow .fld label{font-size:14px;font-weight:600;color:#4c3a99;margin:0 0 8px 6px}
+.si-flow .fld input[type=text],.si-flow .fld input[type=email],.si-flow .fld input[type=url],.si-flow .fld input[type=tel],.si-flow .fld input[type=password],.si-flow .fld select,.si-flow .fld .ac input{border:1.5px solid #ece6f6;border-radius:999px;background:#f7f4fc;padding:15px 20px;font-size:17px}
+.si-flow .fld textarea{border:1.5px solid #ece6f6;border-radius:22px;background:#f7f4fc;padding:15px 20px;font-size:17px}
+.si-flow .fld input:focus,.si-flow .fld select:focus,.si-flow .fld textarea:focus,.si-flow .fld .ac input:focus{outline:none;border-color:#a067d6;background:#fff;box-shadow:0 0 0 4px rgba(160,103,214,.18)}
+.si-flow .fld small{display:block;margin:6px 0 0 8px}
+.si-flow .pw input{padding-right:72px}
+.si-flow .pw-eye{right:12px;color:#6a3fb5}
+.si-flow .three{grid-template-columns:1.6fr 1fr 1fr;gap:8px}
+.si-flow .three .fld input,.si-flow .three .fld select{padding:15px 14px}
+.si-flow .st-btns{margin-top:22px}
+.si-flow .b{border-radius:999px;padding:16px;font:700 17px Inter,system-ui,sans-serif;border:0;color:#fff;background:linear-gradient(90deg,#4c3a99,#8a3fb8 55%,#d0468f);box-shadow:0 10px 26px rgba(106,63,181,.4)}
+.si-flow .b.ghost{background:#f1eafb;color:#6a3fb5;box-shadow:none;border:0}
+.si-flow .b:disabled{background:linear-gradient(90deg,#b9b0cc,#cdb6cf);box-shadow:none}
+.si-flow .su-terms{margin:18px 0 0;text-align:center;font-size:13px}
+.si-flow .su-alt{margin:16px 0 0;padding-top:16px;border-top:1px solid #f0ebf6;text-align:center;font-size:14.5px;color:#6b6478}
+.si-flow .su-alt a{color:#c2408f;font-weight:700;text-decoration:none}
+.si-flow .st-h2{color:#4c3a99}
+.si-flow .st-tiles .lp-tile-t{color:#3b3350}
+.si-flow .three .fld select{padding:15px 6px 15px 12px;font-size:16px}

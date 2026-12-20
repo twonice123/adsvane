@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import StartForm from "./StartForm";
+import SignupShell from "@/app/components/SignupShell";
 
 export const metadata = { title: "Create account", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -12,14 +13,12 @@ export default async function Signup() {
   // Already signed in: skip email and password and go straight to the new business form.
   if (await getMe(supabase)) redirect("/dashboard/new");
   return (
-    <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
-      <div className="card su-card">
+    <SignupShell>
         <StartForm needAccount />
         <p className="muted su-terms">By creating an account you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
         <p className="su-alt">
-          Already have an account? <Link href="/login">Log in</Link>
+          Already have an account? <Link href="/">Sign in</Link>
         </p>
-      </div>
-    </div>
+    </SignupShell>
   );
 }

@@ -6,6 +6,7 @@ import { type Business, type Photo } from "@/lib/data";
 import PhotoUpload from "../photos/PhotoUpload";
 import ProfileSetupForm from "./ProfileSetupForm";
 import PicFrame from "../PicFrame";
+import SignupShell from "@/app/components/SignupShell";
 
 export const metadata = { title: "Complete your profile", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -22,8 +23,8 @@ export default async function Setup({ params, searchParams }: { params: Promise<
 
   if (step === "profile")
     return (
-      <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
-        <div className="card su-card st">
+      <SignupShell>
+        <div className="st">
           <div className="st-bar" aria-hidden="true"><span className="on" /><span /></div>
           <p className="st-step">Almost done</p>
           <h1>Complete your profile</h1>
@@ -35,14 +36,14 @@ export default async function Setup({ params, searchParams }: { params: Promise<
 
           <ProfileSetupForm biz={biz} hasPics={!!biz.logo_url} />
         </div>
-      </div>
+      </SignupShell>
     );
 
   const { data: rows } = await supabase.from("business_photos").select("*").eq("business_id", id).order("created_at", { ascending: false });
   const photos = ((rows as Photo[]) || []).filter((p) => !p.hidden);
   return (
-    <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
-      <div className="card su-card st">
+    <SignupShell>
+      <div className="st">
         <div className="st-bar" aria-hidden="true"><span className="on" /><span className="on" /></div>
         <p className="st-step">Last step</p>
         <h1>Add photos of your work</h1>
@@ -61,6 +62,6 @@ export default async function Setup({ params, searchParams }: { params: Promise<
           <Link href={`/dashboard/${biz.id}?new=1`} className="b">{photos.length ? "Go to my page" : "Skip for now"}</Link>
         </div>
       </div>
-    </div>
+    </SignupShell>
   );
 }
