@@ -18,11 +18,12 @@ type Step = "names" | "password" | "service" | "where";
 // 1. email, name and profile name, 2. password, 3. pick your service, 4. where you work.
 // Then the profile picture screen (/dashboard/[id]/setup).
 // Already logged in (/dashboard/new): only the profile name, the service and where.
-export default function StartForm({ needAccount }: { needAccount: boolean }) {
-  const steps: Step[] = needAccount ? ["names", "password", "service", "where"] : ["names", "service", "where"];
+export default function StartForm({ needAccount, initialName = "" }: { needAccount: boolean; initialName?: string }) {
+  // Already gave a Profile name when creating the account? Don't ask for it again.
+  const steps: Step[] = needAccount ? ["names", "password", "service", "where"] : initialName ? ["service", "where"] : ["names", "service", "where"];
   const [i, setI] = useState(0);
   const step = steps[i];
-  const [b, setB] = useState({ name: "", category: "", street: "", city: "", state: "", zip: "", show_address: true });
+  const [b, setB] = useState({ name: initialName, category: "", street: "", city: "", state: "", zip: "", show_address: true });
   const [email, setEmail] = useState("");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
