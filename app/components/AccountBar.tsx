@@ -21,6 +21,10 @@ const I = {
   out: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>,
 };
 
+// The bottom bar shows only on the main sections (your page, Reels, Search, Explore,
+// business and member pages). Inner pages such as Settings or Help & support hide it.
+const MAIN = /^\/(dashboard(\/(?!new\b)[^/]+)?|me|reels|find|explore|b\/.+|u\/.+)?\/?$/;
+
 // Top of every page: links, the bell, and the ☰ menu (My page, Archive, Sign out…).
 export default function AccountBar() {
   const path = usePathname();
@@ -65,7 +69,7 @@ export default function AccountBar() {
           {unread > 0 && <span className="bell-n">{unread > 99 ? "99+" : unread}</span>}
         </Link>
       </nav>
-      <nav className="bnav" aria-label="Main">
+      <nav className={MAIN.test(path || "/") ? "bnav" : "bnav bnav-off"} aria-label="Main">
         <Link
           href={s?.business ? "/dashboard" : "/me"}
           aria-label="My page"

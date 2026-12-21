@@ -43,7 +43,6 @@ export default function AccountControls({ paused: start, isBusiness }: { paused:
   const what = isBusiness ? "your business page and posts" : "your page and reposts";
   return (
     <section className="card set-card">
-      <h2>Account</h2>
       <div className="set-row">
         <div>
           <b id="pause-l">Pause my account</b>

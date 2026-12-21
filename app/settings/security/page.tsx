@@ -39,6 +39,10 @@ export default async function SecurityHub() {
       <div className="sp-list">
         <Row href="/settings/security/shared" icon="share" title="Delegated access" note="Grant role-based access to your account without sharing your password" value={helpers ? String(helpers) : undefined} />
       </div>
+      <p className="sp-head">Account management</p>
+      <div className="sp-list">
+        <Row href="/settings/account" icon="warn" title="Deactivate or delete account" note="Temporarily deactivate or permanently delete your account" />
+      </div>
       <div style={{ height: 40 }} />
     </div>
   );

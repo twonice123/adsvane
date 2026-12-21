@@ -49,7 +49,7 @@ export function EmailStep({ on, email, ready }: { on: boolean; email: string; re
 }
 
 // Phone number: saved now; text message codes come when texting is set up.
-export function PhoneStep({ phone }: { phone: string | null }) {
+export function PhoneStep({ phone, profile = false }: { phone: string | null; profile?: boolean }) {
   const router = useRouter();
   const [edit, setEdit] = useState(!phone);
   const [val, setVal] = useState(phone || "");
@@ -68,8 +68,17 @@ export function PhoneStep({ phone }: { phone: string | null }) {
   }
   return (
     <section className="card set-card" id="phone">
-      <h2>SMS verification <span className="sp-tag gray">Coming soon</span></h2>
-      <p className="sub">Add a mobile number for SMS one-time passcodes. SMS delivery will be enabled in a future update.</p>
+      {profile ? (
+        <>
+          <h2>Phone number</h2>
+          <p className="sub">Used to sign in (with your password) and for SMS verification codes once SMS delivery is enabled.</p>
+        </>
+      ) : (
+        <>
+          <h2>SMS verification <span className="sp-tag gray">Coming soon</span></h2>
+          <p className="sub">Uses the phone number in your Profile details. SMS delivery will be enabled in a future update.</p>
+        </>
+      )}
       {!edit ? (
         <div className="set-row">
           <div><b>{phone}</b><small>Mobile number on file</small></div>
