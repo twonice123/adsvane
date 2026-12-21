@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { emailReady } from "@/lib/email";
+import { sendLoginCode } from "@/lib/login-code";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import { siteUrl } from "@/lib/data";
@@ -13,13 +14,6 @@ async function me() {
   const supabase = await createClient();
   const user = await getMe(supabase);
   return { supabase, user };
-}
-
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") || h.get("host");
-  const proto = h.get("x-forwarded-proto") || "https";
-  return host ? `${proto}://${host}` : siteUrl();
 }
 
 async function saveSettings(row: Record<string, unknown>) {
@@ -54,30 +48,13 @@ export async function savePhone(phone: string): Promise<{ error?: string; ok?: s
   return { ok: p ? "Phone number saved." : "Phone number removed." };
 }
 
-// Email check at login: turning it on first sends a link, to be sure emails reach you.
+// 2-step by email: turning it on first emails a 6-digit code, to be sure emails reach you.
 export async function startEmailStep(): Promise<{ error?: string; ok?: string }> {
+  if (!emailReady()) return { error: "Email codes start working once email sending is connected." };
   const { supabase, user } = await me();
   if (!user?.email) return { error: "Please log in again." };
-  const key = crypto.randomUUID();
-  (await cookies()).set("gz_e2s", key, { maxAge: 3600, httpOnly: true, sameSite: "lax", secure: true, path: "/" });
-  const next = `/settings/security/two-step?confirm=${key}`;
-  const { error } = await supabase.auth.signInWithOtp({
-    email: user.email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-  if (error) return { error: error.status === 429 ? "Too many tries. Wait a minute and try again." : "We couldn't send the email. Please try again." };
-  return { ok: `We sent a link to ${user.email}. Open it on this device to finish turning this on.` };
-}
-
-export async function confirmEmailStep(key: string): Promise<boolean> {
-  const c = await cookies();
-  if (!key || c.get("gz_e2s")?.value !== key) return false;
-  const r = await saveSettings({ email_2step: true });
-  if (r.error) return false;
-  c.delete("gz_e2s");
-  const { supabase, user } = await me();
-  if (user) await supabase.from("security_events").insert({ user_id: user.id, kind: "email2step_on" });
-  return true;
+  const r = await sendLoginCode(supabase, "setup");
+  return r.error ? { error: r.error } : { ok: `We sent a 6-digit code to ${r.to}.` };
 }
 
 export async function stopEmailStep(): Promise<{ error?: string }> {

@@ -2,18 +2,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { savePhone, startEmailStep, stopEmailStep } from "../actions";
+import CodeForm from "@/app/verify-code/CodeForm";
 
-// Email: after your password, we email you a login link. Open it to finish logging in.
-export function EmailStep({ on, email }: { on: boolean; email: string }) {
+// Email: each time you log in, we email a 6-digit code you type to finish logging in.
+export function EmailStep({ on, email, ready }: { on: boolean; email: string; ready: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [msg, setMsg] = useState<{ ok?: string; err?: string }>({});
   async function turnOn() {
     setBusy(true);
     setMsg({});
     const r = await startEmailStep().catch(() => ({ error: "We couldn't send the email. Please try again." }) as { ok?: string; error?: string });
     setBusy(false);
-    setMsg(r.error ? { err: r.error } : { ok: r.ok });
+    if (r.error) return setMsg({ err: r.error });
+    setMsg({ ok: r.ok });
+    setAsking(true);
   }
   async function turnOff() {
     setBusy(true);
@@ -25,14 +29,20 @@ export function EmailStep({ on, email }: { on: boolean; email: string }) {
   }
   return (
     <section className="card set-card">
-      <h2>Email {on ? <span className="sp-tag green">On</span> : <span className="sp-tag gray">Off</span>}</h2>
-      <p className="sub">After your password, we&apos;ll send a login link to <b style={{ overflowWrap: "anywhere" }}>{email}</b>. You open it to finish logging in.</p>
+      <h2>Email code {on ? <span className="sp-tag green">On</span> : ready ? <span className="sp-tag gray">Off</span> : <span className="sp-tag gray">Coming soon</span>}</h2>
+      <p className="sub">Each time you log in, we&apos;ll email a 6-digit code to <b style={{ overflowWrap: "anywhere" }}>{email}</b>. You type it to finish logging in, on any phone or computer, even your own.</p>
       {on ? (
         <button type="button" className="b ghost" onClick={turnOff} disabled={busy}>{busy ? "Turning off…" : "Turn off"}</button>
+      ) : !ready ? (
+        <p className="sp-note">This starts working as soon as email sending is connected.</p>
+      ) : asking ? (
+        <>
+          {msg.ok && <p className="okline" role="status">{msg.ok} Type it below to turn this on.</p>}
+          <CodeForm purpose="setup" onDone={() => { setAsking(false); setMsg({}); router.refresh(); }} />
+        </>
       ) : (
         <button type="button" className="b" onClick={turnOn} disabled={busy}>{busy ? "Sending…" : "Turn on"}</button>
       )}
-      {msg.ok && <p className="okline" role="status">{msg.ok}</p>}
       {msg.err && <p className="err" role="alert">{msg.err}</p>}
     </section>
   );

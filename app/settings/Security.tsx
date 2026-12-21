@@ -15,6 +15,7 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
   const [msg, setMsg] = useState<{ ok?: string; err?: string }>({});
   const [pw, setPw] = useState("");
   const [pwMsg, setPwMsg] = useState<{ ok?: string; err?: string }>({});
+  const [copied, setCopied] = useState(false);
 
   async function load() {
     const { data } = await browserClient().auth.mfa.listFactors();
@@ -118,6 +119,14 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={enroll.qr} alt="QR code for your authenticator app" width={180} height={180} className="mfa-qr" />
             <p className="mfa-key">Setup key: <code>{enroll.secret}</code></p>
+            <button
+              type="button"
+              className="b ghost"
+              style={{ display: "block", margin: "0 auto 14px", padding: "7px 16px" }}
+              onClick={() => navigator.clipboard?.writeText(enroll.secret).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }, () => null)}
+            >
+              {copied ? "Copied!" : "Copy key"}
+            </button>
             <div className="fld">
               <label htmlFor="mfa-new">6-digit code</label>
               <input id="mfa-new" className="code-in" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />
