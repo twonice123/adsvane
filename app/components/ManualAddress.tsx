@@ -1,8 +1,8 @@
-// Type the address by hand, box by box, for places the suggestions don't know.
+// Type the address by hand, box by box (street, apartment, city, state, ZIP, country), for places the suggestions don't know.
 // When any of these is filled in, it is saved instead of the search box above.
 const FIELDS = [
   { key: "m_street", label: "Street address", ph: "Street address", ac: "address-line1", max: 120 },
-  { key: "m_area", label: "Area or neighborhood", ph: "Area or neighborhood", ac: "address-level3", max: 80 },
+  { key: "m_unit", label: "Apartment, suite or unit (optional)", ph: "Apartment, suite or unit", ac: "address-line2", max: 80 },
   { key: "m_city", label: "City", ph: "City", ac: "address-level2", max: 80 },
   { key: "m_state", label: "State, province or region", ph: "State, province or region", ac: "address-level1", max: 60 },
   { key: "m_zip", label: "ZIP or postal code (optional)", ph: "ZIP or postal code", ac: "postal-code", max: 20 },
