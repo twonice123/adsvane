@@ -6,17 +6,17 @@ const PHOTON = process.env.PLACES_URL || "https://photon.komoot.io/api/";
 
 export type Point = { lat: number; lng: number };
 
-export async function geocode(text: string): Promise<Point | null> {
+export async function geocode(text: string, world = false): Promise<Point | null> {
   const q = text.trim().slice(0, 160);
   if (q.length < 3) return null;
   try {
-    const res = await fetch(`${PHOTON}?q=${encodeURIComponent(q)}&limit=3&lang=en&bbox=-171,18,-66,72`, {
+    const res = await fetch(`${PHOTON}?q=${encodeURIComponent(q)}&limit=3&lang=en${world ? "" : "&bbox=-171,18,-66,72"}`, {
       headers: { "User-Agent": "Goozio/1.0 (local business directory)" },
       next: { revalidate: 60 * 60 * 24 * 7 },
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { features?: { geometry?: { coordinates?: [number, number] }; properties?: { countrycode?: string } }[] };
-    const f = (data.features || []).find((x) => !x.properties?.countrycode || x.properties.countrycode.toUpperCase() === "US");
+    const f = (data.features || []).find((x) => world || !x.properties?.countrycode || x.properties.countrycode.toUpperCase() === "US");
     const c = f?.geometry?.coordinates;
     return c && Number.isFinite(c[0]) && Number.isFinite(c[1]) ? { lat: c[1], lng: c[0] } : null;
   } catch {
@@ -26,7 +26,8 @@ export async function geocode(text: string): Promise<Point | null> {
 
 // The address text we place a business by. A street that already holds the
 // whole address (city, state and ZIP) is used as it is.
-export function addressText(b: Pick<Business, "street" | "city" | "state" | "zip">) {
+export function addressText(b: Pick<Business, "street" | "city" | "state" | "zip"> & { address?: string | null }) {
+  if (b.address) return b.address;
   const city = (b.city || "").replace(/[\s,]+$/, "");
   const street = (b.street || "").replace(/[\s,]+$/, "");
   if (street && city && street.toLowerCase().includes(city.toLowerCase())) return street;
@@ -34,7 +35,8 @@ export function addressText(b: Pick<Business, "street" | "city" | "state" | "zip
 }
 
 // Where a business is: its street address, or else the middle of its city.
-export async function locate(b: Pick<Business, "street" | "city" | "state" | "zip">): Promise<Point | null> {
+export async function locate(b: Pick<Business, "street" | "city" | "state" | "zip"> & { address?: string | null }): Promise<Point | null> {
+  if (b.address) return geocode(b.address, true);
   const full = addressText(b);
   return (await geocode(full)) || (b.street ? await geocode(`${b.city.replace(/[\s,]+$/, "")}, ${b.state}`) : null);
 }

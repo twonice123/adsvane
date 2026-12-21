@@ -1418,3 +1418,11 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .si-flow .st-tiles .lp-tile-t{color:#3b3350}
 .si-flow .three .fld select{padding:15px 6px 15px 12px;font-size:16px}
 .si-flow .req{color:#e0245e;font-weight:800}
+/* Sign up: Personal or Business */
+.st-kind{display:flex;flex-direction:column;gap:12px}
+.st-kind-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border:1.5px solid #ece6f6;border-radius:22px;background:#f7f4fc;font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s,border-color .15s}
+.st-kind-opt:active{transform:scale(.98)}
+.st-kind-opt:hover,.st-kind-opt[aria-checked=true]{border-color:#a067d6;background:#fff}
+.st-kind-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#efe7fa,#fbe3ef)}
+.st-kind-opt b{display:block;font-size:18px;color:#4c3a99}
+.st-kind-opt small{display:block;font-size:14px;color:#6b6478;margin-top:2px}

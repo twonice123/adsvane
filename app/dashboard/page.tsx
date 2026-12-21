@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Business } from "@/lib/data";
+import { whereText, type Business } from "@/lib/data";
 import { Logo } from "@/app/components/Logo";
 import { getMe } from "@/lib/auth";
 
@@ -25,7 +25,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {list.map((b) => (
           <div key={b.id} className="row">
             <Logo name={b.name} url={b.logo_url} />
-            <div><h3><Link href={`/dashboard/${b.id}${sp.post ? "?post=1" : ""}`}>{b.name}</Link></h3><p>{b.category} · {b.city}, {b.state}</p></div>
+            <div><h3><Link href={`/dashboard/${b.id}${sp.post ? "?post=1" : ""}`}>{b.name}</Link></h3><p>{[b.category, whereText(b, false)].filter(Boolean).join(" · ")}</p></div>
             <div className="go"><Link className="b" href={`/dashboard/${b.id}${sp.post ? "?post=1" : ""}`}>{sp.post ? "Post here" : "Manage"}</Link></div>
           </div>
         ))}

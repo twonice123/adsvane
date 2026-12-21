@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { siteUrl, type Business } from "@/lib/data";
+import { siteUrl, whereText, type Business } from "@/lib/data";
 import ProfileButtons from "./ProfileButtons";
 
 // The top of a business profile, laid out like a social profile:
@@ -25,9 +25,10 @@ export default async function ProfileTop({
 }) {
   const profileUrl = `${siteUrl()}/b/${biz.slug}`;
   const qr = await QRCode.toString(profileUrl, { type: "svg", margin: 1, color: { dark: "#0d0b12", light: "#ffffff" } });
-  const street = biz.show_address && biz.street ? biz.street : null;
-  const address = [street, biz.city, `${biz.state} ${street ? biz.zip || "" : ""}`.trim()].filter(Boolean).join(", ");
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street ? address : `${biz.name} ${biz.city} ${biz.state}`)}`;
+  // Full address (anywhere in the world) when they chose to show it, else only the town.
+  const street = biz.show_address && (biz.address || biz.street) ? true : null;
+  const address = whereText(biz, biz.show_address);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street ? address : `${biz.name} ${address}`)}`;
   const site = biz.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
   return (
@@ -62,10 +63,10 @@ export default async function ProfileTop({
             <span aria-hidden="true">🔗</span> {site}
           </a>
         )}
-        <a className="igp-addr" href={mapsUrl} target="_blank" rel="noopener">
+        {address && <a className="igp-addr" href={mapsUrl} target="_blank" rel="noopener">
           <span aria-hidden="true">📍</span> {address}
           {!street && biz.service_area ? ` · Serves ${biz.service_area}` : ""}
-        </a>
+        </a>}
       </div>
       <ProfileButtons
         isOwner={isOwner}
@@ -84,6 +85,10 @@ export default async function ProfileTop({
           city: biz.city,
           state: biz.state,
           zip: biz.zip,
+          address: biz.address ?? null,
+          country: biz.country ?? null,
+          lat: biz.lat ?? null,
+          lng: biz.lng ?? null,
           show_address: biz.show_address,
           logo_url: biz.logo_url,
           logo_focus: biz.logo_focus,

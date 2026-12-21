@@ -1,9 +1,9 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, STATES } from "@/lib/data";
+import { CATEGORIES, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
-import AddressInput from "./AddressInput";
+import LocationInput from "./LocationInput";
 import SaveBiz from "./SaveBiz";
 import ProfilePicEdit from "./ProfilePicEdit";
 import { useBackClose } from "@/lib/useBackClose";
@@ -20,6 +20,10 @@ export type ProfileInfo = {
   city: string;
   state: string;
   zip: string | null;
+  address: string | null;
+  country: string | null;
+  lat: number | null;
+  lng: number | null;
   show_address: boolean;
   logo_url: string | null;
   logo_focus: string | null;
@@ -64,9 +68,6 @@ function PhotoSection({ p }: { p: ProfileInfo }) {
 function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, {});
   const [bio, setBio] = useState(p.description || "");
-  const [city, setCity] = useState(p.city);
-  const [st, setSt] = useState(p.state);
-  const [zip, setZip] = useState(p.zip || "");
   const router = useRouter();
   useEffect(() => {
     if (state.ok) {
@@ -107,41 +108,15 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
         <input name="contact_email" type="email" maxLength={200} defaultValue={p.contact_email || ""} placeholder="hello@yourbusiness.com" />
       </label>
 
-      <h3 className="ef-h">Address</h3>
+      <h3 className="ef-h">Location</h3>
       <div className="ff">
-        <span>Street address</span>
-        <AddressInput
-          name="street"
-          ariaLabel="Street address"
-          defaultValue={p.street || ""}
-          placeholder="Start typing your address"
-          pickText={(x) => x.street || x.label}
-          onPick={(x) => {
-            if (x.city) setCity(x.city);
-            if (x.state) setSt(x.state);
-            if (x.zip) setZip(x.zip);
-          }}
-        />
-      </div>
-      <div className="ef-row">
-        <label className="ff">
-          <span>City</span>
-          <input name="city" required maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} />
-        </label>
-        <label className="ff ff-st">
-          <span>State</span>
-          <select name="state" required value={st} onChange={(e) => setSt(e.target.value)}>
-            {Object.keys(STATES).map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <label className="ff ff-zip">
-          <span>ZIP</span>
-          <input name="zip" inputMode="numeric" maxLength={10} value={zip} onChange={(e) => setZip(e.target.value)} />
-        </label>
+        <span>Your full address</span>
+        <LocationInput id="ef-loc" defaultValue={whereText(p, true)} start={p} />
+        <small className="muted">Anywhere in the world. Type it, then pick it from the list.</small>
       </div>
       <label className="check">
         <input type="checkbox" name="show_address" defaultChecked={p.show_address} />
-        <span>Show my street address on my page</span>
+        <span>Show my full address on my page</span>
       </label>
 
       {state.error && <p className="err" role="alert">{state.error}</p>}

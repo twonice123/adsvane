@@ -6,9 +6,10 @@ import { STATES } from "@/lib/data";
 const PHOTON = process.env.PLACES_URL || "https://photon.komoot.io/api/";
 const STATE_ABBR: Record<string, string> = Object.fromEntries(Object.entries(STATES).map(([abbr, name]) => [name.toLowerCase(), abbr]));
 
-export type Place = { label: string; street: string | null; city: string | null; state: string | null; zip: string | null; kind: "address" | "street" | "city" | "zip" | "place" };
+export type Place = { label: string; street: string | null; city: string | null; state: string | null; zip: string | null; kind: "address" | "street" | "city" | "zip" | "place"; lat?: number; lng?: number; country?: string | null };
 
 type Feature = {
+  geometry?: { coordinates?: [number, number] };
   properties: {
     countrycode?: string;
     type?: string;
@@ -22,11 +23,14 @@ type Feature = {
     county?: string;
     state?: string;
     postcode?: string;
+    country?: string;
   };
 };
 
 export async function GET(req: Request) {
-  const raw = new URL(req.url).searchParams.get("q")?.trim().slice(0, 120) || "";
+  const params = new URL(req.url).searchParams;
+  const raw = params.get("q")?.trim().slice(0, 120) || "";
+  if (params.get("world") === "1") return world(raw, req);
   // The map service doesn't know suite or apartment numbers: look up without them, then add them back.
   const unitRe = /[,\s]+(?:(?:suite|ste|apt|apartment|unit|bldg|building|fl|floor)\b\.?|#)\s*[\w-]+/i;
   const unit = raw.match(unitRe)?.[0].replace(/^[,\s]+/, "") || "";
@@ -65,6 +69,51 @@ export async function GET(req: Request) {
       if (!label || seen.has(label)) continue;
       seen.add(label);
       out.push({ label, street, city: city || null, state, zip, kind });
+      if (out.length >= 6) break;
+    }
+    return NextResponse.json(out, { headers: { "Cache-Control": "private, max-age=600" } });
+  } catch {
+    return NextResponse.json([]);
+  }
+}
+
+// Anywhere in the world: any country, any kind of place. Each suggestion carries its map point.
+async function world(q: string, req: Request) {
+  if (q.length < 3) return NextResponse.json([]);
+  const lat = Number(req.headers.get("x-vercel-ip-latitude"));
+  const lon = Number(req.headers.get("x-vercel-ip-longitude"));
+  const near = lat && lon ? `&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&location_bias_scale=0.2` : "";
+  try {
+    const res = await fetch(`${PHOTON}?q=${encodeURIComponent(q)}&limit=8&lang=en${near}`, {
+      headers: { "User-Agent": "Goozio/1.0 (local business directory)" },
+      next: { revalidate: 86400 },
+    });
+    const data = res.ok ? ((await res.json()) as { features?: Feature[] }) : { features: [] };
+    const seen = new Set<string>();
+    const out: Place[] = [];
+    for (const f of data.features || []) {
+      const p = f.properties;
+      const c = f.geometry?.coordinates;
+      const city = p.city || p.town || p.village || p.district || (p.type === "city" ? p.name : null) || null;
+      const street = p.street ? [p.housenumber, p.street].filter(Boolean).join(" ") : null;
+      const cc = p.countrycode ? p.countrycode.toUpperCase() : null;
+      const us = cc === "US" && p.state ? STATE_ABBR[p.state.toLowerCase()] : null;
+      const state = us || p.state || null;
+      const place = !street && p.name && p.name !== city ? p.name : null;
+      const label = [place, street, city || p.county, [us || p.state, p.postcode].filter(Boolean).join(" "), p.country].filter(Boolean).join(", ");
+      if (!label || seen.has(label)) continue;
+      seen.add(label);
+      out.push({
+        label,
+        street,
+        city,
+        state,
+        zip: p.postcode || null,
+        kind: street ? "address" : city ? "city" : "place",
+        lat: c ? c[1] : undefined,
+        lng: c ? c[0] : undefined,
+        country: cc,
+      });
       if (out.length >= 6) break;
     }
     return NextResponse.json(out, { headers: { "Cache-Control": "private, max-age=600" } });

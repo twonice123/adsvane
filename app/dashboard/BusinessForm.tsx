@@ -1,20 +1,8 @@
 "use client";
 import { useActionState } from "react";
-import { AMENITIES, CATEGORIES, DAYS, SOCIAL, STATES, socialLink, type Business } from "@/lib/data";
+import { AMENITIES, CATEGORIES, DAYS, SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
 import { saveBusiness, type FormState } from "./actions";
-import AddressInput from "@/app/components/AddressInput";
-import type { Place } from "@/app/api/places/route";
-
-// Fill city, state and ZIP from the address someone picked.
-function fillAddress(p: Place) {
-  const set = (id: string, v: string | null) => {
-    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
-    if (el && v) el.value = v;
-  };
-  set("city", p.city);
-  set("state", p.state);
-  set("zip", p.zip);
-}
+import LocationInput from "@/app/components/LocationInput";
 
 export default function BusinessForm({ biz }: { biz?: Business }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveBusiness, {});
@@ -53,19 +41,8 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
           <div className="fld"><label htmlFor="website">Website</label><input id="website" name="website" type="text" inputMode="url" autoComplete="url" defaultValue={biz?.website || ""} placeholder="yourbusiness.com" /></div>
         </div>
         <div className="fld"><label htmlFor="contact_email">Email for customers (optional)</label><input id="contact_email" name="contact_email" type="email" defaultValue={biz?.contact_email || ""} placeholder="Shown on your page so customers can email you" /></div>
-        <div className="fld"><label htmlFor="street">Street address</label><AddressInput id="street" name="street" defaultValue={biz?.street || ""} placeholder="Start typing, then pick your address" onPick={fillAddress} pickText={(p) => p.street || p.label} /></div>
-        <div className="three">
-          <div className="fld"><label htmlFor="city">City</label><input id="city" name="city" type="text" required defaultValue={biz?.city || ""} /></div>
-          <div className="fld">
-            <label htmlFor="state">State</label>
-            <select id="state" name="state" required defaultValue={biz?.state || ""}>
-              <option value="" disabled>State</option>
-              {Object.keys(STATES).map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-          <div className="fld"><label htmlFor="zip">ZIP</label><input id="zip" name="zip" type="text" inputMode="numeric" defaultValue={biz?.zip || ""} /></div>
-        </div>
-        <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz ? biz.show_address : true} /><span>Show my street address on my page</span></label>
+        <div className="fld"><label htmlFor="loc">Your full address</label><LocationInput id="loc" defaultValue={biz ? whereText(biz, true) : ""} start={biz ?? undefined} /><small className="muted">Anywhere in the world. Type it, then pick it from the list.</small></div>
+        <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz ? biz.show_address : true} /><span>Show my full address on my page</span></label>
         <div className="fld"><label htmlFor="service_area">Area you serve (if you go to customers)</label><input id="service_area" name="service_area" type="text" defaultValue={biz?.service_area || ""} placeholder="e.g. Houston and 20 miles around" /></div>
       </section>
 
