@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const { origin } = request.nextUrl;
   const supabase = await createClient();
   if (!(await getMe(supabase))) return NextResponse.redirect(`${origin}/login?next=${encodeURIComponent("/settings")}`);
-  if (!metaReady()) return NextResponse.redirect(`${origin}/settings?connect=soon`);
+  if (!metaReady()) return NextResponse.redirect(`${origin}/settings/connected?connect=soon`);
   const state = crypto.randomUUID();
   const u = new URL(`https://www.facebook.com/${process.env.META_GRAPH_VERSION || "v23.0"}/dialog/oauth`);
   u.searchParams.set("client_id", process.env.META_APP_ID!);

@@ -47,7 +47,7 @@ export async function changeEmail(email: string): Promise<{ ok?: string; error?:
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return { error: "Please log in again." };
   if (u.user.email?.toLowerCase() === e) return { error: "That's already your email." };
-  const { error } = await supabase.auth.updateUser({ email: e }, { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/settings?email=changed")}` });
+  const { error } = await supabase.auth.updateUser({ email: e }, { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/settings/profile?email=changed")}` });
   if (error) {
     if (/already|registered|exists/i.test(error.message)) return { error: "Another account already uses that email." };
     if (error.status === 429) return { error: "Too many tries. Wait a minute and try again." };

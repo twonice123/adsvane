@@ -18,7 +18,7 @@ async function graph<T>(path: string, params: Record<string, string>): Promise<T
 export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl;
   const back = (q: string) => {
-    const res = NextResponse.redirect(`${origin}/settings?${q}`);
+    const res = NextResponse.redirect(`${origin}/settings/connected?${q}`);
     res.cookies.delete({ name: "av_meta_state", path: "/api/connect/meta" });
     return res;
   };

@@ -12,7 +12,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const ready = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && pw.length > 0;
+  const ready = (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) || email.replace(/\D/g, "").length >= 7) && pw.length > 0;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,8 +44,8 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
         {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of Goozio.</p>}
         <h1>Sign in</h1>
         <p className="si-sub">Welcome back to Goozio</p>
-        <label htmlFor="si-email">Email</label>
-        <input id="si-email" className="si-in" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="si-email">Email or phone number</label>
+        <input id="si-email" className="si-in" type="text" autoComplete="username" inputMode="email" autoCapitalize="none" placeholder="Email or +1 555 123 4567" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="si-pw">Password</label>
         <div className="si-pw">
           <input id="si-pw" className="si-in" type={show ? "text" : "password"} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
@@ -58,7 +58,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
           </button>
         </div>
         <div className="si-links">
-          <Link className="si-forgot" href={`/forgot${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
+          <Link className="si-forgot" href={`/forgot${email.includes("@") ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
           <Link className="si-create" href="/signup">Create account →</Link>
         </div>
         {err && <p className="err" role="alert">{err}</p>}

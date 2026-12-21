@@ -16,7 +16,8 @@ export default function LoginForm({ next, email: start = "", linkOnly = false }:
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setErr("Enter a valid email address.");
+    const isEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+    if (!isEmail && (mode !== "pw" || email.replace(/\D/g, "").length < 7)) return setErr(mode === "pw" ? "Enter a valid email address or phone number." : "Enter a valid email address.");
     setState("busy");
     if (mode === "pw") {
       let r: Awaited<ReturnType<typeof logIn>>;
@@ -57,8 +58,8 @@ export default function LoginForm({ next, email: start = "", linkOnly = false }:
   return (
     <form onSubmit={submit} noValidate>
       <div className="fld">
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="email">{mode === "pw" ? "Email or phone number" : "Email"}</label>
+        <input id="email" type={mode === "pw" ? "text" : "email"} autoComplete="username" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       {mode === "pw" && (
         <div className="fld">

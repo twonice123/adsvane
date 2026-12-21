@@ -58,10 +58,20 @@ export async function createAccount(email: string, password: string, next = "/da
 }
 
 export async function logIn(email: string, password: string): Promise<AuthResult> {
-  const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
+  let e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   const p = String(password ?? "");
-  if (!EMAIL.test(e) || !p) return { error: "Enter your email and password." };
   const supabase = await createClient();
+  // Sign in with a phone number: find the account's email (only when the password matches).
+  if (e && !e.includes("@")) {
+    if (!/^(\+|00)/.test(e)) return { error: "Include your country code, starting with + (e.g. +1 555 123 4567)." };
+    const phone = "+" + e.replace(/\D/g, "").replace(/^00/, "");
+    if (!p) return { error: "Enter your phone number and password." };
+    const { data: found, error: lookErr } = await supabase.rpc("login_email_for_phone", { p_phone: phone, p_password: p });
+    if (lookErr) return { error: /Too many/.test(lookErr.message) ? "Too many attempts. Try again later." : "We couldn't sign you in. Please try again." };
+    if (!found) return { error: "Incorrect phone number or password." };
+    e = String(found);
+  }
+  if (!EMAIL.test(e) || !p) return { error: "Enter your email or phone number and password." };
   const { data: signed, error } = await supabase.auth.signInWithPassword({ email: e, password: p });
   if (!error) {
     // 2-step verification by email: the password alone doesn't finish the login; we email a 6-digit code.

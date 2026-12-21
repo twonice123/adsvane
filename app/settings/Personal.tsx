@@ -21,10 +21,10 @@ export default function Personal({ email, changed }: { email: string; changed: b
   }
   return (
     <section className="card set-card">
-      <h2>Personal details</h2>
+      <h2>Email address</h2>
       <div className="set-row">
         <div>
-          <b>Email</b>
+          <b>Sign-in email</b>
           <small style={{ overflowWrap: "anywhere" }}>{email}</small>
         </div>
         {!edit && <button type="button" className="b ghost" onClick={() => { setEdit(true); setMsg({}); }}>Change</button>}

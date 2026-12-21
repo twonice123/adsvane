@@ -7,6 +7,10 @@ import { getMe } from "@/lib/auth";
 import { siteUrl } from "@/lib/data";
 import type { Role } from "@/lib/access";
 
+// Phone numbers are stored as + and digits only, e.g. +15551234567.
+function normPhone(p: string) {
+  return "+" + p.replace(/\D/g, "").replace(/^00/, "");
+}
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const KINDS = ["password", "2step_on", "2step_off"] as const;
 
@@ -20,7 +24,7 @@ async function saveSettings(row: Record<string, unknown>) {
   const { supabase, user } = await me();
   if (!user) return { error: "Session expired. Please sign in again." };
   const { error } = await supabase.from("security_settings").upsert({ user_id: user.id, ...row, updated_at: new Date().toISOString() });
-  return error ? { error: "Couldn't save. Please try again." } : {};
+  return error ? { error: error.code === "23505" ? "23505" : "Couldn't save. Please try again." } : {};
 }
 
 // Things the browser does itself (password, authenticator app) are noted in Security alerts.
@@ -39,12 +43,13 @@ export async function setMinors(on: boolean): Promise<{ error?: string }> {
 export async function savePhone(phone: string): Promise<{ error?: string; ok?: string }> {
   const p = String(phone ?? "").trim().slice(0, 30);
   const digits = p.replace(/\D/g, "");
+  if (p && !/^(\+|00)/.test(p)) return { error: "Include your country code, starting with + (e.g. +1 555 123 4567)." };
   if (p && (digits.length < 7 || digits.length > 15 || !/^\+?[\d\s().-]+$/.test(p))) return { error: "Invalid phone number. Use international format with country code, e.g. +1 555 123 4567." };
-  const r = await saveSettings({ phone: p ? (p.startsWith("+") ? "+" : "") + digits : null, phone_updated_at: new Date().toISOString() });
-  if (r.error) return r;
+  const r = await saveSettings({ phone: p ? normPhone(p) : null, phone_updated_at: new Date().toISOString() });
+  if (r.error) return r.error.includes("23505") ? { error: "This phone number is already linked to another account." } : r;
   const { supabase, user } = await me();
   if (user) await supabase.from("security_events").insert({ user_id: user.id, kind: "phone" });
-  revalidatePath("/settings/security", "layout");
+  revalidatePath("/settings", "layout");
   return { ok: p ? "Phone number saved." : "Phone number removed." };
 }
 
