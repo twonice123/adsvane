@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
+import { noteEvent } from "./security/actions";
 
 type Enroll = { id: string; qr: string; secret: string };
 
 // Password and two-step login (a 6-digit code from an authenticator app).
-export default function Security() {
+// part: "password" or "app" shows just that piece (Security and privacy pages).
+export default function Security({ part }: { part?: "password" | "app" } = {}) {
   const [on, setOn] = useState<{ id: string } | null | undefined>(undefined);
   const [enroll, setEnroll] = useState<Enroll | null>(null);
   const [code, setCode] = useState("");
@@ -49,6 +51,7 @@ export default function Security() {
     if (error) return setMsg({ err: "That code didn't work. Codes change every 30 seconds, so try the newest one." });
     setEnroll(null);
     setOn({ id: enroll.id });
+    noteEvent("2step_on").catch(() => null);
     setMsg({ ok: "Two-step login is on. Next time you log in, we'll ask for a code from your app." });
   }
 
@@ -60,6 +63,7 @@ export default function Security() {
     setBusy(false);
     if (error) return setMsg({ err: "Couldn't turn it off. Log out, log back in with your code, then try again." });
     setOn(null);
+    noteEvent("2step_off").catch(() => null);
     setMsg({ ok: "Two-step login is off." });
   }
 
@@ -72,12 +76,13 @@ export default function Security() {
     setBusy(false);
     if (error) return setPwMsg({ err: /reauth|recent/i.test(error.message) ? "For safety, log out and log back in, then set your password." : "Couldn't save your password. Please try a different one." });
     setPw("");
+    noteEvent("password").catch(() => null);
     setPwMsg({ ok: "Password saved. You can now log in with your email and this password." });
   }
 
   return (
     <>
-      <section className="card set-card">
+      {part !== "app" && <section className="card set-card">
         <h2>Password</h2>
         <form onSubmit={savePw} noValidate>
           <div className="fld">
@@ -89,9 +94,9 @@ export default function Security() {
           {pwMsg.ok && <p className="okline" role="status">{pwMsg.ok}</p>}
           <button className="b" type="submit" disabled={busy}>Save password</button>
         </form>
-      </section>
-      <section className="card set-card">
-        <h2>Two-step login</h2>
+      </section>}
+      {part !== "password" && <section className="card set-card">
+        <h2>{part === "app" ? "Authenticator app" : "Two-step login"}</h2>
         <p className="sub">Protect your account. When you log in, we&apos;ll also ask for a 6-digit code from an app on your phone, like Google Authenticator or Microsoft Authenticator.</p>
         {on === undefined ? (
           <p className="muted">Checking…</p>
@@ -127,7 +132,7 @@ export default function Security() {
         )}
         {msg.err && <p className="err" role="alert">{msg.err}</p>}
         {msg.ok && <p className="okline" role="status">{msg.ok}</p>}
-      </section>
+      </section>}
     </>
   );
 }

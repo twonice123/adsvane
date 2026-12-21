@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/data";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true };
+export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; emailStep?: string };
 
 async function origin() {
   const h = await headers();
@@ -60,8 +60,19 @@ export async function logIn(email: string, password: string): Promise<AuthResult
   const p = String(password ?? "");
   if (!EMAIL.test(e) || !p) return { error: "Enter your email and password." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
-  if (!error) return { ok: true };
+  const { data: signed, error } = await supabase.auth.signInWithPassword({ email: e, password: p });
+  if (!error) {
+    // 2-step verification by email: the password alone doesn't log in; we email a link to finish.
+    const { data: sec } = await supabase.from("security_settings").select("email_2step").eq("user_id", signed.user.id).maybeSingle();
+    if (!sec?.email_2step) return { ok: true };
+    await supabase.auth.signOut({ scope: "local" });
+    const { error: mailErr } = await supabase.auth.signInWithOtp({
+      email: e,
+      options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent("/")}` },
+    });
+    if (mailErr) return { error: mailErr.status === 429 ? "Too many tries. Wait a minute and try again." : "We couldn't send your login email. Please try again." };
+    return { emailStep: `Almost done! We sent a login link to ${e}. Open it on this device to finish logging in.` };
+  }
   if (/confirm/i.test(error.message)) return { confirm: true, error: "Please confirm your email first. Check your inbox for the link we sent." };
   if (error.status === 429) return { error: "Too many tries. Wait a minute and try again." };
   return { error: "Wrong email or password. If you used to sign in with an email link, tap “Email me a sign-in link” below." };

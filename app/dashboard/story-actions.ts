@@ -2,14 +2,15 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
+import { managed } from "@/lib/access";
 import { PHOTO_BUCKET } from "@/lib/data";
 
 async function own(businessId: string) {
   const supabase = await createClient();
   const user = await getMe(supabase);
   if (!user || !/^[0-9a-f-]{36}$/i.test(businessId)) return { supabase, biz: null };
-  const { data } = await supabase.from("businesses").select("id, slug").eq("id", businessId).eq("owner_id", user.id).maybeSingle();
-  return { supabase, biz: data as { id: string; slug: string } | null };
+  const data = await managed<{ id: string; slug: string; owner_id: string }>(supabase, businessId, user.id, "posts", "id, slug");
+  return { supabase, biz: data };
 }
 
 // Save a story the phone already uploaded to storage (folder = business id).

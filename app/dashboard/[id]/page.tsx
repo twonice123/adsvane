@@ -18,6 +18,7 @@ import { getMe } from "@/lib/auth";
 import ProfileTabs from "@/app/components/ProfileTabs";
 import { profileTabs } from "@/app/components/tabIcons";
 import { memberPosts } from "@/lib/member";
+import { managed, roleName } from "@/lib/access";
 
 export const metadata = { title: "Dashboard", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -27,11 +28,13 @@ export default async function Manage({ params, searchParams }: { params: Promise
   const sp = await searchParams;
   const supabase = await createClient();
   const user = await getMe(supabase);
-  const { data } = await supabase.from("businesses").select("*").eq("id", id).eq("owner_id", user!.id).maybeSingle();
+  const data = await managed<Business>(supabase, id, user?.id, "view");
   if (!data) notFound();
   const biz = data as Business;
+  // Someone the owner shared access with (Settings > Shared access).
+  const { data: myAccess } = data._helper ? await supabase.from("account_access").select("role").eq("business_id", id).eq("member_id", user!.id).eq("status", "active").maybeSingle() : { data: null };
   const stories = await loadStories(supabase, id);
-  const { data: paused } = await supabase.rpc("is_paused", { p_user: user!.id });
+  const { data: paused } = await supabase.rpc("is_paused", { p_user: biz.owner_id });
 
   const [{ data: promos }, { data: reviews }, { data: photoRows }, ratings, reposts, saved] = await Promise.all([
     supabase.from("promotions").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(5),
@@ -51,6 +54,11 @@ export default async function Manage({ params, searchParams }: { params: Promise
 
   return (
     <div className="wrap dwrap">
+      {data._helper && (
+        <p className="ok" role="status" style={{ marginTop: 12 }}>
+          You&apos;re helping manage <b>{biz.name}</b> ({roleName(myAccess?.role || "view")}). <a href="/settings/security/shared">Shared access</a>
+        </p>
+      )}
       <div className="dhead">
         <ProfileTop
           biz={biz}
