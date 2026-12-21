@@ -5,7 +5,7 @@ const FIELDS = [
   { key: "m_area", label: "Area or neighborhood", ph: "Area or neighborhood", ac: "address-level3", max: 80 },
   { key: "m_city", label: "City", ph: "City", ac: "address-level2", max: 80 },
   { key: "m_state", label: "State, province or region", ph: "State, province or region", ac: "address-level1", max: 60 },
-  { key: "m_zip", label: "Postal code (optional)", ph: "Postal code", ac: "postal-code", max: 20 },
+  { key: "m_zip", label: "ZIP or postal code (optional)", ph: "ZIP or postal code", ac: "postal-code", max: 20 },
   { key: "m_country", label: "Country", ph: "Country", ac: "country-name", max: 60 },
 ];
 
