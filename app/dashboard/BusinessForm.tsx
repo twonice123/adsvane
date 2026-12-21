@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { keepFields } from "@/lib/keepFields";
 import { AMENITIES, CATEGORIES, DAYS, SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
 import { saveBusiness, type FormState } from "./actions";
 import LocationInput from "@/app/components/LocationInput";
@@ -8,7 +9,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveBusiness, {});
   const h = biz?.hours || {};
   return (
-    <form action={action} className="stack">
+    <form onSubmit={keepFields(action)} className="stack">
       {biz && <input type="hidden" name="id" value={biz.id} />}
       <section className="card">
         <h2>Basics</h2>
