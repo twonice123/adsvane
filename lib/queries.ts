@@ -27,5 +27,5 @@ export async function sponsoredIds(supabase: SupabaseClient, ids?: string[]) {
 }
 
 export function cityLine(b: Pick<Business, "city" | "state">) {
-  return `${b.city}, ${b.state}`;
+  return [b.city, b.state].filter(Boolean).join(", ");
 }

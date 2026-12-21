@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
-import { SOCIAL, socialLink, type Business } from "@/lib/data";
+import { SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
+import LocationInput from "@/app/components/LocationInput";
 import { saveProfileSetup, type FormState } from "../../actions";
 
 export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasPics: boolean }) {
@@ -8,6 +9,12 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
   return (
     <form action={action}>
       <input type="hidden" name="id" value={biz.id} />
+      <div className="fld">
+        <label htmlFor="ps-loc">Your location <span className="req" aria-hidden="true">*</span></label>
+        <LocationInput id="ps-loc" required defaultValue={whereText(biz, true)} start={biz} />
+        <small className="muted">Write your full address, in any country. Pick it from the list when it shows up.</small>
+      </div>
+      <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page</span></label>
       <div className="fld">
         <label htmlFor="ps-phone">Phone number</label>
         <input id="ps-phone" name="phone" type="tel" autoComplete="tel" defaultValue={biz.phone || ""} placeholder="So customers can call or text you" />

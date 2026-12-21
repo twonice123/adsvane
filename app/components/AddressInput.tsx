@@ -15,6 +15,7 @@ export default function AddressInput({
   onText,
   required,
   autoComplete = "off",
+  world = false,
 }: {
   name: string;
   id?: string;
@@ -27,6 +28,7 @@ export default function AddressInput({
   onText?: (v: string) => void;
   required?: boolean;
   autoComplete?: string;
+  world?: boolean;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [items, setItems] = useState<Place[]>([]);
@@ -53,7 +55,7 @@ export default function AddressInput({
     timer.current = setTimeout(async () => {
       last.current = q;
       try {
-        const res = await fetch(`/api/places?q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(q)}${world ? "&world=1" : ""}`);
         const list = (await res.json()) as Place[];
         if (last.current !== q) return;
         setItems(list);

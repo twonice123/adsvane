@@ -16,6 +16,29 @@ import { getMe } from "@/lib/auth";
 
 export type FormState = { error?: string; saved?: boolean };
 
+// The "where are you" box (LocationInput): one full address, anywhere in the world.
+// Uses the map point of the picked suggestion, or looks the typed text up.
+async function readLocation(fd: FormData) {
+  const address = str(fd, "address", 300).replace(/[\s,]+$/, "");
+  if (!address) return null;
+  const lat = Number(str(fd, "loc_lat", 30));
+  const lng = Number(str(fd, "loc_lng", 30));
+  const picked = str(fd, "loc_lat", 30) && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const pt = picked ? { lat, lng } : await geocode(address, true);
+  const cc = str(fd, "loc_country", 2).toUpperCase();
+  return {
+    address,
+    street: null,
+    zip: null,
+    city: str(fd, "loc_city", 80),
+    state: str(fd, "loc_state", 60),
+    country: /^[A-Z]{2}$/.test(cc) ? cc : null,
+    lat: pt?.lat ?? null,
+    lng: pt?.lng ?? null,
+    located_from: pt ? address : null,
+  };
+}
+
 function str(fd: FormData, k: string, max = 200) {
   return String(fd.get(k) ?? "").trim().slice(0, max);
 }
@@ -43,12 +66,8 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
   const id = str(fd, "id", 40);
   const name = str(fd, "name", 120);
   const category = str(fd, "category");
-  const city = str(fd, "city", 80).replace(/[\s,]+$/, "");
-  const state = str(fd, "state", 2).toUpperCase();
   if (!name) return { error: "Enter your business name." };
   if (!CATEGORIES.includes(category)) return { error: "Pick a category." };
-  if (!city) return { error: "Enter your city." };
-  if (!STATES[state]) return { error: "Pick your state." };
 
   const websiteRaw = str(fd, "website", 300);
   const website = url(websiteRaw);
@@ -87,10 +106,6 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
     description: str(fd, "description", 2000) || null,
     phone: str(fd, "phone", 30) || null,
     website,
-    street: str(fd, "street", 120) || null,
-    city,
-    state,
-    zip: str(fd, "zip", 10) || null,
     show_address: fd.get("show_address") === "on",
     service_area: str(fd, "service_area", 120) || null,
     contact_email,
@@ -99,7 +114,9 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
     social,
     services,
   };
-  Object.assign(row, await place(row));
+  // Location only changes when they typed one (anywhere in the world).
+  const loc = await readLocation(fd);
+  if (loc) Object.assign(row, loc);
 
   if (id) {
     const { error } = await supabase.from("businesses").update(row).eq("id", id).eq("owner_id", user.id);
@@ -109,7 +126,7 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
     return { saved: true };
   }
 
-  const base = slugify(`${name} ${city} ${state}`) || "business";
+  const base = slugify(`${name} ${loc?.city || ""}`) || "business";
   let slug = base;
   for (let i = 0; i < 5; i++) {
     const { data, error } = await supabase.from("businesses").insert({ ...row, slug, owner_id: user.id }).select("id").single();
@@ -226,12 +243,8 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
   const id = str(fd, "id", 40);
   const name = str(fd, "name", 120);
   const category = str(fd, "category");
-  const city = str(fd, "city", 80).replace(/[\s,]+$/, "");
-  const state = str(fd, "state", 2).toUpperCase();
   if (!name) return { error: "Enter your business name." };
   if (!CATEGORIES.includes(category)) return { error: "Pick a category." };
-  if (!city) return { error: "Enter your city." };
-  if (!STATES[state]) return { error: "Pick your state." };
   const websiteRaw = str(fd, "website", 300);
   const website = url(websiteRaw);
   if (websiteRaw && !website) return { error: "That website address doesn't look right." };
@@ -247,15 +260,12 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
       website,
       phone,
       contact_email,
-      street: str(fd, "street", 120).replace(/[\s,]+$/, "") || null,
-      city,
-      state,
-      zip: str(fd, "zip", 10) || null,
       show_address: fd.get("show_address") === "on",
   };
+  const loc = await readLocation(fd);
   const { data, error } = await supabase
     .from("businesses")
-    .update({ ...prow, ...(await place(prow)) })
+    .update({ ...prow, ...(loc ?? {}) })
     .eq("id", id)
     .eq("owner_id", user.id)
     .select("slug")
@@ -272,33 +282,27 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
 export type StartResult = { id?: string; error?: string };
 
 // Step 1: name, type and address. Creates the listing; the rest is filled in on the next steps.
-export async function startBusiness(input: { name: string; category: string; street: string; city: string; state: string; zip: string; show_address: boolean }): Promise<StartResult> {
+// Where they are is asked later, on Complete your profile (works for any country).
+export async function startBusiness(input: { name: string; category: string }): Promise<StartResult> {
   const supabase = await createClient();
   const user = await getMe(supabase);
   if (!user) return { error: "Please log in first." };
   const name = String(input.name ?? "").trim().slice(0, 120);
   const category = String(input.category ?? "");
-  const city = String(input.city ?? "").trim().slice(0, 80).replace(/[\s,]+$/, "");
-  const state = String(input.state ?? "").trim().toUpperCase().slice(0, 2);
   if (!name) return { error: "Enter your business name." };
   if (!CATEGORIES.includes(category)) return { error: "Pick what kind of business it is." };
-  if (!city) return { error: "Enter your city." };
-  if (!STATES[state]) return { error: "Pick your state." };
   const row = {
     name,
     category,
-    street: String(input.street ?? "").trim().slice(0, 120).replace(/[\s,]+$/, "") || null,
-    city,
-    state,
-    zip: String(input.zip ?? "").trim().slice(0, 10) || null,
-    show_address: !!input.show_address,
+    city: "",
+    state: "",
+    show_address: true,
     hours: {},
     amenities: [] as string[],
     social: {},
     services: [] as { name: string }[],
   };
-  Object.assign(row, await place(row));
-  const base = slugify(`${name} ${city} ${state}`) || "business";
+  const base = slugify(name) || "business";
   let slug = base;
   for (let i = 0; i < 5; i++) {
     const { data, error } = await supabase.from("businesses").insert({ ...row, slug, owner_id: user.id }).select("id").single();
@@ -328,9 +332,11 @@ export async function saveProfileSetup(_prev: FormState, fd: FormData): Promise<
   }
   const { data: pics } = await supabase.from("businesses").select("logo_url").eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!pics?.logo_url) return { error: "Add your profile picture first." };
+  const loc = await readLocation(fd);
+  if (!loc) return { error: "Type your full address so people near you can find you." };
   const { data, error } = await supabase
     .from("businesses")
-    .update({ phone, website, description: str(fd, "description", 2000) || null, social })
+    .update({ phone, website, description: str(fd, "description", 2000) || null, social, ...loc, show_address: fd.get("show_address") === "on" })
     .eq("id", id)
     .eq("owner_id", user.id)
     .select("slug")

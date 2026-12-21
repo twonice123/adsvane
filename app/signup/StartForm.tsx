@@ -1,10 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { STATES } from "@/lib/data";
-import AddressInput from "@/app/components/AddressInput";
 import { CAT_ORDER, CAT_TILES, catIcon } from "@/app/components/catTiles";
-import type { Place } from "@/app/api/places/route";
 import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
 
@@ -12,18 +9,19 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Red star next to a label: this box must be filled in.
 const req = <span className="req" aria-hidden="true"> *</span>;
 
-type Step = "names" | "password" | "service" | "where";
+type Step = "names" | "password" | "service";
 
 // Create an account, one short screen at a time:
-// 1. email, name and profile name, 2. password, 3. pick your service, 4. where you work.
+// 1. email, name and profile name, 2. password, 3. pick your service.
 // Then the profile picture screen (/dashboard/[id]/setup).
-// Already logged in (/dashboard/new): only the profile name, the service and where.
+// Already logged in (/dashboard/new): only the profile name and the service.
 export default function StartForm({ needAccount, initialName = "" }: { needAccount: boolean; initialName?: string }) {
   // Already gave a Profile name when creating the account? Don't ask for it again.
-  const steps: Step[] = needAccount ? ["names", "password", "service", "where"] : initialName ? ["service", "where"] : ["names", "service", "where"];
+  // Where they are is asked on the last page (Complete your profile), for any country.
+  const steps: Step[] = needAccount ? ["names", "password", "service"] : initialName ? ["service"] : ["names", "service"];
   const [i, setI] = useState(0);
   const step = steps[i];
-  const [b, setB] = useState({ name: initialName, category: "", street: "", city: "", state: "", zip: "", show_address: true });
+  const [b, setB] = useState({ name: initialName, category: "" });
   const [email, setEmail] = useState("");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -37,22 +35,11 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
   const set = (k: keyof typeof b, v: string | boolean) => { setErr(""); setB((x) => ({ ...x, [k]: v })); };
   const next = () => { setErr(""); setI((n) => Math.min(n + 1, steps.length - 1)); };
 
-  // Typed or pasted a full address ("123 Main St, Sugar Land, TX 77478")? Fill the boxes from it.
-  function typed(v: string) {
-    const m = v.match(/^\s*(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\.?\s*(\d{5})?(?:-\d{4})?(?:,\s*(?:USA|US|United States))?\s*$/);
-    const st = m && STATES[m[3].toUpperCase()] ? m[3].toUpperCase() : "";
-    setErr("");
-    setB((x) => (m && st ? { ...x, street: m[1].trim(), city: m[2].trim(), state: st, zip: m[4] || x.zip } : { ...x, street: v }));
-  }
-  function pick(p: Place) {
-    setB((x) => ({ ...x, street: p.street || p.label || x.street, city: p.city || x.city, state: p.state || x.state, zip: p.zip || x.zip }));
-  }
-
-  async function finish() {
+  async function finish(category: string) {
     setBusy(true);
     let r: Awaited<ReturnType<typeof startBusiness>>;
     try {
-      r = await startBusiness(b);
+      r = await startBusiness({ name: b.name, category });
     } catch {
       r = { error: "Couldn't create your page. Please try again." };
     }
@@ -97,13 +84,8 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
       if (r.exists) setExists(true);
       return setErr(r.error || "Please try again.");
     }
-    if (step === "service") {
-      if (!b.category) return setErr("Pick what you do.");
-      return next();
-    }
-    if (!b.city.trim()) return setErr("Enter your city.");
-    if (!b.state) return setErr("Pick your state.");
-    return finish();
+    if (!b.category) return setErr("Pick what you do.");
+    return finish(b.category);
   }
 
   if (confirm)
@@ -119,7 +101,6 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
       : ["Name your page", "This is the name people see at the top of your page."],
     password: ["Create a password", "You'll use your email and this password to log in."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
-    where: ["Where do you work?", "People near you will see your page first."],
   };
   const [h, sub] = heads[step];
 
@@ -183,7 +164,8 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
                 role="radio"
                 aria-checked={on}
                 className={`lp-tile${on ? " on" : ""}`}
-                onClick={() => { set("category", c); next(); }}
+                disabled={busy}
+                onClick={() => { set("category", c); finish(c); }}
               >
                 <span className="lp-tile-ic" style={{ background: t.color }}>{catIcon(t.icon)}</span>
                 <span className="lp-tile-t">{c}</span>
@@ -193,27 +175,7 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
         </div>
       )}
 
-      {step === "where" && (
-        <div key="s4">
-          <div className="fld">
-            <label htmlFor="st-street">Street address <span className="muted">(optional)</span></label>
-            <AddressInput id="st-street" name="street" defaultValue={b.street} placeholder="Start typing, then pick your address" onPick={pick} onText={typed} pickText={(p) => p.street || p.label} />
-          </div>
-          <div className="three">
-            <div className="fld"><label htmlFor="st-city">City{req}</label><input id="st-city" type="text" value={b.city} onChange={(e) => set("city", e.target.value)} /></div>
-            <div className="fld">
-              <label htmlFor="st-state">State{req}</label>
-              <select id="st-state" value={b.state} onChange={(e) => set("state", e.target.value)}>
-                <option value="" disabled>State</option>
-                {Object.keys(STATES).map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-            </div>
-            <div className="fld"><label htmlFor="st-zip">ZIP</label><input id="st-zip" type="text" inputMode="numeric" value={b.zip} onChange={(e) => set("zip", e.target.value)} /></div>
-          </div>
-          <label className="check"><input type="checkbox" checked={b.show_address} onChange={(e) => set("show_address", e.target.checked)} /><span>Show my street address on my page</span></label>
-        </div>
-      )}
-
+      {busy && step === "service" && <p className="muted" role="status">Creating your page…</p>}
       {err && (
         <p className="err" role="alert">
           {err} {exists && <Link href={`/login?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/dashboard/new")}`}>Log in</Link>}

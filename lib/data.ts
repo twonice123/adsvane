@@ -11,6 +11,8 @@ export type Business = {
   city: string;
   state: string;
   zip: string | null;
+  address?: string | null;
+  country?: string | null;
   show_address: boolean;
   service_area: string | null;
   logo_url: string | null;
@@ -235,4 +237,13 @@ export function focusStyle(f: string | null | undefined | Focus) {
     transform: v.z !== 1 ? `scale(${v.z})` : undefined,
     transformOrigin: `${v.x}% ${v.y}%`,
   } as const;
+}
+
+// Where a business is, as people see it: the full address they typed (anywhere in the world),
+// or for older listings their city and state. Without showFull, only the town and region.
+export function whereText(b: { address?: string | null; street?: string | null; city?: string | null; state?: string | null; zip?: string | null }, showFull = true) {
+  const town = [b.city, b.state].filter(Boolean).join(", ");
+  if (b.address) return showFull ? b.address : town || b.address;
+  if (showFull && b.street) return [b.street, b.city, `${b.state || ""} ${b.zip || ""}`.trim()].filter(Boolean).join(", ");
+  return town;
 }

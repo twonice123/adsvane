@@ -6,6 +6,7 @@ import Gallery from "@/app/components/Gallery";
 import ShareMine from "./ShareMine";
 import { getMe } from "@/lib/auth";
 import { Logo } from "@/app/components/Logo";
+import { whereText } from "@/lib/data";
 
 export const metadata = { title: "My page", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
   ]);
   const order = ((saves.data as { business_id: string }[]) || []).map((r) => r.business_id);
   const { data: bizRows } = order.length
-    ? await supabase.from("businesses").select("id, name, slug, category, city, state, logo_url, logo_focus").in("id", order)
+    ? await supabase.from("businesses").select("id, name, slug, category, city, state, address, logo_url, logo_focus").in("id", order)
     : { data: [] };
   const saved = ((bizRows as Place[]) || []).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const t = TABS.find((x) => x.key === tab)!;
@@ -60,7 +61,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
               <li key={b.id}>
                 <Link href={`/b/${b.slug}`}>
                   <Logo name={b.name} url={b.logo_url} focus={b.logo_focus} />
-                  <span><b>{b.name}</b><small>{b.category} · {b.city}, {b.state}</small></span>
+                  <span><b>{b.name}</b><small>{[b.category, whereText(b, false)].filter(Boolean).join(" · ")}</small></span>
                 </Link>
               </li>
             ))}

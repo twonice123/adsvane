@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import StoryPic from "@/app/components/StoryPic";
 import { loadStories } from "@/lib/stories";
-import { AMENITIES, AMENITY_LABEL, DAYS, SOCIAL, STATES, socialLink, socialText, starText, type Business, type Photo, type Review } from "@/lib/data";
+import { AMENITIES, AMENITY_LABEL, DAYS, SOCIAL, STATES, whereText, socialLink, socialText, starText, type Business, type Photo, type Review } from "@/lib/data";
 import { ratingsFor, sponsoredIds } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
 import Gallery from "@/app/components/Gallery";
@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { biz } = await load(slug);
   if (!biz) return { title: "Business not found" };
   return {
-    title: `${biz.name}: ${biz.category} in ${biz.city}, ${biz.state}`,
-    description: biz.description?.slice(0, 160) || `${biz.name} is a ${biz.category.toLowerCase()} business in ${biz.city}, ${STATES[biz.state] || biz.state}.`,
+    title: `${biz.name}: ${biz.category}${whereText(biz, false) ? ` in ${whereText(biz, false)}` : ""}`,
+    description: biz.description?.slice(0, 160) || `${biz.name} is a ${biz.category.toLowerCase()} business${biz.city ? ` in ${biz.city}, ${STATES[biz.state] || biz.state}` : ""}.`,
   };
 }
 
@@ -59,8 +59,10 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   ]);
   const r = ratings.get(biz.id);
   const revs = (reviews as Review[]) || [];
-  const address = [biz.street, biz.city, `${biz.state} ${biz.zip || ""}`.trim()].filter(Boolean).join(", ");
-  const mapQ = encodeURIComponent(biz.show_address && biz.street ? address : `${biz.name} ${biz.city} ${biz.state}`);
+  const address = whereText(biz, true);
+  const town = whereText(biz, false);
+  const showFull = biz.show_address && !!(biz.address || biz.street);
+  const mapQ = encodeURIComponent(showFull ? address : `${biz.name} ${town}`);
   const amen = biz.amenities.filter((a) => AMENITY_LABEL[a]);
   const social = SOCIAL.map((s) => ({ ...s, link: socialLink(s.key, biz.social?.[s.key]) })).filter((s): s is typeof s & { link: string } => !!s.link);
   const workPhotos = (photoRows as Pick<Photo, "id" | "url" | "caption" | "post_text" | "post_id" | "position" | "view_count" | "poster_url">[]) || [];
@@ -83,7 +85,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     url: biz.website || undefined,
     image: [biz.cover_url, biz.logo_url, ...workPhotos.slice(0, 3).map((p) => p.url)].filter(Boolean),
     email: biz.contact_email || undefined,
-    address: { "@type": "PostalAddress", streetAddress: biz.show_address ? biz.street || undefined : undefined, addressLocality: biz.city, addressRegion: biz.state, postalCode: biz.zip || undefined, addressCountry: "US" },
+    address: { "@type": "PostalAddress", streetAddress: biz.show_address ? biz.address || biz.street || undefined : undefined, addressLocality: biz.city || undefined, addressRegion: biz.state || undefined, postalCode: biz.zip || undefined, addressCountry: biz.country || (biz.address ? undefined : "US") },
     aggregateRating: r ? { "@type": "AggregateRating", ratingValue: String(r.rating), reviewCount: String(r.review_count) } : undefined,
   };
 
@@ -91,7 +93,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <div className="wrap bpage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <p className="muted" style={{ marginTop: 14 }}>
-        <Link href="/" style={{ color: "inherit" }}>Goozio</Link> › <Link href={`/find?where=${encodeURIComponent(biz.city + " " + biz.state)}`} style={{ color: "inherit" }}>{biz.city}, {biz.state}</Link> › {biz.category}
+        <Link href="/" style={{ color: "inherit" }}>Goozio</Link> › {town && <><Link href={`/find?where=${encodeURIComponent(town)}`} style={{ color: "inherit" }}>{town}</Link> › </>}{biz.category}
       </p>
       <div className="pfhead">
         <ProfileTop
@@ -162,7 +164,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               )}
               <a className="cbtn" href={mapsUrl} target="_blank" rel="noopener">
                 <span className="cic" aria-hidden="true">⌖</span>
-                <span><b>Directions</b><small>{biz.show_address && biz.street ? address : `${biz.city}, ${biz.state}`}</small></span>
+                <span><b>Directions</b><small>{showFull ? address : town}</small></span>
               </a>
               {social.map((s) => (
                 <a key={s.key} className="cbtn" href={s.link} target="_blank" rel="noopener nofollow">
@@ -211,7 +213,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <aside className="stack tabp" data-p="contact">
           <section className="card tabp" data-p="contact">
             <h2>Location</h2>
-            <p style={{ margin: 0 }}>{biz.show_address && biz.street ? address : biz.service_area ? `Serves ${biz.service_area}` : `${biz.city}, ${biz.state}`}</p>
+            <p style={{ margin: 0 }}>{showFull ? address : biz.service_area ? `Serves ${biz.service_area}` : town}</p>
             {biz.phone && <p style={{ margin: "6px 0 0" }}><a href={`tel:${tel}`}>{biz.phone}</a></p>}
           </section>
           {Object.values(biz.hours || {}).some(Boolean) && (
