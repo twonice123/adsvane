@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
+import { keepFields } from "@/lib/keepFields";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
@@ -77,7 +78,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
   }, [state.ok, router, onDone]);
 
   return (
-    <form action={action} className="ef">
+    <form onSubmit={keepFields(action)} className="ef">
       <input type="hidden" name="id" value={p.id} />
       <label className="ff">
         <span>Name</span>
@@ -112,7 +113,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <div className="ff">
         <span>Your full address</span>
         <LocationInput id="ef-loc" defaultValue={whereText(p, true)} start={p} />
-        <small className="muted">Anywhere in the world. Type it, then pick it from the list.</small>
+        <small className="muted">Anywhere in the world. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed.</small>
       </div>
       <label className="check">
         <input type="checkbox" name="show_address" defaultChecked={p.show_address} />
@@ -146,6 +147,7 @@ export default function ProfileButtons({
   const close = () => setOpen("");
   useBackClose(!!open, close);
   const tel = info.phone ? info.phone.replace(/[^\d+]/g, "") : "";
+  const where = whereText(info, info.show_address);
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
 
   return (
@@ -226,6 +228,18 @@ export default function ProfileButtons({
               <a className="cbtn" href={`mailto:${info.contact_email}?subject=${encodeURIComponent("Question from Goozio")}`}>
                 <span className="cic" aria-hidden="true">@</span>
                 <span><b>Email</b><small>{info.contact_email}</small></span>
+              </a>
+            )}
+            {where && (
+              <a className="cbtn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.show_address && (info.address || info.street) ? where : `${info.name} ${where}`)}`} target="_blank" rel="noopener">
+                <span className="cic" aria-hidden="true">📍</span>
+                <span><b>Directions</b><small>{where}</small></span>
+              </a>
+            )}
+            {info.website && (
+              <a className="cbtn" href={info.website} target="_blank" rel="noopener nofollow">
+                <span className="cic" aria-hidden="true">🔗</span>
+                <span><b>Website</b><small>{info.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</small></span>
               </a>
             )}
           </div>

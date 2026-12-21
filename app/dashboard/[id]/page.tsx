@@ -82,7 +82,6 @@ export default async function Manage({ params, searchParams }: { params: Promise
       </div>
       {paused && <p className="note" role="status">Your account is paused, so customers can&apos;t find this page. <Link href="/settings">Turn it back on in Settings</Link>.</p>}
       {sp.new && <ScrollTop />}
-      {sp.new && <p className="ok">Your page is ready! Tap + to post your first photo or video.</p>}
       {PROMOTIONS_ON && sp.promo === "started" && <p className="ok">Your promotion is running. Your profile now shows as Sponsored.</p>}
       {PROMOTIONS_ON && sp.promo === "stopped" && <p className="note">Promotion stopped. Your free listing still shows in search.</p>}
 

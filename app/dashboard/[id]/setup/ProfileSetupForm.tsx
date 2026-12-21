@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { keepFields } from "@/lib/keepFields";
 import { SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
 import LocationInput from "@/app/components/LocationInput";
 import { saveProfileSetup, type FormState } from "../../actions";
@@ -7,12 +8,12 @@ import { saveProfileSetup, type FormState } from "../../actions";
 export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasPics: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfileSetup, {});
   return (
-    <form action={action}>
+    <form onSubmit={keepFields(action)}>
       <input type="hidden" name="id" value={biz.id} />
       <div className="fld">
         <label htmlFor="ps-loc">Where do you work? <span className="muted">(optional)</span></label>
         <LocationInput id="ps-loc" defaultValue={whereText(biz, true)} start={biz} />
-        <small className="muted">Any country. Add it so people near you can find you, or skip it.</small>
+        <small className="muted">Any country, like &quot;12 Allen Avenue, Ikeja, Lagos&quot;. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed. Customers tap it to get directions.</small>
       </div>
       <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page</span></label>
       <div className="fld">

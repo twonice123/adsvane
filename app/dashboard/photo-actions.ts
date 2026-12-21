@@ -40,6 +40,35 @@ function refresh(id: string, slug: string) {
   revalidatePath("/find");
 }
 
+// A new profile picture also shows as a post on the page (its own copy, so changing
+// the picture later never breaks the post). Several tries within a few minutes,
+// like during sign-up, update that one post instead of adding more.
+async function postProfilePic(supabase: Awaited<ReturnType<typeof ownBusiness>>["supabase"], businessId: string, file: File, ext: string) {
+  const path = `${businessId}/profile-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, await file.arrayBuffer(), { contentType: file.type, cacheControl: "31536000" });
+  if (upErr) return;
+  const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const { data: recent } = await supabase
+    .from("business_photos")
+    .select("id, path")
+    .eq("business_id", businessId)
+    .like("path", `${businessId}/profile-%`)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (recent) {
+    const { error } = await supabase.from("business_photos").update({ path, url }).eq("id", recent.id);
+    if (!error) {
+      await supabase.storage.from(PHOTO_BUCKET).remove([recent.path]);
+      return;
+    }
+  }
+  const { error } = await supabase.from("business_photos").insert({ business_id: businessId, path, url });
+  if (error) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+}
+
 export async function uploadPhoto(_prev: PhotoState, fd: FormData): Promise<PhotoState> {
   const businessId = String(fd.get("business_id") ?? "");
   const kind = String(fd.get("kind") ?? "") as Kind;
@@ -85,6 +114,7 @@ export async function uploadPhoto(_prev: PhotoState, fd: FormData): Promise<Phot
       }
       const old = ownPath(biz[col], biz.id);
       if (old) await supabase.storage.from(PHOTO_BUCKET).remove([old]);
+      if (kind === "logo") await postProfilePic(supabase, biz.id, file, ext);
     }
     added++;
   }
