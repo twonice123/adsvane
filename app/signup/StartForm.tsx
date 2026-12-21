@@ -119,7 +119,7 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
     type: ["How will you use Goozio?", "Your account is ready. Pick one. You can switch later in Settings."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
   };
-  const [h, sub] = step === "service" && other ? ["Type your business", "Tell us what you do. Then tap Next to create your page."] : heads[step];
+  const [h, sub] = step === "service" && other ? ["Type your business", "Enter your business type, then tap Next to create your page."] : heads[step];
 
   return (
     <form onSubmit={submit} noValidate className="st">
@@ -210,8 +210,8 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
         <div key="s-other">
           <div className="fld">
             <label htmlFor="st-other">What type of business is it?{req}</label>
-            <input id="st-other" type="text" maxLength={40} autoFocus value={otherText} onChange={(e) => { setErr(""); setOtherText(e.target.value); }} placeholder="For example: Bakery, Event planner, Tailor" />
-            <small className="muted">We&apos;ll add it to Goozio as a new type of business.</small>
+            <input id="st-other" type="text" maxLength={40} autoFocus value={otherText} onChange={(e) => { setErr(""); setOtherText(e.target.value); }} placeholder="Business type" />
+            <small className="muted">Your business type will be added to Goozio.</small>
           </div>
         </div>
       )}

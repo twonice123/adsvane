@@ -1,18 +1,18 @@
 // Type the address by hand, box by box, for places the suggestions don't know.
 // When any of these is filled in, it is saved instead of the search box above.
 const FIELDS = [
-  { key: "m_street", label: "Street address", ph: "12 Allen Avenue", ac: "address-line1", max: 120 },
-  { key: "m_area", label: "Area / neighborhood", ph: "Ikeja", ac: "address-level3", max: 80 },
-  { key: "m_city", label: "City", ph: "Lagos", ac: "address-level2", max: 80 },
-  { key: "m_state", label: "State / region", ph: "Lagos State", ac: "address-level1", max: 60 },
-  { key: "m_zip", label: "Postal code (optional)", ph: "100271", ac: "postal-code", max: 20 },
-  { key: "m_country", label: "Country", ph: "Nigeria", ac: "country-name", max: 60 },
+  { key: "m_street", label: "Street address", ph: "Street address", ac: "address-line1", max: 120 },
+  { key: "m_area", label: "Area or neighborhood", ph: "Area or neighborhood", ac: "address-level3", max: 80 },
+  { key: "m_city", label: "City", ph: "City", ac: "address-level2", max: 80 },
+  { key: "m_state", label: "State, province or region", ph: "State, province or region", ac: "address-level1", max: 60 },
+  { key: "m_zip", label: "Postal code (optional)", ph: "Postal code", ac: "postal-code", max: 20 },
+  { key: "m_country", label: "Country", ph: "Country", ac: "country-name", max: 60 },
 ];
 
 export default function ManualAddress({ idPrefix, kind = "fld" }: { idPrefix: string; kind?: "fld" | "ff" }) {
   return (
     <div className="man-addr">
-      <p className="man-h">Or type your address yourself</p>
+      <p className="man-h">Or enter your address manually</p>
       {FIELDS.map((f) =>
         kind === "ff" ? (
           <label key={f.key} className="ff">

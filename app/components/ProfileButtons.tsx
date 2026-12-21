@@ -103,7 +103,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <h3 className="ef-h">Contact options</h3>
       <label className="ff">
         <span>Phone number</span>
-        <input name="phone" type="tel" maxLength={30} defaultValue={p.phone || ""} placeholder="(410) 555-0100" />
+        <input name="phone" type="tel" maxLength={30} defaultValue={p.phone || ""} placeholder="Phone number" />
       </label>
       <label className="ff">
         <span>Email (shown on your page)</span>
@@ -114,7 +114,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <div className="ff">
         <span>Your full address</span>
         <LocationInput id="ef-loc" defaultValue={whereText(p, true)} start={p} />
-        <small className="muted">Anywhere in the world. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed.</small>
+        <small className="muted">Select a suggestion, or enter your address manually below.</small>
       </div>
       <ManualAddress idPrefix="ef" kind="ff" />
       <label className="check">
