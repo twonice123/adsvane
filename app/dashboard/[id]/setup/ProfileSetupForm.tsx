@@ -17,7 +17,7 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
         <small className="muted">Select a suggestion, or enter your address manually below. Customers can tap your address for directions.</small>
       </div>
       <ManualAddress idPrefix="ps" />
-      <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page</span></label>
+      <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page<small className="pub-note">When checked, your full address is public. Anyone can see it.</small></span></label>
       <div className="fld">
         <label htmlFor="ps-phone">Phone number</label>
         <input id="ps-phone" name="phone" type="tel" autoComplete="tel" defaultValue={biz.phone || ""} placeholder="So customers can call or text you" />
