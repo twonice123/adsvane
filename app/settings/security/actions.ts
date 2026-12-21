@@ -18,7 +18,7 @@ async function me() {
 
 async function saveSettings(row: Record<string, unknown>) {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const { error } = await supabase.from("security_settings").upsert({ user_id: user.id, ...row, updated_at: new Date().toISOString() });
   return error ? { error: "Couldn't save. Please try again." } : {};
 }
@@ -39,7 +39,7 @@ export async function setMinors(on: boolean): Promise<{ error?: string }> {
 export async function savePhone(phone: string): Promise<{ error?: string; ok?: string }> {
   const p = String(phone ?? "").trim().slice(0, 30);
   const digits = p.replace(/\D/g, "");
-  if (p && (digits.length < 7 || digits.length > 15 || !/^\+?[\d\s().-]+$/.test(p))) return { error: "That phone number doesn't look right. Include your country code, like +1 555 123 4567." };
+  if (p && (digits.length < 7 || digits.length > 15 || !/^\+?[\d\s().-]+$/.test(p))) return { error: "Invalid phone number. Use international format with country code, e.g. +1 555 123 4567." };
   const r = await saveSettings({ phone: p ? (p.startsWith("+") ? "+" : "") + digits : null, phone_updated_at: new Date().toISOString() });
   if (r.error) return r;
   const { supabase, user } = await me();
@@ -50,11 +50,11 @@ export async function savePhone(phone: string): Promise<{ error?: string; ok?: s
 
 // 2-step by email: turning it on first emails a 6-digit code, to be sure emails reach you.
 export async function startEmailStep(): Promise<{ error?: string; ok?: string }> {
-  if (!emailReady()) return { error: "Email codes start working once email sending is connected." };
+  if (!emailReady()) return { error: "Email verification is available once the email delivery service is configured." };
   const { supabase, user } = await me();
-  if (!user?.email) return { error: "Please log in again." };
+  if (!user?.email) return { error: "Session expired. Please sign in again." };
   const r = await sendLoginCode(supabase, "setup");
-  return r.error ? { error: r.error } : { ok: `We sent a 6-digit code to ${r.to}.` };
+  return r.error ? { error: r.error } : { ok: `A 6-digit verification code was sent to ${r.to}.` };
 }
 
 export async function stopEmailStep(): Promise<{ error?: string }> {
@@ -68,7 +68,7 @@ export async function stopEmailStep(): Promise<{ error?: string }> {
 
 export async function removeDevices(id: string | null): Promise<{ error?: string; removed?: number }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   if (id && !/^[0-9a-f-]{36}$/i.test(id)) return { error: "Couldn't remove that device." };
   const { data, error } = await supabase.rpc("remove_my_devices", { p_id: id });
   if (error) return { error: "Couldn't remove that device. Please try again." };
@@ -79,15 +79,15 @@ export async function removeDevices(id: string | null): Promise<{ error?: string
 // Trusted family and close friends.
 export async function addTrusted(email: string, name: string, relation: string): Promise<{ error?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   if (!EMAIL.test(e)) return { error: "Enter their email address." };
-  if (e === user.email.toLowerCase()) return { error: "Pick someone else. You can't vouch for yourself." };
+  if (e === user.email.toLowerCase()) return { error: "You can't add your own email as a trusted contact." };
   if (relation !== "family" && relation !== "close_friend") return { error: "Pick family member or close friend." };
   const { count } = await supabase.from("trusted_contacts").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
-  if ((count || 0) >= 5) return { error: "You can add up to 5 people." };
+  if ((count || 0) >= 5) return { error: "Maximum of 5 trusted contacts reached." };
   const { error } = await supabase.from("trusted_contacts").insert({ owner_id: user.id, contact_email: e, contact_name: String(name ?? "").trim().slice(0, 60) || null, relation });
-  if (error) return { error: error.code === "23505" ? "This person is already on your list." : "Couldn't add them. Please try again." };
+  if (error) return { error: error.code === "23505" ? "This contact is already on your list." : "Couldn't add them. Please try again." };
   await supabase.from("security_events").insert({ user_id: user.id, kind: "trusted_added" });
   revalidatePath("/settings/security", "layout");
   return {};
@@ -95,7 +95,7 @@ export async function addTrusted(email: string, name: string, relation: string):
 
 export async function removeTrusted(id: string): Promise<{ error?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const { error } = await supabase.from("trusted_contacts").delete().eq("id", id).eq("owner_id", user.id);
   if (error) return { error: "Couldn't remove them. Please try again." };
   await supabase.from("security_events").insert({ user_id: user.id, kind: "trusted_removed" });
@@ -106,7 +106,7 @@ export async function removeTrusted(id: string): Promise<{ error?: string }> {
 // Shared access: make an invite link for one email.
 export async function inviteHelper(businessId: string, email: string, role: Role): Promise<{ error?: string; link?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   if (!EMAIL.test(e)) return { error: "Enter their email address." };
   if (e === user.email.toLowerCase()) return { error: "That's your own email. Enter the other person's email." };
@@ -124,7 +124,7 @@ export async function inviteHelper(businessId: string, email: string, role: Role
 
 export async function removeHelper(id: string): Promise<{ error?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const { data, error } = await supabase.from("account_access").update({ status: "revoked" }).eq("id", id).eq("owner_id", user.id).select("invitee_email").maybeSingle();
   if (error || !data) return { error: "Couldn't remove them. Please try again." };
   await supabase.from("security_events").insert({ user_id: user.id, kind: "access_removed", detail: data.invitee_email });
@@ -134,7 +134,7 @@ export async function removeHelper(id: string): Promise<{ error?: string }> {
 
 export async function leaveAccount(id: string): Promise<{ error?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in again." };
+  if (!user) return { error: "Session expired. Please sign in again." };
   const { error } = await supabase.rpc("leave_access", { p_id: id });
   if (error) return { error: "Couldn't leave. Please try again." };
   revalidatePath("/settings/security/shared");
@@ -143,7 +143,7 @@ export async function leaveAccount(id: string): Promise<{ error?: string }> {
 
 export async function acceptInvite(token: string): Promise<{ error?: string; id?: string }> {
   const { supabase, user } = await me();
-  if (!user) return { error: "Please log in first." };
+  if (!user) return { error: "Please sign in first." };
   const { data, error } = await supabase.rpc("accept_access", { p_token: token });
   if (error) return { error: error.message && error.message.length < 80 ? error.message : "Couldn't accept. Please try again." };
   return { id: String(data) };

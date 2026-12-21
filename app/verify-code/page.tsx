@@ -15,12 +15,12 @@ export default async function VerifyCode({ searchParams }: { searchParams: Promi
   return (
     <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
       <div className="card su-card">
-        <p className="eyebrow">2-step verification</p>
-        <h1 style={{ marginTop: 4 }}>Check your email</h1>
-        <p className="sub">We sent a 6-digit code to <b style={{ overflowWrap: "anywhere" }}>{me.email}</b>. Type it here to finish logging in. It works for 10 minutes.</p>
+        <p className="eyebrow">Two-factor authentication</p>
+        <h1 style={{ marginTop: 4 }}>Enter verification code</h1>
+        <p className="sub">A 6-digit one-time passcode was sent to <b style={{ overflowWrap: "anywhere" }}>{me.email}</b>. Enter it to complete sign-in. The code expires in 10 minutes.</p>
         <CodeForm next={next} />
         <form action="/auth/signout" method="post" style={{ marginTop: 14 }}>
-          <button className="b ghost" type="submit" style={{ width: "100%" }}>Log out</button>
+          <button className="b ghost" type="submit" style={{ width: "100%" }}>Sign out</button>
         </form>
       </div>
     </div>

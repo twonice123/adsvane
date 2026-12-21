@@ -15,7 +15,7 @@ export default async function Devices() {
   const devices = await loadDevices(supabase);
   return (
     <div className="wrap narrow dwrap">
-      <Top title="Your devices" intro="Everywhere you're logged in to Goozio. If you see a device you don't know, remove it and change your password." />
+      <Top title="Active sessions" intro="Devices currently signed in to your Goozio account. If you don't recognize a session, revoke it and reset your password." />
       <DeviceList devices={devices} />
       <div style={{ height: 40 }} />
     </div>

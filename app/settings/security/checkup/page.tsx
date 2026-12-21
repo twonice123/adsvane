@@ -35,19 +35,19 @@ export default async function Checkup() {
   const todo = [!twoStepOn, !settings.phone, !trusted].filter(Boolean).length;
   return (
     <div className="wrap narrow dwrap">
-      <Top title="Security checkup" />
+      <Top title="Security status" />
       <div className="sp-hero">
         <div className="sp-big"><Ic n="shield" /></div>
-        <p>{todo ? `${todo} ${todo === 1 ? "tip" : "tips"} left to make your account even safer.` : "Well done! You've finished every tip to keep your account safe."}</p>
+        <p>{todo ? `${todo} ${todo === 1 ? "recommendation" : "recommendations"} to strengthen your account security.` : "All recommended security settings are enabled."}</p>
       </div>
       <div className="sp-list" style={{ marginTop: 14 }}>
-        <Item ok={twoStepOn} title="2-step verification" href="/settings/security/two-step" note={twoStepOn ? "On. We check it's really you when you log in." : "Add an extra check when you log in."} />
-        <Item ok={!!settings.phone} title="Phone" href="/settings/security/two-step#phone" note={settings.phone ? <>{settings.phone}<br />Last updated: {day(settings.phone_updated_at)}</> : "Add a phone number to your account."} />
+        <Item ok={twoStepOn} title="Two-factor authentication (2FA)" href="/settings/security/two-step" note={twoStepOn ? "Enabled. A second verification step is required at sign-in." : "Not enabled. Add a second verification step at sign-in."} />
+        <Item ok={!!settings.phone} title="Phone" href="/settings/security/two-step#phone" note={settings.phone ? <>{settings.phone}<br />Last updated: {day(settings.phone_updated_at)}</> : "No phone number on file."} />
         <Item ok title="Email" href="/settings" note={me.email} />
-        <Item ok title="Your devices" href="/settings/security/devices" note={`Logged in on ${devices.length || 1} ${devices.length === 1 ? "device" : "devices"}. Remove any you don't know.`} />
-        <Item ok title="Security activity" href="/settings/security/alerts" note={removed.count ? `You removed a device in the last 30 days.` : "No unusual activity in the last 30 days."} />
-        <Item ok={!!trusted} title="Trusted family and friends" href="/settings/security/trusted" note={trusted ? `${trusted} ${trusted === 1 ? "person" : "people"} can vouch for you.` : "Add someone who can vouch for you if you're locked out."} />
-        <Item ok title="Password" href="/settings/security/password" note={pwEvent ? `You updated your password on ${day(pwEvent.created_at)}.` : "Use a strong password you don't use anywhere else."} />
+        <Item ok title="Active sessions" href="/settings/security/devices" note={`${devices.length || 1} active ${devices.length === 1 ? "session" : "sessions"}. Revoke any you don't recognize.`} />
+        <Item ok title="Security activity" href="/settings/security/alerts" note={removed.count ? `A session was revoked in the last 30 days.` : "No suspicious activity detected in the last 30 days."} />
+        <Item ok={!!trusted} title="Trusted contacts" href="/settings/security/trusted" note={trusted ? `${trusted} trusted ${trusted === 1 ? "contact" : "contacts"} configured.` : "No trusted contacts configured."} />
+        <Item ok title="Password" href="/settings/security/password" note={pwEvent ? `Last changed on ${day(pwEvent.created_at)}.` : "Use a strong, unique password."} />
       </div>
       <div style={{ height: 40 }} />
     </div>

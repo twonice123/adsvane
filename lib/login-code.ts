@@ -35,11 +35,11 @@ export async function sendLoginCode(supabase: SupabaseClient, purpose: "login" |
   const { sid, email } = await sessionId(supabase, token);
   if (token) supabase = asSession(token);
   const to = email;
-  if (!sid || !to) return { error: "Please log in again." };
+  if (!sid || !to) return { error: "Session expired. Please sign in again." };
   const code = String(randomInt(0, 1000000)).padStart(6, "0");
   const { data: started, error } = await supabase.rpc("start_login_code", { p_hash: hash(code, sid), p_purpose: purpose });
   if (error) return { error: "We couldn't send a code. Please try again." };
-  if (started === false) return { error: "We just sent a code. Wait 30 seconds before asking for a new one." };
+  if (started === false) return { error: "A code was just sent. Please wait 30 seconds before requesting another." };
   const ok = await sendEmail(
     to,
     `${code} is your Goozio code`,

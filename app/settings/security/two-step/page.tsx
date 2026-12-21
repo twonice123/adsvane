@@ -7,7 +7,7 @@ import { Top } from "../ui";
 import { emailReady } from "@/lib/email";
 import { EmailStep, PhoneStep } from "./Steps";
 
-export const metadata = { title: "2-step verification", robots: { index: false } };
+export const metadata = { title: "Two-factor authentication", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function TwoStep() {
@@ -17,7 +17,7 @@ export default async function TwoStep() {
   const { settings } = await loadSecurity(supabase, me.id);
   return (
     <div className="wrap narrow dwrap">
-      <Top title="2-step verification" intro="Add an extra check when you log in, so only you can get in, even if someone learns your password. Pick one or more." />
+      <Top title="Two-factor authentication (2FA)" intro="Require a second verification factor at sign-in to protect your account even if your password is compromised. You can enable more than one method." />
       <EmailStep on={settings.email_2step} email={me.email} ready={emailReady()} />
       <PhoneStep phone={settings.phone} />
       <Security part="app" />

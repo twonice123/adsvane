@@ -11,7 +11,7 @@ export default function CodeForm({ next, purpose = "login", onDone }: { next?: s
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg({});
-    if (code.replace(/\D/g, "").length !== 6) return setMsg({ err: "Enter the 6 numbers from the email." });
+    if (code.replace(/\D/g, "").length !== 6) return setMsg({ err: "Enter the 6-digit verification code." });
     setBusy(true);
     const r = await verifyCode(code).catch(() => ({ error: "We couldn't check the code. Please try again." }) as { ok?: true; error?: string });
     if (r.ok) {
@@ -36,14 +36,14 @@ export default function CodeForm({ next, purpose = "login", onDone }: { next?: s
   return (
     <form onSubmit={submit} noValidate>
       <div className="fld">
-        <label htmlFor="ev-code">6-digit code</label>
+        <label htmlFor="ev-code">Verification code</label>
         <input id="ev-code" className="code-in" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
       </div>
       {msg.err && <p className="err" role="alert">{msg.err}</p>}
       {msg.ok && <p className="okline" role="status">{msg.ok}</p>}
       <div className="btns">
         <button className="b" type="submit" disabled={busy}>{busy ? "Checking…" : purpose === "setup" ? "Turn on" : "Continue"}</button>
-        <button className="b ghost" type="button" onClick={again} disabled={busy}>Send a new code</button>
+        <button className="b ghost" type="button" onClick={again} disabled={busy}>Resend code</button>
       </div>
     </form>
   );

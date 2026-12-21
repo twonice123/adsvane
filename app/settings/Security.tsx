@@ -35,7 +35,7 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
     for (const f of ((list?.all || []) as { id: string; status: string }[]).filter((x) => x.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
     const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Goozio ${Date.now()}` });
     setBusy(false);
-    if (error || !data) return setMsg({ err: "Couldn't start two-step login. Please try again." });
+    if (error || !data) return setMsg({ err: "Unable to start authenticator setup. Please try again." });
     setCode("");
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   }
@@ -53,7 +53,7 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
     setEnroll(null);
     setOn({ id: enroll.id });
     noteEvent("2step_on").catch(() => null);
-    setMsg({ ok: "Two-step login is on. Next time you log in, we'll ask for a code from your app." });
+    setMsg({ ok: "Authenticator app enabled. A TOTP code will be required at your next sign-in." });
   }
 
   async function turnOff() {
@@ -65,7 +65,7 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
     if (error) return setMsg({ err: "Couldn't turn it off. Log out, log back in with your code, then try again." });
     setOn(null);
     noteEvent("2step_off").catch(() => null);
-    setMsg({ ok: "Two-step login is off." });
+    setMsg({ ok: "Authenticator app disabled." });
   }
 
   async function savePw(e: React.FormEvent) {
@@ -97,15 +97,15 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
         </form>
       </section>}
       {part !== "password" && <section className="card set-card">
-        <h2>{part === "app" ? "Authenticator app" : "Two-step login"}</h2>
-        <p className="sub">Protect your account. When you log in, we&apos;ll also ask for a 6-digit code from an app on your phone, like Google Authenticator or Microsoft Authenticator.</p>
+        <h2>{part === "app" ? "Authenticator app (TOTP)" : "Two-factor authentication"}</h2>
+        <p className="sub">Use a time-based one-time passcode (TOTP) from an authenticator app, such as Google Authenticator or Microsoft Authenticator.</p>
         {on === undefined ? (
           <p className="muted">Checking…</p>
         ) : on ? (
           <div className="set-row">
             <div>
               <b className="set-on">On</b>
-              <small>Your account asks for a code when you log in.</small>
+              <small>A TOTP code is required at sign-in.</small>
             </div>
             <button type="button" className="b ghost" onClick={turnOff} disabled={busy}>Turn off</button>
           </div>
@@ -137,7 +137,7 @@ export default function Security({ part }: { part?: "password" | "app" } = {}) {
             </div>
           </form>
         ) : (
-          <button type="button" className="b" onClick={start} disabled={busy}>{busy ? "Starting…" : "Set up two-step login"}</button>
+          <button type="button" className="b" onClick={start} disabled={busy}>{busy ? "Starting…" : "Set up authenticator app"}</button>
         )}
         {msg.err && <p className="err" role="alert">{msg.err}</p>}
         {msg.ok && <p className="okline" role="status">{msg.ok}</p>}

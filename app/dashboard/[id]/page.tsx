@@ -56,7 +56,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
     <div className="wrap dwrap">
       {data._helper && (
         <p className="ok" role="status" style={{ marginTop: 12 }}>
-          You&apos;re helping manage <b>{biz.name}</b> ({roleName(myAccess?.role || "view")}). <a href="/settings/security/shared">Shared access</a>
+          Delegated access: you are managing <b>{biz.name}</b> as {roleName(myAccess?.role || "view")}. <a href="/settings/security/shared">Manage access</a>
         </p>
       )}
       <div className="dhead">

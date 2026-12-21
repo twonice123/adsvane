@@ -17,28 +17,28 @@ export default async function AccessInvite({ params }: { params: Promise<{ token
   const { data } = ok ? await supabase.rpc("access_invite", { p_token: token }) : { data: null };
   const inv = ((data as Invite[] | null) || [])[0];
   let body: React.ReactNode;
-  if (!inv || inv.status === "revoked") body = <p className="sub">This invite was cancelled. Ask for a new link.</p>;
-  else if (inv.status === "active") body = inv.for_me ? <Link className="b" href={`/dashboard/${inv.business_id}`}>Open {inv.business_name}</Link> : <p className="sub">This invite was already used.</p>;
-  else if (inv.expired) body = <p className="sub">This invite has expired. Ask for a new link.</p>;
+  if (!inv || inv.status === "revoked") body = <p className="sub">This invitation has been revoked. Request a new link.</p>;
+  else if (inv.status === "active") body = inv.for_me ? <Link className="b" href={`/dashboard/${inv.business_id}`}>Open {inv.business_name}</Link> : <p className="sub">This invitation has already been accepted.</p>;
+  else if (inv.expired) body = <p className="sub">This invitation has expired. Request a new link.</p>;
   else if (!inv.for_me)
     body = (
       <>
-        <p className="sub">This invite is for another email. You&apos;re logged in as <b>{me?.email}</b>. Log out, then open the link again and log in with the email it was sent to.</p>
-        <form action="/auth/signout" method="post"><button className="b ghost" type="submit">Log out</button></form>
+        <p className="sub">This invitation was issued to a different email. You are signed in as <b>{me?.email}</b>. Sign out, then open the link again and sign in with the invited email.</p>
+        <form action="/auth/signout" method="post"><button className="b ghost" type="submit">Sign out</button></form>
       </>
     );
   else
     body = (
       <>
-        <p className="sub">You&apos;ll be able to: <b>{roleName(inv.role)}</b>. You won&apos;t see their password, and they can remove you any time.</p>
+        <p className="sub">Assigned role: <b>{roleName(inv.role)}</b>. The owner&apos;s password is not shared, and access can be revoked at any time.</p>
         <Accept token={token} />
       </>
     );
   return (
     <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
       <div className="card su-card">
-        <p className="eyebrow">Shared access</p>
-        <h1 style={{ marginTop: 4 }}>{inv && inv.status !== "revoked" ? `Help manage ${inv.business_name}` : "Invite link"}</h1>
+        <p className="eyebrow">Delegated access</p>
+        <h1 style={{ marginTop: 4 }}>{inv && inv.status !== "revoked" ? `Access invitation: ${inv.business_name}` : "Invitation"}</h1>
         {body}
       </div>
     </div>
