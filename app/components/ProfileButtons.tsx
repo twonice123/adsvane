@@ -119,7 +119,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <ManualAddress idPrefix="ef" kind="ff" />
       <label className="check">
         <input type="checkbox" name="show_address" defaultChecked={p.show_address} />
-        <span>Show my full address on my page<small className="pub-note">When checked, your full address is public. Anyone can see it.</small></span>
+        <span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span>
       </label>
 
       {state.error && <p className="err" role="alert">{state.error}</p>}
