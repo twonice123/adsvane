@@ -9,7 +9,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Red star next to a label: this box must be filled in.
 const req = <span className="req" aria-hidden="true"> *</span>;
 
-type Step = "names" | "password" | "service";
+type Step = "names" | "password" | "type" | "service";
 
 // Create an account, one short screen at a time:
 // 1. email, name and profile name, 2. password, 3. pick your service.
@@ -18,7 +18,12 @@ type Step = "names" | "password" | "service";
 export default function StartForm({ needAccount, initialName = "" }: { needAccount: boolean; initialName?: string }) {
   // Already gave a Profile name when creating the account? Don't ask for it again.
   // Where they are is asked on the last page (Complete your profile), for any country.
-  const steps: Step[] = needAccount ? ["names", "password", "service"] : initialName ? ["service"] : ["names", "service"];
+  // Everyone starts with a personal account; Settings → Switch to business asks for the service.
+  // After the password they choose Personal or Business; only Business picks a service.
+  const [kind, setKind] = useState<"" | "personal" | "business">("");
+  const steps: Step[] = needAccount
+    ? ["names", "password", "type", ...(kind === "personal" ? [] : (["service"] as Step[]))]
+    : initialName ? ["service"] : ["names", "service"];
   const [i, setI] = useState(0);
   const step = steps[i];
   const [b, setB] = useState({ name: initialName, category: "" });
@@ -71,7 +76,7 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
       setBusy(true);
       let r: Awaited<ReturnType<typeof createAccount>>;
       try {
-        r = await createAccount(email, pw, "/dashboard/new", { firstName: first, lastName: last, preferredName: b.name });
+        r = await createAccount(email, pw, "/me", { firstName: first, lastName: last, preferredName: b.name });
       } catch {
         r = { error: "We couldn't create your account. Please try again." };
       }
@@ -100,16 +105,22 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
       ? ["Create your account", "Tell us who you are."]
       : ["Name your page", "This is the name people see at the top of your page."],
     password: ["Create a password", "You'll use your email and this password to log in."],
+    type: ["How will you use Goozio?", "Your account is ready. Pick one. You can switch later in Settings."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
   };
   const [h, sub] = heads[step];
 
   return (
     <form onSubmit={submit} noValidate className="st">
-      <div className="st-bar" aria-hidden="true">
-        {steps.map((_, k) => <span key={k} className={k <= i ? "on" : ""} />)}
-      </div>
-      <p className="st-step">Step {i + 1} of {steps.length}</p>
+      {steps.length > 1 && (
+        <>
+          <div className="st-bar" aria-hidden="true">
+            {steps.map((_, k) => <span key={k} className={k <= i ? "on" : ""} />)}
+          </div>
+          <p className="st-step">Step {i + 1} of {steps.length}</p>
+        </>
+      )}
+      {steps.length === 1 && <p className="st-step">Switch to business</p>}
       <h1>{h}</h1>
       <p className="sub">{sub}</p>
 
@@ -152,6 +163,38 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
         </div>
       )}
 
+      {step === "type" && (
+        <div key="s-type" className="st-kind" role="radiogroup" aria-label="Account type">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={kind === "personal"}
+            className="st-kind-opt"
+            disabled={busy}
+            onClick={() => {
+              setKind("personal");
+              setBusy(true);
+              // A full page load so the menu and bottom bar pick up the new login.
+              window.location.assign("/me");
+            }}
+          >
+            <span className="st-kind-ic" aria-hidden="true">👤</span>
+            <span><b>Personal</b><small>Find local pros, follow, save and like posts.</small></span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={kind === "business"}
+            className="st-kind-opt"
+            disabled={busy}
+            onClick={() => { setKind("business"); setErr(""); setI((n) => n + 1); }}
+          >
+            <span className="st-kind-ic" aria-hidden="true">💼</span>
+            <span><b>Business</b><small>Get a business page, post your work and get customers.</small></span>
+          </button>
+        </div>
+      )}
+
       {step === "service" && (
         <div key="s3" className="lp-tiles st-tiles" role="radiogroup" aria-label="Select your service">
           {CAT_ORDER.map((c) => {
@@ -176,16 +219,17 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
       )}
 
       {busy && step === "service" && <p className="muted" role="status">Creating your page…</p>}
+      {busy && step === "type" && <p className="muted" role="status">Opening your profile…</p>}
       {err && (
         <p className="err" role="alert">
           {err} {exists && <Link href={`/login?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/dashboard/new")}`}>Log in</Link>}
         </p>
       )}
       <div className="st-btns">
-        {i > 0 && !(hasAccount && needAccount && step === "service") && (
+        {i > 0 && !(hasAccount && needAccount && step === "type") && (
           <button type="button" className="b ghost" onClick={() => { setI(i - 1); setErr(""); }} disabled={busy}>Back</button>
         )}
-        {step !== "service" && (
+        {step !== "service" && step !== "type" && (
           <button className="b" type="submit" disabled={busy}>
             {busy ? (step === "password" ? "Creating…" : "Saving…") : step === "password" && !hasAccount ? "Create account" : "Next"}
           </button>

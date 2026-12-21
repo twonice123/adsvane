@@ -36,9 +36,30 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     supabase.from("account_pauses").select("user_id").eq("user_id", me.id).maybeSingle(),
     supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id),
   ]);
+  const { data: myBiz } = await supabase.from("businesses").select("id").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
   return (
     <div className="wrap narrow dwrap" style={{ marginTop: 22 }}>
       <h1>Settings</h1>
+      <section className="card set-card">
+        <h2>Account type</h2>
+        {myBiz ? (
+          <div className="set-row">
+            <div>
+              <b>Business account</b>
+              <small>Your business page is on. People can find it, see your posts and contact you.</small>
+            </div>
+            <a className="b ghost" href={`/dashboard/${myBiz.id}`}>My business page</a>
+          </div>
+        ) : (
+          <div className="set-row">
+            <div>
+              <b>Personal account</b>
+              <small>Switch to business to get a business page: pick your service, add your picture and, if you want, your location.</small>
+            </div>
+            <a className="b" href="/dashboard/new">Switch to business</a>
+          </div>
+        )}
+      </section>
       <Personal email={me.email || ""} changed={sp.email === "changed"} />
       <Security />
       <section className="card set-card">

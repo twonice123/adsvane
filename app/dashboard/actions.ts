@@ -332,11 +332,11 @@ export async function saveProfileSetup(_prev: FormState, fd: FormData): Promise<
   }
   const { data: pics } = await supabase.from("businesses").select("logo_url").eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!pics?.logo_url) return { error: "Add your profile picture first." };
+  // Location is optional: not everybody wants to share an address.
   const loc = await readLocation(fd);
-  if (!loc) return { error: "Type your full address so people near you can find you." };
   const { data, error } = await supabase
     .from("businesses")
-    .update({ phone, website, description: str(fd, "description", 2000) || null, social, ...loc, show_address: fd.get("show_address") === "on" })
+    .update({ phone, website, description: str(fd, "description", 2000) || null, social, ...(loc ?? {}), show_address: fd.get("show_address") === "on" })
     .eq("id", id)
     .eq("owner_id", user.id)
     .select("slug")

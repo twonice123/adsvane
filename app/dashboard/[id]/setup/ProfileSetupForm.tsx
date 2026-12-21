@@ -10,9 +10,9 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
     <form action={action}>
       <input type="hidden" name="id" value={biz.id} />
       <div className="fld">
-        <label htmlFor="ps-loc">Your location <span className="req" aria-hidden="true">*</span></label>
-        <LocationInput id="ps-loc" required defaultValue={whereText(biz, true)} start={biz} />
-        <small className="muted">Write your full address, in any country. Pick it from the list when it shows up.</small>
+        <label htmlFor="ps-loc">Where do you work? <span className="muted">(optional)</span></label>
+        <LocationInput id="ps-loc" defaultValue={whereText(biz, true)} start={biz} />
+        <small className="muted">Any country. Add it so people near you can find you, or skip it.</small>
       </div>
       <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page</span></label>
       <div className="fld">

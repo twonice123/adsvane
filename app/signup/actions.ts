@@ -40,12 +40,18 @@ export async function createAccount(email: string, password: string, next = "/da
     if (error.status === 429) return { error: "Too many tries. Wait a minute and try again." };
     return { error: "We couldn't create your account. Please try again." };
   }
-  if (data.session) return { ok: true };
+  // Their personal profile shows the Profile name they picked.
+  const named = async () => {
+    const n = String(names?.preferredName ?? names?.firstName ?? "").trim().slice(0, 60);
+    if (n) await supabase.rpc("save_member_profile", { p_first_name: n, p_zip: null }).then(() => null, () => null);
+    return { ok: true as const };
+  };
+  if (data.session) return named();
   // Email confirmation is switched on in Supabase: an existing email comes back with no identities.
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
     return { exists: true, error: "There's already an account with this email. Log in instead." };
   const s = await supabase.auth.signInWithPassword({ email: e, password: p });
-  if (!s.error) return { ok: true };
+  if (!s.error) return named();
   return { confirm: true };
 }
 
