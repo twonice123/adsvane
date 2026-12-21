@@ -61,6 +61,19 @@ export async function middleware(request: NextRequest) {
       return r;
     }
   }
+  // 2-step by email: this login still needs the 6-digit code from the email.
+  if (user && sid && (guarded || browse || path === "/")) {
+    const { data: waiting } = await supabase.rpc("login_code_pending");
+    if (waiting === true) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/verify-code";
+      url.search = "";
+      if (path !== "/") url.searchParams.set("next", path + request.nextUrl.search);
+      const r = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => r.cookies.set(c));
+      return r;
+    }
+  }
   // Two-step login is on: ask for the 6-digit code before anything private.
   if (user && guarded) {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel().catch(() => ({ data: null }));
@@ -90,5 +103,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/settings/:path*", "/access/:path*", "/support/:path*", "/login", "/auth/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/settings/:path*", "/access/:path*", "/support/:path*", "/login", "/auth/:path*"],
 };

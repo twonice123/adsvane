@@ -4,12 +4,12 @@ import { PROMOTIONS_ON } from "@/lib/flags";
 // Shared access: what someone you invite can do on your business page.
 export type Role = "full" | "posts" | "ads" | "view";
 export const ROLES: { key: Role; name: string; note: string }[] = [
-  { key: "full", name: "Full access", note: "Everything you can do, except passwords, security and deleting the account." },
-  { key: "posts", name: "Posts and stories", note: "Add, edit and delete posts, videos and stories." },
-  ...(PROMOTIONS_ON ? [{ key: "ads" as Role, name: "Ads", note: "Run and stop ads for your page." }] : []),
-  { key: "view", name: "View only", note: "See your page, posts and reviews. Can't change anything." },
+  { key: "full", name: "Administrator", note: "Full account access, excluding password, security settings and account deletion." },
+  { key: "posts", name: "Content manager", note: "Create, edit and delete posts, videos and stories." },
+  ...(PROMOTIONS_ON ? [{ key: "ads" as Role, name: "Ads manager", note: "Create and manage ad campaigns." }] : []),
+  { key: "view", name: "Viewer", note: "Read-only access to your page, posts and reviews." },
 ];
-export const roleName = (r: string) => ({ full: "Full access", posts: "Posts and stories", ads: "Ads", view: "View only" })[r] || r;
+export const roleName = (r: string) => ({ full: "Administrator", posts: "Content manager", ads: "Ads manager", view: "Viewer" })[r] || r;
 
 // A business the signed-in person may manage: their own, or one shared with them.
 // need: "full" (edit profile), "posts", "ads" or "view".

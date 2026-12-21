@@ -5,7 +5,7 @@ import { getMe } from "@/lib/auth";
 import { Top } from "../ui";
 import Shared, { Managing } from "./Shared";
 
-export const metadata = { title: "Shared access", robots: { index: false } };
+export const metadata = { title: "Delegated access", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function SharedPage() {
@@ -21,11 +21,11 @@ export default async function SharedPage() {
     : { data: [] };
   return (
     <div className="wrap narrow dwrap">
-      <Top title="Shared access" intro="Let someone help run your account without giving them your password. You choose what they can do, and you can remove them any time." />
+      <Top title="Delegated access" intro="Grant another user role-based access to your account without sharing your password. You control their permissions and can revoke access at any time." />
       {biz ? (
         <Shared businessId={biz.id} rows={(rows as { id: string; invitee_email: string; role: string; status: string; token: string; created_at: string }[]) || []} />
       ) : (
-        <div className="sp-list"><div className="sp-row"><span className="sp-txt"><b>For business accounts</b><small>Switch to a business account to let someone help run your page.</small></span><Link className="b" style={{ flex: "none", padding: "8px 14px" }} href="/dashboard/new">Switch</Link></div></div>
+        <div className="sp-list"><div className="sp-row"><span className="sp-txt"><b>Business accounts only</b><small>Switch to a business account to delegate access to your page.</small></span><Link className="b" style={{ flex: "none", padding: "8px 14px" }} href="/dashboard/new">Switch</Link></div></div>
       )}
       <Managing rows={(mine as { id: string; business_id: string; business_name: string; logo_url: string | null; role: string }[]) || []} />
       <div style={{ height: 40 }} />

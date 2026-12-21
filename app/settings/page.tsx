@@ -62,7 +62,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       </section>
       <Personal email={me.email || ""} changed={sp.email === "changed"} />
       <div className="sp-list set-card">
-        <Row href="/settings/security" icon="shield" title="Security and privacy" note="2-step verification, your devices, password, who sees your content, shared access" />
+        <Row href="/settings/security" icon="shield" title="Security and privacy" note="Two-factor authentication, active sessions, password, content visibility, delegated access" />
       </div>
       <section className="card set-card">
         <h2>Connected accounts</h2>

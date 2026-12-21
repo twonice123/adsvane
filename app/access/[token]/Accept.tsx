@@ -17,8 +17,8 @@ export default function Accept({ token }: { token: string }) {
     <>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="btns">
-        <button type="button" className="b" onClick={go} disabled={busy}>{busy ? "Accepting…" : "Accept"}</button>
-        <a className="b ghost" href="/">No thanks</a>
+        <button type="button" className="b" onClick={go} disabled={busy}>{busy ? "Accepting…" : "Accept invitation"}</button>
+        <a className="b ghost" href="/">Decline</a>
       </div>
     </>
   );

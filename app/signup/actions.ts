@@ -1,10 +1,12 @@
 "use server";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { emailReady } from "@/lib/email";
+import { asSession, sendLoginCode } from "@/lib/login-code";
 import { siteUrl } from "@/lib/data";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; emailStep?: string };
+export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; code?: true };
 
 async function origin() {
   const h = await headers();
@@ -62,16 +64,16 @@ export async function logIn(email: string, password: string): Promise<AuthResult
   const supabase = await createClient();
   const { data: signed, error } = await supabase.auth.signInWithPassword({ email: e, password: p });
   if (!error) {
-    // 2-step verification by email: the password alone doesn't log in; we email a link to finish.
-    const { data: sec } = await supabase.from("security_settings").select("email_2step").eq("user_id", signed.user.id).maybeSingle();
-    if (!sec?.email_2step) return { ok: true };
-    await supabase.auth.signOut({ scope: "local" });
-    const { error: mailErr } = await supabase.auth.signInWithOtp({
-      email: e,
-      options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent("/")}` },
-    });
-    if (mailErr) return { error: mailErr.status === 429 ? "Too many tries. Wait a minute and try again." : "We couldn't send your login email. Please try again." };
-    return { emailStep: `Almost done! We sent a login link to ${e}. Open it on this device to finish logging in.` };
+    // 2-step verification by email: the password alone doesn't finish the login; we email a 6-digit code.
+    const token = signed.session.access_token;
+    const { data: sec } = await asSession(token).from("security_settings").select("email_2step").eq("user_id", signed.user.id).maybeSingle();
+    if (!sec?.email_2step || !emailReady()) return { ok: true };
+    const sent = await sendLoginCode(supabase, "login", token);
+    if (sent.error) {
+      await supabase.auth.signOut({ scope: "local" });
+      return { error: sent.error };
+    }
+    return { ok: true, code: true };
   }
   if (/confirm/i.test(error.message)) return { confirm: true, error: "Please confirm your email first. Check your inbox for the link we sent." };
   if (error.status === 429) return { error: "Too many tries. Wait a minute and try again." };

@@ -19,7 +19,7 @@ export default async function Alerts() {
     supabase.from("security_events").select("kind, created_at").eq("user_id", me.id).gte("created_at", new Date(since).toISOString()).order("created_at", { ascending: false }).limit(30),
   ]);
   const items = [
-    ...devices.filter((d) => !d.current && new Date(d.created_at).getTime() > since).map((d) => ({ at: d.created_at, text: `New login on ${deviceName(d.user_agent).name}`, warn: true })),
+    ...devices.filter((d) => !d.current && new Date(d.created_at).getTime() > since).map((d) => ({ at: d.created_at, text: `New sign-in from ${deviceName(d.user_agent).name}`, warn: true })),
     ...((ev as { kind: string; created_at: string }[]) || []).map((e) => ({ at: e.created_at, text: EVENT_TEXT[e.kind] || "Account change", warn: false })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const current = devices.find((d) => d.current);
@@ -28,11 +28,11 @@ export default async function Alerts() {
       <Top title="Security alerts" />
       <div className="sp-hero">
         <div className="sp-big"><Ic n="bell" /></div>
-        <p>Account activity over the past 7 days</p>
+        <p>Sign-in and account activity from the last 7 days</p>
       </div>
       <div className="sp-list" style={{ marginTop: 14 }}>
         {items.length === 0 ? (
-          <div className="sp-row"><span className="sp-ok" style={{ width: 26, height: 26, flex: "none" }}><Ic n="shield" /></span><span className="sp-txt"><b>No security issues found</b></span></div>
+          <div className="sp-row"><span className="sp-ok" style={{ width: 26, height: 26, flex: "none" }}><Ic n="shield" /></span><span className="sp-txt"><b>No security issues detected</b></span></div>
         ) : (
           items.map((it, i) => (
             <div className="sp-row" key={i}>
@@ -42,12 +42,12 @@ export default async function Alerts() {
           ))
         )}
       </div>
-      {items.some((x) => x.warn) && <p className="sp-note" style={{ margin: "10px 4px 0" }}>Don&apos;t know a login? <Link href="/settings/security/devices">Remove that device</Link> and <Link href="/settings/security/password">change your password</Link>.</p>}
-      <p className="sp-head">Your devices</p>
+      {items.some((x) => x.warn) && <p className="sp-note" style={{ margin: "10px 4px 0" }}>Don&apos;t recognize a sign-in? <Link href="/settings/security/devices">Revoke the session</Link> and <Link href="/settings/security/password">reset your password</Link>.</p>}
+      <p className="sp-head">Active sessions</p>
       <div className="sp-list">
         <Link className="sp-row" href="/settings/security/devices">
           <span className="sp-ic"><Ic n="phone" /></span>
-          <span className="sp-txt"><b>{current ? deviceName(current.user_agent).name : "This device"}</b><small>This device{devices.length > 1 ? ` + ${devices.length - 1} more` : ""}</small></span>
+          <span className="sp-txt"><b>{current ? deviceName(current.user_agent).name : "This device"}</b><small>Current session{devices.length > 1 ? ` + ${devices.length - 1} more` : ""}</small></span>
           <span className="sp-chev" aria-hidden="true">›</span>
         </Link>
       </div>

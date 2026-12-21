@@ -37,9 +37,9 @@ export default function Trusted({ list }: { list: T[] }) {
 
   return (
     <>
-      <p className="sp-head">Your trusted people</p>
+      <p className="sp-head">Your trusted contacts</p>
       <div className="sp-list">
-        {list.length === 0 && <div className="sp-row"><span className="sp-txt"><small>No one yet.</small></span></div>}
+        {list.length === 0 && <div className="sp-row"><span className="sp-txt"><small>No trusted contacts configured.</small></span></div>}
         {list.map((t) => (
           <div className="sp-row" key={t.id}>
             <span className="sp-ic"><Ic n="people" /></span>
@@ -50,15 +50,15 @@ export default function Trusted({ list }: { list: T[] }) {
         {open ? (
           <form className="sp-form" onSubmit={add} noValidate>
             <div className="fld">
-              <label htmlFor="tr-email">Their email</label>
+              <label htmlFor="tr-email">Email address</label>
               <input id="tr-email" type="email" inputMode="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="fld">
-              <label htmlFor="tr-name">Their name (optional)</label>
+              <label htmlFor="tr-name">Full name (optional)</label>
               <input id="tr-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            <div className="sp-roles" role="radiogroup" aria-label="Who are they to you?">
-              {[["family", "Family member", "A parent, child, partner, brother or sister, cousin…"], ["close_friend", "Close friend", "Someone you trust who knows you well"]].map(([k, t, n]) => (
+            <div className="sp-roles" role="radiogroup" aria-label="Relationship">
+              {[["family", "Family member", "A parent, child, partner, brother or sister, cousin…"], ["close_friend", "Close friend", "A trusted person who can verify your identity"]].map(([k, t, n]) => (
                 <label className="sp-role" key={k}>
                   <input type="radio" name="rel" value={k} checked={rel === k} onChange={() => setRel(k)} />
                   <span><b>{t}</b><small>{n}</small></span>
@@ -72,7 +72,7 @@ export default function Trusted({ list }: { list: T[] }) {
             </div>
           </form>
         ) : (
-          list.length < 5 && <button type="button" className="sp-row" style={{ color: "#6a3fb5", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add a family member or close friend</button>
+          list.length < 5 && <button type="button" className="sp-row" style={{ color: "#6a3fb5", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add trusted contact</button>
         )}
       </div>
       {!open && err && <p className="err" role="alert">{err}</p>}

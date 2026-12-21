@@ -29,11 +29,11 @@ export function deviceName(ua: string | null | undefined): { name: string; kind:
 
 export function loginMethod(m: string | null | undefined) {
   const s = m || "";
-  if (/totp/.test(s)) return "Logged in with password and 2-step code";
-  if (/password/.test(s)) return "Logged in with password";
-  if (/otp|magiclink|email/.test(s)) return "Logged in with an email link";
-  if (/oauth/.test(s)) return "Logged in with another account";
-  return "Logged in";
+  if (/totp/.test(s)) return "Authenticated with password and 2FA";
+  if (/password/.test(s)) return "Authenticated with password";
+  if (/otp|magiclink|email/.test(s)) return "Authenticated with email link";
+  if (/oauth/.test(s)) return "Authenticated with a linked account";
+  return "Authenticated";
 }
 
 export function when(iso: string) {

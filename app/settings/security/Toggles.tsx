@@ -20,10 +20,10 @@ export function SaveLogin() {
     <div className="sp-row">
       <span className="sp-ic"><Ic n="save" /></span>
       <span className="sp-txt">
-        <b>Save login info</b>
-        <small>{on ? "On: you stay logged in to Goozio on this device." : "Off: you'll need your email and password each time you open Goozio on this device."}</small>
+        <b>Remember this device</b>
+        <small>{on ? "On: your session stays active on this device." : "Off: your session ends when the browser is closed. You must sign in again on this device."}</small>
       </span>
-      <Switch on={on} label="Save login info" onClick={() => { setKeepLogin(!on); setOn(!on); }} />
+      <Switch on={on} label="Remember this device" onClick={() => { setKeepLogin(!on); setOn(!on); }} />
     </div>
   );
 }
@@ -45,10 +45,10 @@ export function Minors({ start }: { start: boolean }) {
     <div className="sp-row" style={{ flexWrap: "wrap" }}>
       <span className="sp-ic"><Ic n="eye" /></span>
       <span className="sp-txt">
-        <b>Show my content to people under 18</b>
-        <small>{on ? "On: people of all ages can see your posts, videos and stories." : "Off: only people 18 and older can see your posts, videos and stories. Turn on if your content is fine for younger viewers."}</small>
+        <b>Allow viewers under 18</b>
+        <small>{on ? "On: your posts, videos and stories are visible to all age groups." : "Off (default): your content is restricted to users aged 18 and over. Enable only if your content is suitable for minors."}</small>
       </span>
-      <Switch on={on} busy={busy} label="Show my content to people under 18" onClick={flip} />
+      <Switch on={on} busy={busy} label="Allow viewers under 18" onClick={flip} />
       {err && <p className="err" role="alert" style={{ width: "100%", margin: "6px 0 0" }}>{err}</p>}
     </div>
   );

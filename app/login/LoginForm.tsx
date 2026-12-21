@@ -26,11 +26,11 @@ export default function LoginForm({ next, email: start = "", linkOnly = false }:
         r = { error: "We couldn't log you in. Please try again." };
       }
       if (r.ok) {
+        if (r.code) return window.location.assign(`/verify-code?next=${encodeURIComponent(next)}`);
         router.replace(next);
         router.refresh();
         return;
       }
-      if (r.emailStep) return setState("sent");
       setState("idle");
       return setErr(r.error || "Please try again.");
     }
