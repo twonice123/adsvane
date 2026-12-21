@@ -21,7 +21,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
           <label htmlFor="category">Category</label>
           <select id="category" name="category" defaultValue={biz?.category || ""} required>
             <option value="" disabled>Pick one</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {(!biz?.category || CATEGORIES.includes(biz.category) ? CATEGORIES : [biz.category, ...CATEGORIES]).map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div className="fld">
@@ -43,7 +43,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
         </div>
         <div className="fld"><label htmlFor="contact_email">Email for customers (optional)</label><input id="contact_email" name="contact_email" type="email" defaultValue={biz?.contact_email || ""} placeholder="Shown on your page so customers can email you" /></div>
         <div className="fld"><label htmlFor="loc">Your full address</label><LocationInput id="loc" defaultValue={biz ? whereText(biz, true) : ""} start={biz ?? undefined} /><small className="muted">Anywhere in the world. Type it, then pick it from the list.</small></div>
-        <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz ? biz.show_address : true} /><span>Show my full address on my page</span></label>
+        <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz ? biz.show_address : true} /><span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span></label>
         <div className="fld"><label htmlFor="service_area">Area you serve (if you go to customers)</label><input id="service_area" name="service_area" type="text" defaultValue={biz?.service_area || ""} placeholder="e.g. Houston and 20 miles around" /></div>
       </section>
 

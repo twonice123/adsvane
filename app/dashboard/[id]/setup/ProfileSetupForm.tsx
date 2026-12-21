@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { keepFields } from "@/lib/keepFields";
 import { SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
 import LocationInput from "@/app/components/LocationInput";
+import ManualAddress from "@/app/components/ManualAddress";
 import { saveProfileSetup, type FormState } from "../../actions";
 
 export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasPics: boolean }) {
@@ -13,9 +14,10 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
       <div className="fld">
         <label htmlFor="ps-loc">Where do you work? <span className="muted">(optional)</span></label>
         <LocationInput id="ps-loc" defaultValue={whereText(biz, true)} start={biz} />
-        <small className="muted">Any country, like &quot;12 Allen Avenue, Ikeja, Lagos&quot;. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed. Customers tap it to get directions.</small>
+        <small className="muted">Select a suggestion, or enter your address manually below. Customers can tap your address for directions.</small>
       </div>
-      <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page</span></label>
+      <ManualAddress idPrefix="ps" />
+      <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span></label>
       <div className="fld">
         <label htmlFor="ps-phone">Phone number</label>
         <input id="ps-phone" name="phone" type="tel" autoComplete="tel" defaultValue={biz.phone || ""} placeholder="So customers can call or text you" />

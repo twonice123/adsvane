@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CAT_ORDER, CAT_TILES, catIcon } from "@/app/components/catTiles";
+import { CAT_ORDER, CAT_TILES, catIcon, letterIcon, newTypeColor } from "@/app/components/catTiles";
 import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
 
@@ -15,7 +15,10 @@ type Step = "names" | "password" | "type" | "service";
 // 1. email, name and profile name, 2. password, 3. pick your service.
 // Then the profile picture screen (/dashboard/[id]/setup).
 // Already logged in (/dashboard/new): only the profile name and the service.
-export default function StartForm({ needAccount, initialName = "", chooseType = false }: { needAccount: boolean; initialName?: string; chooseType?: boolean }) {
+export default function StartForm({ needAccount, initialName = "", chooseType = false, extraTypes = [] }: { needAccount: boolean; initialName?: string; chooseType?: boolean; extraTypes?: string[] }) {
+  // "Other": they type their kind of business; it is saved as a new type with its own icon.
+  const [other, setOther] = useState(false);
+  const [otherText, setOtherText] = useState("");
   // Already gave a Profile name when creating the account? Don't ask for it again.
   // Where they are is asked on the last page (Complete your profile), for any country.
   // Everyone starts with a personal account; Settings → Switch to business asks for the service.
@@ -92,6 +95,11 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
       if (r.exists) setExists(true);
       return setErr(r.error || "Please try again.");
     }
+    if (other) {
+      const t = otherText.replace(/\s+/g, " ").trim();
+      if (t.length < 2) return setErr("Type what kind of business it is.");
+      return finish(t);
+    }
     if (!b.category) return setErr("Pick what you do.");
     return finish(b.category);
   }
@@ -111,7 +119,7 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
     type: ["How will you use Goozio?", "Your account is ready. Pick one. You can switch later in Settings."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
   };
-  const [h, sub] = heads[step];
+  const [h, sub] = step === "service" && other ? ["Type your business", "Enter your business type, then tap Next to create your page."] : heads[step];
 
   return (
     <form onSubmit={submit} noValidate className="st">
@@ -198,10 +206,27 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
         </div>
       )}
 
-      {step === "service" && (
+      {step === "service" && other && (
+        <div key="s-other">
+          <div className="fld">
+            <label htmlFor="st-other">What type of business is it?{req}</label>
+            <input id="st-other" type="text" maxLength={40} autoFocus value={otherText} onChange={(e) => { setErr(""); setOtherText(e.target.value); }} placeholder="Business type" />
+            <small className="muted">Your business type will be added to Goozio.</small>
+          </div>
+        </div>
+      )}
+
+      {step === "service" && !other && (
         <div key="s3" className="lp-tiles st-tiles" role="radiogroup" aria-label="Select your service">
-          {CAT_ORDER.map((c) => {
+          {[...CAT_ORDER.filter((c) => c !== "Other"), ...extraTypes, "Other"].map((c) => {
             const t = CAT_TILES[c];
+            if (!t)
+              return (
+                <button key={c} type="button" role="radio" aria-checked={b.category === c} className={`lp-tile${b.category === c ? " on" : ""}`} disabled={busy} onClick={() => { set("category", c); finish(c); }}>
+                  <span className="lp-tile-ic" style={{ background: newTypeColor(c) }}>{letterIcon(c)}</span>
+                  <span className="lp-tile-t">{c}</span>
+                </button>
+              );
             const on = b.category === c;
             return (
               <button
@@ -211,7 +236,11 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
                 aria-checked={on}
                 className={`lp-tile${on ? " on" : ""}`}
                 disabled={busy}
-                onClick={() => { set("category", c); finish(c); }}
+                onClick={() => {
+                  if (c === "Other") return void (setErr(""), setOther(true));
+                  set("category", c);
+                  finish(c);
+                }}
               >
                 <span className="lp-tile-ic" style={{ background: t.color }}>{catIcon(t.icon)}</span>
                 <span className="lp-tile-t">{c}</span>
@@ -229,8 +258,13 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
         </p>
       )}
       <div className="st-btns">
-        {i > 0 && !(hasAccount && needAccount && step === "type") && (
+        {other && step === "service" ? (
+          <button type="button" className="b ghost" onClick={() => { setOther(false); setErr(""); }} disabled={busy}>Back</button>
+        ) : i > 0 && !(hasAccount && needAccount && step === "type") && (
           <button type="button" className="b ghost" onClick={() => { setI(i - 1); setErr(""); }} disabled={busy}>Back</button>
+        )}
+        {other && step === "service" && (
+          <button className="b" type="submit" disabled={busy}>{busy ? "Creating…" : "Next"}</button>
         )}
         {step !== "service" && step !== "type" && (
           <button className="b" type="submit" disabled={busy}>

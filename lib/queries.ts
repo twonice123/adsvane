@@ -1,6 +1,6 @@
 import type { Business, Promotion } from "./data";
 import { PROMOTIONS_ON } from "@/lib/flags";
-import { isRunning } from "./data";
+import { CATEGORIES, isRunning } from "./data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Rating = { business_id: string; review_count: number; rating: number };
@@ -28,4 +28,19 @@ export async function sponsoredIds(supabase: SupabaseClient, ids?: string[]) {
 
 export function cityLine(b: Pick<Business, "city" | "state">) {
   return [b.city, b.state].filter(Boolean).join(", ");
+}
+
+// Business types people added themselves ("Other" → typed), oldest first, for the icon grids.
+export async function newBusinessTypes(supabase: SupabaseClient): Promise<string[]> {
+  const { data } = await supabase.from("businesses").select("category, created_at").order("created_at").limit(2000);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const r of (data as { category: string }[]) || []) {
+    const c = r.category;
+    const k = c.toLowerCase();
+    if (!c || CATEGORIES.includes(c) || seen.has(k) || CATEGORIES.some((x) => x.toLowerCase() === k)) continue;
+    seen.add(k);
+    out.push(c);
+  }
+  return out;
 }

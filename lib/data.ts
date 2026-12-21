@@ -247,3 +247,13 @@ export function whereText(b: { address?: string | null; street?: string | null; 
   if (showFull && b.street) return [b.street, b.city, `${b.state || ""} ${b.zip || ""}`.trim()].filter(Boolean).join(", ");
   return town;
 }
+
+// A business type someone typed after picking "Other" (e.g. "Bakery", "Event planner").
+export function cleanType(raw: string) {
+  const t = String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (t.length < 2 || !/^[\p{L}\p{N} &'/.-]+$/u.test(t)) return "";
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+export function okCategory(c: string) {
+  return CATEGORIES.includes(c) || (c !== "" && cleanType(c) === c);
+}

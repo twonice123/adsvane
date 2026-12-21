@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import LocationInput from "./LocationInput";
+import ManualAddress from "./ManualAddress";
 import SaveBiz from "./SaveBiz";
 import ProfilePicEdit from "./ProfilePicEdit";
 import { useBackClose } from "@/lib/useBackClose";
@@ -87,7 +88,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <label className="ff">
         <span>Category</span>
         <select name="category" defaultValue={p.category} required>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          {(CATEGORIES.includes(p.category) ? CATEGORIES : [p.category, ...CATEGORIES]).map((c) => <option key={c}>{c}</option>)}
         </select>
       </label>
       <label className="ff">
@@ -102,7 +103,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <h3 className="ef-h">Contact options</h3>
       <label className="ff">
         <span>Phone number</span>
-        <input name="phone" type="tel" maxLength={30} defaultValue={p.phone || ""} placeholder="(410) 555-0100" />
+        <input name="phone" type="tel" maxLength={30} defaultValue={p.phone || ""} placeholder="Phone number" />
       </label>
       <label className="ff">
         <span>Email (shown on your page)</span>
@@ -113,11 +114,12 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <div className="ff">
         <span>Your full address</span>
         <LocationInput id="ef-loc" defaultValue={whereText(p, true)} start={p} />
-        <small className="muted">Anywhere in the world. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed.</small>
+        <small className="muted">Select a suggestion, or enter your address manually below.</small>
       </div>
+      <ManualAddress idPrefix="ef" kind="ff" />
       <label className="check">
         <input type="checkbox" name="show_address" defaultChecked={p.show_address} />
-        <span>Show my full address on my page</span>
+        <span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span>
       </label>
 
       {state.error && <p className="err" role="alert">{state.error}</p>}

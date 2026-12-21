@@ -1426,3 +1426,8 @@ body:has(.reels) .bnav a,body:has(.reels) .bnav button{color:#fff}
 .st-kind-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#efe7fa,#fbe3ef)}
 .st-kind-opt b{display:block;font-size:18px;color:#4c3a99}
 .st-kind-opt small{display:block;font-size:14px;color:#6b6478;margin-top:2px}
+
+/* Manual address boxes under the address search */
+.man-addr { margin: 6px 0 4px; }
+.man-h { margin: 14px 0 8px; font-weight: 700; color: #4c3a99; }
+.pub-note { display: block; font-weight: 400; font-size: 13px; color: #6b6480; margin-top: 2px; }
