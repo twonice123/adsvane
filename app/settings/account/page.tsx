@@ -17,7 +17,7 @@ export default async function AccountManagement() {
   ]);
   return (
     <div className="wrap narrow dwrap">
-      <Top title="Account management" back="/settings" intro="Deactivate your account temporarily or delete it permanently." />
+      <Top title="Account management" back="/settings/security" intro="Deactivate your account temporarily or delete it permanently." />
       <AccountControls paused={!!pause} isBusiness={(count || 0) > 0} />
     </div>
   );

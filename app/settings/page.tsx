@@ -30,10 +30,6 @@ export default async function Settings() {
       <div className="sp-list">
         <Row href="/settings/connected" icon="share" title="Connected accounts" />
       </div>
-      <p className="sp-head">Account management</p>
-      <div className="sp-list">
-        <Row href="/settings/account" icon="warn" title="Deactivate or delete account" />
-      </div>
       <form action="/auth/signout" method="post" style={{ marginTop: 18 }}>
         <button className="b ghost" type="submit" style={{ width: "100%" }}>Sign out</button>
       </form>
