@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { KEEP_COOKIE, keepOpts } from "@/lib/supabase/keep";
 
 // Keeps the owner's sign-in fresh and guards the dashboard.
 export async function middleware(request: NextRequest) {
@@ -15,7 +16,8 @@ export async function middleware(request: NextRequest) {
         setAll(toSet) {
           toSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          const keep = request.cookies.get(KEEP_COOKIE)?.value !== "0";
+          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, keepOpts(keep, value, options)));
         },
       },
     }
@@ -25,7 +27,7 @@ export async function middleware(request: NextRequest) {
   const user = data?.claims?.sub ? { id: String(data.claims.sub) } : null;
 
   const path = request.nextUrl.pathname;
-  const guarded = path.startsWith("/dashboard") || path === "/me" || path === "/notifications" || path === "/archive" || path === "/settings" || path.startsWith("/support");
+  const guarded = path.startsWith("/dashboard") || path === "/me" || path === "/notifications" || path === "/archive" || path.startsWith("/settings") || path.startsWith("/support") || path.startsWith("/access/");
   // Customers create a free account before they search or open business pages.
   // (Review links from a shop's QR code stay open.)
   const browse = path === "/find" || path === "/explore" || path === "/reels" || (path.startsWith("/b/") && !path.endsWith("/review")) || path.startsWith("/u/");
@@ -43,6 +45,21 @@ export async function middleware(request: NextRequest) {
     if (path !== "/dashboard" && !path.startsWith("/dashboard/")) url.searchParams.set("who", "member");
     url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
+  }
+  // A device that was removed in Settings > Your devices is logged out right away.
+  const sid = data?.claims?.session_id ? String(data.claims.session_id) : "";
+  if (user && sid && (guarded || browse)) {
+    const { data: gone } = await supabase.from("revoked_sessions").select("session_id").eq("session_id", sid).maybeSingle();
+    if (gone) {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => null);
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      const r = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => r.cookies.set(c));
+      request.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => r.cookies.set(c.name, "", { maxAge: 0, path: "/" }));
+      return r;
+    }
   }
   // Two-step login is on: ask for the 6-digit code before anything private.
   if (user && guarded) {
@@ -73,5 +90,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/support/:path*", "/login", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/me", "/find", "/explore", "/reels", "/b/:path*", "/u/:path*", "/notifications", "/archive", "/settings", "/settings/:path*", "/access/:path*", "/support/:path*", "/login", "/auth/:path*"],
 };

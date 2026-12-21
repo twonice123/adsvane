@@ -12,6 +12,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [sent, setSent] = useState("");
   const ready = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && pw.length > 0;
 
   async function submit(e: React.FormEvent) {
@@ -30,6 +31,10 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
       return;
     }
     setBusy(false);
+    if (r.emailStep) {
+      setPw("");
+      return setSent(r.emailStep);
+    }
     setErr(r.error || "Please try again.");
   }
 
@@ -41,6 +46,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
       </header>
       <form className="si-box" onSubmit={submit} noValidate>
         {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of Goozio.</p>}
+        {sent && <p className="ok" role="status">{sent}</p>}
         <h1>Sign in</h1>
         <p className="si-sub">Welcome back to Goozio</p>
         <label htmlFor="si-email">Email</label>

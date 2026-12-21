@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
-import Security from "./Security";
+import { Row } from "./security/ui";
 import Personal from "./Personal";
 import { disconnect } from "./actions";
 import AccountControls from "./AccountControls";
@@ -61,7 +61,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         )}
       </section>
       <Personal email={me.email || ""} changed={sp.email === "changed"} />
-      <Security />
+      <div className="sp-list set-card">
+        <Row href="/settings/security" icon="shield" title="Security and privacy" note="2-step verification, your devices, password, who sees your content, shared access" />
+      </div>
       <section className="card set-card">
         <h2>Connected accounts</h2>
         <p className="sub">Post once on Goozio and share it to your other pages at the same time.</p>

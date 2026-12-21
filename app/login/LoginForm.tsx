@@ -30,6 +30,7 @@ export default function LoginForm({ next, email: start = "", linkOnly = false }:
         router.refresh();
         return;
       }
+      if (r.emailStep) return setState("sent");
       setState("idle");
       return setErr(r.error || "Please try again.");
     }

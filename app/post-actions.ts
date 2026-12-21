@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { PHOTO_BUCKET } from "@/lib/data";
 import { getMe } from "@/lib/auth";
+import { managed } from "@/lib/access";
 
 // Likes, saves and reposts on photos, plus the owner's edit / hide / delete.
 
@@ -31,7 +32,7 @@ async function ownPhoto(photoId: string) {
   if (!user || !UUID.test(photoId)) return null;
   const { data: photo } = await supabase.from("business_photos").select("id, business_id, path, post_id, poster_url").eq("id", photoId).maybeSingle();
   if (!photo) return null;
-  const { data: biz } = await supabase.from("businesses").select("id, slug").eq("id", photo.business_id).eq("owner_id", user.id).maybeSingle();
+  const biz = await managed<{ id: string; slug: string; owner_id: string }>(supabase, photo.business_id, user.id, "posts", "id, slug");
   if (!biz) return null;
   // Every photo in the same post.
   const { data: all } = photo.post_id

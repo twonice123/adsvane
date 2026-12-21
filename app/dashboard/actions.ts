@@ -136,7 +136,8 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
   if (loc) Object.assign(row, loc);
 
   if (id) {
-    const { error } = await supabase.from("businesses").update(row).eq("id", id).eq("owner_id", user.id);
+    // The owner, or a helper with Full access (the database checks which).
+    const { error } = await supabase.from("businesses").update(row).eq("id", id);
     if (error) return { error: "Couldn't save. Please try again." };
     revalidatePath(`/dashboard/${id}`);
     revalidatePath("/b/[slug]", "page");
@@ -284,7 +285,6 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
     .from("businesses")
     .update({ ...prow, ...(loc ?? {}) })
     .eq("id", id)
-    .eq("owner_id", user.id)
     .select("slug")
     .maybeSingle();
   if (error || !data) return { error: "Couldn't save. Please try again." };

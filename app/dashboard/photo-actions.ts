@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PHOTO_BUCKET, focusText, parseFocus } from "@/lib/data";
 import { getMe } from "@/lib/auth";
+import { managed } from "@/lib/access";
 
 export type PhotoState = { error?: string; ok?: string };
 
@@ -15,13 +16,9 @@ async function ownBusiness(businessId: string) {
   const supabase = await createClient();
   const user = await getMe(supabase);
   if (!user) redirect("/login");
-  const { data } = await supabase
-    .from("businesses")
-    .select("id, slug, logo_url, cover_url")
-    .eq("id", businessId)
-    .eq("owner_id", user.id)
-    .maybeSingle();
-  return { supabase, biz: data as { id: string; slug: string; logo_url: string | null; cover_url: string | null } | null };
+  // The owner, or someone they shared access with for posts.
+  const data = await managed<{ id: string; slug: string; logo_url: string | null; cover_url: string | null; owner_id: string }>(supabase, businessId, user.id, "posts", "id, slug, logo_url, cover_url");
+  return { supabase, biz: data };
 }
 
 // The storage path of one of our own uploaded files, or null for any other link.
