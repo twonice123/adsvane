@@ -1,6 +1,7 @@
 import StartForm from "@/app/signup/StartForm";
 import SignupShell from "@/app/components/SignupShell";
 import { createClient } from "@/lib/supabase/server";
+import { newBusinessTypes } from "@/lib/queries";
 
 export const metadata = { title: "Create your business profile", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function NewBusiness() {
   } catch {}
   return (
     <SignupShell>
-      <StartForm needAccount={false} initialName={name} />
+      <StartForm needAccount={false} initialName={name} extraTypes={await newBusinessTypes(await createClient())} />
     </SignupShell>
   );
 }

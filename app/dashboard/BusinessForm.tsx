@@ -21,7 +21,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
           <label htmlFor="category">Category</label>
           <select id="category" name="category" defaultValue={biz?.category || ""} required>
             <option value="" disabled>Pick one</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {(!biz?.category || CATEGORIES.includes(biz.category) ? CATEGORIES : [biz.category, ...CATEGORIES]).map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div className="fld">

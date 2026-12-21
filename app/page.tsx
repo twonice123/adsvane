@@ -3,6 +3,8 @@ import { Logo } from "@/app/components/Logo";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import SignInScreen from "./components/SignInScreen";
+import { letterIcon, newTypeColor } from "./components/catTiles";
+import { newBusinessTypes } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     }
   }
 
+  const extra = await newBusinessTypes(supabase);
+
   // The home screen is only the logo, Log in / Create account, and the round icons.
   return (
     <div className="home">
@@ -60,6 +64,13 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           <Link key={t.label} href={t.href} className="lp-tile">
             <span className="lp-tile-ic" style={{ background: t.color }}>{t.icon}</span>
             <span className="lp-tile-t">{t.label}</span>
+          </Link>
+        ))}
+        {/* New kinds of business people added themselves, each with its own icon. */}
+        {extra.map((c) => (
+          <Link key={c} href={`/find?q=${encodeURIComponent(`${c} near me`)}`} className="lp-tile">
+            <span className="lp-tile-ic" style={{ background: newTypeColor(c) }}>{letterIcon(c)}</span>
+            <span className="lp-tile-t">{c}</span>
           </Link>
         ))}
       </nav>

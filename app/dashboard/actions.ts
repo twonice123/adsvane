@@ -11,7 +11,7 @@ async function place(a: { street: string | null; city: string; state: string; zi
   const pt = await locate(a);
   return { lat: pt?.lat ?? null, lng: pt?.lng ?? null, located_from: pt ? addressText(a) : null };
 }
-import { AMENITY_LABEL, CATEGORIES, DAYS, SOCIAL, STATES, slugify, socialLink } from "@/lib/data";
+import { AMENITY_LABEL, CATEGORIES, DAYS, cleanType, okCategory, SOCIAL, STATES, slugify, socialLink } from "@/lib/data";
 import { getMe } from "@/lib/auth";
 
 export type FormState = { error?: string; saved?: boolean };
@@ -19,6 +19,23 @@ export type FormState = { error?: string; saved?: boolean };
 // The "where are you" box (LocationInput): one full address, anywhere in the world.
 // Uses the map point of the picked suggestion, or looks the typed text up.
 async function readLocation(fd: FormData) {
+  // Typed by hand, box by box (street, area, city, state, postal code, country): that wins.
+  const m = { street: str(fd, "m_street", 120), area: str(fd, "m_area", 80), city: str(fd, "m_city", 80), state: str(fd, "m_state", 60), zip: str(fd, "m_zip", 20), country: str(fd, "m_country", 60) };
+  if (Object.values(m).some(Boolean)) {
+    const address = [m.street, m.area, m.city, [m.state, m.zip].filter(Boolean).join(" "), m.country].filter(Boolean).join(", ").slice(0, 300);
+    const pt = await geocode(address, true);
+    return {
+      address,
+      street: null,
+      zip: null,
+      city: m.city || m.area,
+      state: m.state,
+      country: /^[A-Za-z]{2}$/.test(m.country) ? m.country.toUpperCase() : null,
+      lat: pt?.lat ?? null,
+      lng: pt?.lng ?? null,
+      located_from: pt ? address : null,
+    };
+  }
   const address = str(fd, "address", 300).replace(/[\s,]+$/, "");
   if (!address) return null;
   const lat = Number(str(fd, "loc_lat", 30));
@@ -67,7 +84,7 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
   const name = str(fd, "name", 120);
   const category = str(fd, "category");
   if (!name) return { error: "Enter your business name." };
-  if (!CATEGORIES.includes(category)) return { error: "Pick a category." };
+  if (!okCategory(category)) return { error: "Pick a category." };
 
   const websiteRaw = str(fd, "website", 300);
   const website = url(websiteRaw);
@@ -244,7 +261,7 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
   const name = str(fd, "name", 120);
   const category = str(fd, "category");
   if (!name) return { error: "Enter your business name." };
-  if (!CATEGORIES.includes(category)) return { error: "Pick a category." };
+  if (!okCategory(category)) return { error: "Pick a category." };
   const websiteRaw = str(fd, "website", 300);
   const website = url(websiteRaw);
   if (websiteRaw && !website) return { error: "That website address doesn't look right." };
@@ -288,9 +305,11 @@ export async function startBusiness(input: { name: string; category: string }): 
   const user = await getMe(supabase);
   if (!user) return { error: "Please log in first." };
   const name = String(input.name ?? "").trim().slice(0, 120);
-  const category = String(input.category ?? "");
+  // A listed type, or one they typed after "Other" (saved as a new type; it gets its own icon).
+  const raw = String(input.category ?? "");
+  const category = CATEGORIES.includes(raw) ? raw : cleanType(raw);
   if (!name) return { error: "Enter your business name." };
-  if (!CATEGORIES.includes(category)) return { error: "Pick what kind of business it is." };
+  if (!category || category === "Other") return { error: "Type what kind of business it is." };
   const row = {
     name,
     category,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import LocationInput from "./LocationInput";
+import ManualAddress from "./ManualAddress";
 import SaveBiz from "./SaveBiz";
 import ProfilePicEdit from "./ProfilePicEdit";
 import { useBackClose } from "@/lib/useBackClose";
@@ -87,7 +88,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       <label className="ff">
         <span>Category</span>
         <select name="category" defaultValue={p.category} required>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          {(CATEGORIES.includes(p.category) ? CATEGORIES : [p.category, ...CATEGORIES]).map((c) => <option key={c}>{c}</option>)}
         </select>
       </label>
       <label className="ff">
@@ -115,6 +116,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
         <LocationInput id="ef-loc" defaultValue={whereText(p, true)} start={p} />
         <small className="muted">Anywhere in the world. Pick a suggestion, or if yours isn&apos;t listed just keep what you typed.</small>
       </div>
+      <ManualAddress idPrefix="ef" kind="ff" />
       <label className="check">
         <input type="checkbox" name="show_address" defaultChecked={p.show_address} />
         <span>Show my full address on my page</span>

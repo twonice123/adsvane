@@ -88,3 +88,15 @@ export const CAT_TILES: Record<string, { icon: string; color: string }> = {
 
 // The order shown on the sign up screen (creators first, "Other" last).
 export const CAT_ORDER = Object.keys(CAT_TILES);
+
+// Business types people typed themselves ("Other" → type it). Each gets a round icon
+// with its first letter and a color picked from its name.
+const NEW_COLORS = ["#6a1b9a", "#00897b", "#f4511e", "#3949ab", "#c2185b", "#7cb342", "#0288d1", "#ef6c00", "#5d4037", "#d81b60"];
+export function newTypeColor(name: string) {
+  let h = 0;
+  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return NEW_COLORS[h % NEW_COLORS.length];
+}
+export const letterIcon = (name: string) => (
+  <span aria-hidden="true" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1 }}>{name.trim().slice(0, 1).toUpperCase()}</span>
+);
