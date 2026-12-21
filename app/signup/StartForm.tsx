@@ -15,15 +15,18 @@ type Step = "names" | "password" | "type" | "service";
 // 1. email, name and profile name, 2. password, 3. pick your service.
 // Then the profile picture screen (/dashboard/[id]/setup).
 // Already logged in (/dashboard/new): only the profile name and the service.
-export default function StartForm({ needAccount, initialName = "" }: { needAccount: boolean; initialName?: string }) {
+export default function StartForm({ needAccount, initialName = "", chooseType = false }: { needAccount: boolean; initialName?: string; chooseType?: boolean }) {
   // Already gave a Profile name when creating the account? Don't ask for it again.
   // Where they are is asked on the last page (Complete your profile), for any country.
   // Everyone starts with a personal account; Settings → Switch to business asks for the service.
   // After the password they choose Personal or Business; only Business picks a service.
   const [kind, setKind] = useState<"" | "personal" | "business">("");
+  // chooseType: just signed up (the page reloads once the login cookie is set), so start at Personal or Business.
   const steps: Step[] = needAccount
     ? ["names", "password", "type", ...(kind === "personal" ? [] : (["service"] as Step[]))]
-    : initialName ? ["service"] : ["names", "service"];
+    : chooseType
+      ? ["type", ...(kind === "personal" ? [] : ((initialName ? ["service"] : ["names", "service"]) as Step[]))]
+      : initialName ? ["service"] : ["names", "service"];
   const [i, setI] = useState(0);
   const step = steps[i];
   const [b, setB] = useState({ name: initialName, category: "" });
@@ -120,7 +123,7 @@ export default function StartForm({ needAccount, initialName = "" }: { needAccou
           <p className="st-step">Step {i + 1} of {steps.length}</p>
         </>
       )}
-      {steps.length === 1 && <p className="st-step">Switch to business</p>}
+      {steps.length === 1 && !chooseType && <p className="st-step">Switch to business</p>}
       <h1>{h}</h1>
       <p className="sub">{sub}</p>
 
