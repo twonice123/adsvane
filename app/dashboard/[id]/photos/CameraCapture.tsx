@@ -5,7 +5,7 @@ import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine
 
 // Full-screen camera in Goozio's own style: named filter cards above a purple-pink shutter,
 // group chips (For you, Business, Beauty, Color, Backgrounds) and a rounded tool bar at the
-// bottom (Flip, Timer, Effects, Drafts). Upload sits left of the shutter, Video / Photo right.
+// bottom (Flip, Timer, Effects, Drafts). Upload sits left of the shutter. Tap the shutter for a photo, hold it for a video.
 // What you see is drawn on a canvas, so the filter is in the saved photo or video too.
 // Filter previews show Goozio's model photo, never the member's own face.
 const MAX_SECONDS = 15;
@@ -35,7 +35,7 @@ export default function CameraCapture({
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const facingRef = useRef(facing);
   facingRef.current = facing;
-  const [mode, setMode] = useState<"photo" | "video">("video");
+  const [held, setHeld] = useState(false);
   const [err, setErr] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [tries, setTries] = useState(0);
@@ -199,10 +199,11 @@ export default function CameraCapture({
     setSecs(0);
   }
 
-  function shoot() {
-    if (!ready || count) return;
-    const go = () => (mode === "photo" ? photo() : record());
-    if (!timer || secs >= 0) return go();
+  // Shutter: a quick tap takes a photo, pressing and holding records a video until you let go
+  // (up to 15 seconds). With the 3-second timer on, a tap counts down and then records
+  // hands-free; tap again to stop.
+  const press = useRef<{ t: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
+  function countdownThenRecord() {
     let n = 3;
     setCount(n);
     const id = setInterval(() => {
@@ -210,10 +211,40 @@ export default function CameraCapture({
       setCount(n);
       if (n <= 0) {
         clearInterval(id);
-        go();
+        record();
       }
     }, 1000);
   }
+  function onPressStart(e: React.PointerEvent<HTMLButtonElement>) {
+    if (!ready || count || press.current) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (rec.current?.state === "recording") {
+      rec.current.stop();
+      return;
+    }
+    const p = {
+      held: false,
+      t: setTimeout(() => {
+        p.held = true;
+        setHeld(true);
+        record();
+      }, 280),
+    };
+    press.current = p;
+  }
+  function onPressEnd() {
+    const p = press.current;
+    press.current = null;
+    if (!p) return;
+    clearTimeout(p.t);
+    if (p.held) {
+      setHeld(false);
+      if (rec.current?.state === "recording") rec.current.stop();
+    } else if (timer) countdownThenRecord();
+    else photo();
+  }
+
 
   const recording = secs >= 0;
   const ring = recording ? Math.min(1, secs / MAX_SECONDS) : 0;
@@ -309,24 +340,27 @@ export default function CameraCapture({
           <button
             type="button"
             className={`gz-ring${recording ? " rec" : ""}`}
-            onClick={shoot}
+            onPointerDown={onPressStart}
+            onPointerUp={onPressEnd}
+            onPointerCancel={onPressEnd}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              if (rec.current?.state === "recording") rec.current.stop();
+              else if (ready && !count) photo();
+            }}
             disabled={!ready}
-            aria-label={mode === "photo" ? "Take photo" : recording ? "Stop recording" : "Start recording"}
+            aria-label={recording ? "Stop recording" : "Tap for a photo, press and hold for a video"}
             style={{ ["--p" as string]: ring }}
           >
             <span />
           </button>
-          {!recording ? (
-            <div className="gz-mode" role="tablist" aria-label="Photo or video">
-              <button type="button" role="tab" aria-selected={mode === "video"} className={mode === "video" ? "on" : ""} onClick={() => setMode("video")}>Video</button>
-              <button type="button" role="tab" aria-selected={mode === "photo"} className={mode === "photo" ? "on" : ""} onClick={() => setMode("photo")}>Photo</button>
-            </div>
-          ) : (
-            <span className="gz-mode ghost" />
-          )}
+          <span className="gz-up ghost" />
         </div>
+        {!recording && <p className="gz-tip">Tap for photo · Hold for video</p>}
         {recording ? (
-          <p className="gz-hint">{cur.name} · Tap to stop</p>
+          <p className="gz-hint">{held ? "Let go to stop" : `${cur.name} · Tap to stop`}</p>
         ) : (
           <div className="gz-bar">
             <button type="button" onClick={() => setFacing(facing === "user" ? "environment" : "user")}>
