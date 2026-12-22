@@ -6,7 +6,7 @@ import { asSession, sendLoginCode } from "@/lib/login-code";
 import { siteUrl } from "@/lib/data";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; code?: true };
+export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; code?: true; wrong?: true };
 
 async function origin() {
   const h = await headers();
@@ -68,7 +68,7 @@ export async function logIn(email: string, password: string): Promise<AuthResult
     if (!p) return { error: "Enter your phone number and password." };
     const { data: found, error: lookErr } = await supabase.rpc("login_email_for_phone", { p_phone: phone, p_password: p });
     if (lookErr) return { error: /Too many/.test(lookErr.message) ? "Too many attempts. Try again later." : "We couldn't sign you in. Please try again." };
-    if (!found) return { error: "Incorrect phone number or password." };
+    if (!found) return { wrong: true, error: "Wrong password. Please try again." };
     e = String(found);
   }
   if (!EMAIL.test(e) || !p) return { error: "Enter your email or phone number and password." };
@@ -87,5 +87,5 @@ export async function logIn(email: string, password: string): Promise<AuthResult
   }
   if (/confirm/i.test(error.message)) return { confirm: true, error: "Please confirm your email first. Check your inbox for the link we sent." };
   if (error.status === 429) return { error: "Too many tries. Wait a minute and try again." };
-  return { error: "Wrong email or password. If you used to sign in with an email link, tap “Email me a sign-in link” below." };
+  return { wrong: true, error: "Wrong email or password. If you used to sign in with an email link, tap “Email me a sign-in link” below." };
 }
