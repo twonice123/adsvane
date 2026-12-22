@@ -12,7 +12,7 @@ const I = {
   store: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6" /></svg>,
   archive: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" /></svg>,
   saved: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>,
-  reels: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" strokeWidth="1.2" /></svg>,
+  clips: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" strokeWidth="1.2" /></svg>,
   explore: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>,
   home: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /></svg>,
   search: <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>,
@@ -21,9 +21,9 @@ const I = {
   out: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>,
 };
 
-// The bottom bar shows only on the main sections (your page, Reels, Search, Explore,
+// The bottom bar shows only on the main sections (your page, Clips, Search, Explore,
 // business and member pages). Inner pages such as Settings or Help & support hide it.
-const MAIN = /^\/(dashboard(\/(?!new\b)[^/]+)?|me|reels|find|explore|b\/.+|u\/.+)?\/?$/;
+const MAIN = /^\/(dashboard(\/(?!new\b)[^/]+)?|me|clips|find|explore|b\/.+|u\/.+)?\/?$/;
 
 // Top of every page: links, the bell, and the ☰ menu (My page, Archive, Sign out…).
 export default function AccountBar() {
@@ -77,7 +77,7 @@ export default function AccountBar() {
         >
           {I.home}
         </Link>
-        <Link href="/reels" aria-label="Reels" className={path?.startsWith("/reels") ? "on" : undefined}>{I.reels}</Link>
+        <Link href="/clips" aria-label="Clips" className={path?.startsWith("/clips") ? "on" : undefined}>{I.clips}</Link>
         <button
           type="button"
           className="bnav-plus"
@@ -120,7 +120,7 @@ export default function AccountBar() {
               <button type="button" className="sh-x" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
             </div>
             <Link href="/me">{I.me} My page</Link>
-            <Link href="/reels">{I.reels} Reels</Link>
+            <Link href="/clips">{I.clips} Clips</Link>
             <Link href="/explore">{I.explore} Explore businesses</Link>
             <Link href="/services">{I.search} Browse services</Link>
             <Link href="/dashboard">{I.store} My business</Link>

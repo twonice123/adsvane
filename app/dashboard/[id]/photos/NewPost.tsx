@@ -273,7 +273,7 @@ export default function NewPost({
               <>
                 <h3>Who can view this post</h3>
                 {([
-                  ["everyone", I.globe, "Everyone", "Anyone on Goozio can see it on your profile, in Explore, Reels and search."],
+                  ["everyone", I.globe, "Everyone", "Anyone on Goozio can see it on your profile, in Explore, Clips and search."],
                   ["only_me", I.lock, "Only me", "Only you and people you share access with can see it."],
                 ] as const).map(([k, ic, t, s]) => (
                   <button key={k} type="button" className="npw-opt" aria-pressed={d.audience === k} onClick={() => { set({ audience: k }); if (k === "only_me") onShareTo(""); setSheet(""); }}>
