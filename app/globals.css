@@ -1635,3 +1635,40 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .tk-grid .tk-fx{--item:60px;outline:3px solid transparent;outline-offset:2px}
 .tk-grid button.on .tk-fx{outline-color:#fff}
 .tk-grid small{font-size:11.5px;font-weight:600;text-align:center;line-height:1.2}
+
+/* Report a post, video or sound (ReportSheet.tsx) and the staff Reports list */
+.rp-back{z-index:90}
+.rp{max-height:88vh;overflow-y:auto;color:var(--ink)}
+.pv-sheet>button.rp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:13px 4px}
+.rp-opt b{font-size:15.5px}
+.rp-opt small{font:400 13px/1.35 system-ui,sans-serif;color:var(--ink-3)}
+.rp-form{display:flex;flex-direction:column;gap:12px;padding:4px 2px 6px}
+.rp-form h3{margin:8px 0 0}
+.rp-who{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rp-who legend,.rp-f>span{font-weight:600;font-size:14px;margin-bottom:6px;color:var(--ink-2)}
+.rp-who label{display:flex;gap:10px;align-items:center;font-size:15px}
+.rp-f{display:flex;flex-direction:column}
+.rp-f input,.rp-f textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+.rp-check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.rp-check input{margin-top:2px;flex:none;width:18px;height:18px}
+.rp-note{font-size:12.5px;color:var(--ink-3);margin:0;line-height:1.45}
+.rp .req{color:var(--bad)}
+.rp .btns{display:flex;gap:10px}
+.rp .btns .b{flex:1}
+.rp-q{list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:12px}
+.rp-q li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.rp-q .rp-top{display:flex;gap:12px;align-items:flex-start}
+.rp-q .rp-media{flex:none;width:72px;height:90px;border-radius:10px;object-fit:cover;background:#eee}
+.rp-q .rp-snd{flex:none;width:72px;height:72px;border-radius:10px;background:var(--brand-2);display:grid;place-items:center;font-size:28px}
+.rp-q .rp-meta{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px}
+.rp-q .rp-meta small{color:var(--ink-3)}
+.rp-q dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px}
+.rp-q dt{color:var(--ink-3)}
+.rp-q dd{margin:0;overflow-wrap:anywhere}
+.rp-q .btns{display:flex;gap:8px;flex-wrap:wrap}
+.rp-st{display:inline-block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:2px 8px;border-radius:6px;background:var(--brand-2);color:var(--brand)}
+.rp-st.open{background:#fff3e0;color:var(--warn)}
+.rp-st.removed{background:#fdecea;color:var(--bad)}
+.rp-strike{color:var(--bad);font-weight:600}
+.reel-side .reel-more{opacity:.9}
+.snd-flag{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:4px 6px;font-size:13px}

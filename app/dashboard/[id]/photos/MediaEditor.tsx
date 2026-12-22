@@ -7,6 +7,7 @@ import {
   type Box, type Cap, type Item,
 } from "./textStyles";
 import { EMOJI_GROUPS, PROMO_GROUPS } from "./stickers";
+import ReportSheet from "@/app/components/ReportSheet";
 
 // Instagram-style editor that opens after picking one photo or video:
 // Audio, Text, Voice-over, Captions and Stickers. On "Next" everything is drawn into
@@ -72,6 +73,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
   const [music, setMusic] = useState<{ url: string; name: string; soundId?: string; local?: boolean } | null>(null);
   // The shared sound library.
   const [sounds, setSounds] = useState<Sound[] | null>(null);
+  const [reportSound, setReportSound] = useState<Sound | null>(null);
   const [q, setQ] = useState("");
   const [hear, setHear] = useState("");
   const [adding, setAdding] = useState<{ file: File; title: string; share: boolean; rights: boolean; buf: AudioBuffer | null; start: number } | null>(null);
@@ -971,11 +973,13 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
                         <small>{[x.added_name, x.uses ? `${x.uses} post${x.uses === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "Goozio sound"}</small>
                       </span>
                       <button type="button" className={`ed-chip${music?.soundId === x.id ? " on" : ""}`} onClick={() => pickSound(x)}>{music?.soundId === x.id ? "Added" : "Use"}</button>
+                      <button type="button" className="snd-flag" onClick={() => setReportSound(x)} aria-label={`Report ${x.title}`} title="Report">⚑</button>
                     </li>
                   ))
                 )}
               </ul>
               <button type="button" className="ed-btn" onClick={() => musicInput.current?.click()}>+ Add your own sound</button>
+              <p className="ed-note">Only use sounds you have the right to use. Commercial music usually needs a license from the rights owner.</p>
             </>
           )}
         </div>
@@ -1008,6 +1012,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
       {music && <audio ref={musicEl} src={music.url} preload="auto" crossOrigin={music.url.startsWith("http") ? "anonymous" : undefined} />}
       {voice && <audio ref={voiceEl} src={voice.url} preload="auto" />}
       {busy && <div className="ed-busy" role="status"><span className="spin" aria-hidden="true" />{busy}</div>}
+      {reportSound && <ReportSheet soundId={reportSound.id} label={reportSound.title} what="sound" onClose={() => setReportSound(null)} />}
     </div>
   );
 }

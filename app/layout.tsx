@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <footer>
           <div className="wrap">
-            Goozio · Free listings for local businesses.{PROMOTIONS_ON && " Paid placements are always labeled Sponsored."} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+            Goozio · Free listings for local businesses.{PROMOTIONS_ON && " Paid placements are always labeled Sponsored."} · <a href="/privacy">Privacy</a> · <a href="/copyright">Copyright</a> · <a href="/terms">Terms</a>
           </div>
         </footer>
       </body>

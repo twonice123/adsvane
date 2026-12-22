@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideo } from "@/lib/posts";
 import { useBackClose } from "@/lib/useBackClose";
 import PostVideo from "./PostVideo";
+import ReportSheet from "./ReportSheet";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, deletePhoto, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
@@ -108,7 +109,8 @@ export default function Gallery({
   const [open, setOpen] = useState<number | null>(null);
   const [all, setAll] = useState(false);
   const [mine, setMine] = useState<Record<string, Partial<Post>>>({});
-  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views">("");
+  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views" | "others">("");
+  const [report, setReport] = useState<Post | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -268,6 +270,7 @@ export default function Gallery({
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
+      if (report) return e.key === "Escape" && setReport(null);
       if (menu) return e.key === "Escape" && setMenu("");
       if ((e.target as HTMLElement)?.tagName === "TEXTAREA" && e.key !== "Escape") return;
       if (e.key === "Escape") close();
@@ -281,7 +284,7 @@ export default function Gallery({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, go, close, menu]);
+  }, [open, go, close, menu, report]);
 
   async function flip(kind: "like" | "save" | "repost") {
     if (!cur) return;
@@ -414,8 +417,8 @@ export default function Gallery({
                       {p.place && <small className="pv-place">{p.place}</small>}
                     </span>
                   </Link>
-                  {owner && p.social && (
-                    <button type="button" className="pv-ic" onClick={() => setMenu("menu")} aria-label="More options">{Icon.dots()}</button>
+                  {p.social && (
+                    <button type="button" className="pv-ic" onClick={() => setMenu(owner ? "menu" : "others")} aria-label="More options">{Icon.dots()}</button>
                   )}
                 </header>
                 <div
@@ -606,6 +609,12 @@ export default function Gallery({
                     <button type="button" className="muted" onClick={() => setMenu("")}>Cancel</button>
                   </>
                 )}
+                {menu === "others" && (
+                  <>
+                    <button type="button" className="bad" onClick={() => { setReport(cur); setMenu(""); }}>Report</button>
+                    <button type="button" className="muted" onClick={() => setMenu("")}>Cancel</button>
+                  </>
+                )}
                 {menu === "edit" && (
                   <form
                     className="pv-edit"
@@ -675,6 +684,15 @@ export default function Gallery({
                 )}
               </div>
             </div>
+          )}
+          {report && (
+            <ReportSheet
+              photoId={report.id}
+              label={report.title || report.text?.slice(0, 120) || `${report.biz.name} ${isVideo(report.url) ? "video" : "post"}`}
+              what={isVideo(report.url) ? "video" : "post"}
+              loginNext={loginNext}
+              onClose={() => setReport(null)}
+            />
           )}
         </div>
       )}

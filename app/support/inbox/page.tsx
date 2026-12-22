@@ -17,13 +17,16 @@ export default async function SupportInbox() {
   if (!me) redirect("/login?who=member&next=/support/inbox");
   const { data: admin } = await supabase.rpc("is_support_admin");
   if (!admin) notFound();
-  const { data } = await supabase.rpc("support_threads");
+  const [{ data }, { count: reports }] = await Promise.all([
+    supabase.rpc("support_threads"),
+    supabase.from("content_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+  ]);
   const list = (data as T[]) || [];
   const waiting = list.filter((t) => t.needs_reply).length;
   return (
     <div className="wrap narrow" style={{ paddingBottom: 90 }}>
       <h1 className="ex-h">Support inbox</h1>
-      <p className="muted" style={{ marginTop: -6 }}>{waiting ? `${waiting} waiting for a reply` : "Everyone has an answer."}</p>
+      <p className="muted" style={{ marginTop: -6 }}>{waiting ? `${waiting} waiting for a reply` : "Everyone has an answer."} · <Link href="/support/reports">Reports{reports ? ` (${reports} new)` : ""}</Link></p>
       {list.length === 0 ? (
         <p className="muted">No messages yet. When someone writes from Help &amp; support, they show up here.</p>
       ) : (
