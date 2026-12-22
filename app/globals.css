@@ -1748,3 +1748,6 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .clip-who em{margin-left:auto;border:0;background:#fff;color:#4c3a99;border-radius:18px;padding:8px 16px;font-size:13.5px;font-weight:700;text-shadow:none}
 .clip-acts{display:flex;justify-content:space-around;align-items:center;height:52px;margin-top:12px;border-radius:18px;background:rgba(30,18,60,.42);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);text-shadow:none}
 .clip-acts button{background:none;border:0;color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px;font:600 13px Inter,system-ui,sans-serif}
+.gz-ring{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gz-ring:active:not(.rec){transform:scale(.94)}
+.gz-tip{margin:-4px 0 0;font:600 12px Inter,system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.4)}
