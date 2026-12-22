@@ -17,7 +17,7 @@ type B = { id: string; owner_id: string; slug: string; name: string; logo_url: s
 type Row = { id: string; business_id: string; url: string; caption: string | null; post_text: string | null; post_id: string | null; position: number | null; view_count: number | null; poster_url: string | null; title?: string | null; place?: string | null; link_url?: string | null; audience?: string; allow_comments?: boolean; allow_reposts?: boolean };
 
 // Posts from every other business, in Explore order (nearby + what you like first).
-// videosOnly: Reels, only posts whose first item is a video.
+// videosOnly: Clips, only posts whose first item is a video.
 export async function exploreFeed({ videosOnly = false } = {}) {
   const supabase = await createClient();
   const me = await getMe(supabase);

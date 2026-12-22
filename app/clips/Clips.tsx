@@ -25,8 +25,8 @@ const Ic = {
 
 const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n));
 
-// Reels: one video fills the screen, swipe up for the next, like Instagram Reels.
-export default function Reels({ videos }: { videos: Post[] }) {
+// Clips: one video fills the screen, swipe up for the next.
+export default function Clips({ videos }: { videos: Post[] }) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -78,7 +78,7 @@ export default function Reels({ videos }: { videos: Post[] }) {
     return () => document.removeEventListener("keydown", k);
   }, []);
 
-  const signIn = () => router.push(`/login?who=member&next=${encodeURIComponent("/reels")}`);
+  const signIn = () => router.push(`/login?who=member&next=${encodeURIComponent("/clips")}`);
 
   async function flip(kind: "like" | "save") {
     if (!cur) return;
@@ -137,25 +137,25 @@ export default function Reels({ videos }: { videos: Post[] }) {
   const toBiz = (p: Post) => noteClick(p.biz.slug).catch(() => {});
 
   return (
-    <div className="reels" ref={box} onScroll={onScroll}>
-      <div className="reels-top">
-        <b>Reels</b>
+    <div className="clips" ref={box} onScroll={onScroll}>
+      <div className="clips-top">
+        <b>Clips</b>
       </div>
       {list.length === 0 && (
-        <div className="reel reel-empty">
+        <div className="clip clip-empty">
           <p>No videos yet.</p>
           <p className="muted">When businesses post videos, they show up here.</p>
           <Link href="/explore" className="b">See all posts</Link>
         </div>
       )}
       {list.map((p, i) => (
-        <section key={p.id} className="reel" aria-label={`${p.biz.name} video`}>
+        <section key={p.id} className="clip" aria-label={`${p.biz.name} video`}>
           {Math.abs(i - at) <= 2 ? (
             <PostVideo src={p.url} poster={p.posters?.[0] || undefined} label={p.text || `${p.biz.name} video`} active={i === at} />
           ) : (
-            p.posters?.[0] && <img className="reel-poster" src={p.posters[0]} alt="" loading="lazy" />
+            p.posters?.[0] && <img className="clip-poster" src={p.posters[0]} alt="" loading="lazy" />
           )}
-          <div className="reel-side">
+          <div className="clip-side">
             <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>
               {Ic.heart(p.liked)}
               {p.likes > 0 && <span>{short(p.likes)}</span>}
@@ -169,19 +169,19 @@ export default function Reels({ videos }: { videos: Post[] }) {
             <button type="button" aria-label="Share" onClick={share}>{Ic.share()}</button>
             <button type="button" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Ic.save(p.saved)}</button>
           </div>
-          <div className="reel-info">
-            <Link href={`/b/${p.biz.slug}`} className="reel-who" onClick={() => toBiz(p)}>
+          <div className="clip-info">
+            <Link href={`/b/${p.biz.slug}`} className="clip-who" onClick={() => toBiz(p)}>
               {p.biz.logo_url ? <img src={p.biz.logo_url} alt="" /> : <span>{p.biz.name.slice(0, 1).toUpperCase()}</span>}
               <b>{p.biz.name}</b>
               <em>View</em>
             </Link>
-            {p.place && <small className="reel-place">{p.place}</small>}
-            {p.title && <b className="reel-title">{p.title}</b>}
+            {p.place && <small className="clip-place">{p.place}</small>}
+            {p.title && <b className="clip-title">{p.title}</b>}
             {p.text && (
               <p className={more[p.id] ? "open" : undefined} onClick={() => setMore((m) => ({ ...m, [p.id]: !m[p.id] }))}>{p.text}</p>
             )}
             {p.link && (
-              <a className="reel-link" href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">
+              <a className="clip-link" href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">
                 {(() => {
                   try {
                     return new URL(p.link).hostname.replace(/^www\./, "");
@@ -191,14 +191,14 @@ export default function Reels({ videos }: { videos: Post[] }) {
                 })()}
               </a>
             )}
-            {i === at && note && <p className="reel-note" role="status">{note}</p>}
+            {i === at && note && <p className="clip-note" role="status">{note}</p>}
           </div>
         </section>
       ))}
 
       {say && cur && (
-        <div className="reel-cm-back" onClick={(e) => e.target === e.currentTarget && setSay(false)}>
-          <div className="reel-cm" role="dialog" aria-modal="true" aria-label="Comments">
+        <div className="clip-cm-back" onClick={(e) => e.target === e.currentTarget && setSay(false)}>
+          <div className="clip-cm" role="dialog" aria-modal="true" aria-label="Comments">
             <header>
               <b>Comments</b>
               <button type="button" className="sh-x" onClick={() => setSay(false)} aria-label="Close comments">✕</button>
