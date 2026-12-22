@@ -6,7 +6,29 @@ import { PHOTO_BUCKET, focusText, parseFocus } from "@/lib/data";
 import { getMe } from "@/lib/auth";
 import { managed } from "@/lib/access";
 
-export type PhotoState = { error?: string; ok?: string };
+export type PhotoState = { error?: string; ok?: string; id?: string };
+
+// What the New post page sends with a post: title, location, link, who can view, and
+// whether people can comment or repost. Every photo in a post gets the same values.
+function postFields(fd: FormData) {
+  const str = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
+  let link = str("link_url", 500);
+  if (link && !/^https?:\/\//i.test(link)) link = `https://${link}`;
+  try {
+    if (link) new URL(link);
+  } catch {
+    link = null;
+  }
+  return {
+    post_text: str("caption", 2200),
+    title: str("title", 100),
+    place: str("place", 160),
+    link_url: link,
+    audience: fd.get("audience") === "only_me" ? "only_me" : "everyone",
+    allow_comments: fd.get("allow_comments") !== "0",
+    allow_reposts: fd.get("allow_reposts") !== "0",
+  };
+}
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const KINDS = ["logo", "cover", "gallery"] as const;
@@ -78,6 +100,7 @@ export async function uploadPhoto(_prev: PhotoState, fd: FormData): Promise<Phot
 
 
   let added = 0;
+  let firstId = "";
   for (const file of (kind === "gallery" ? files : files.slice(0, 1))) {
     const ext = TYPES[file.type];
     if (!ext) return { error: "Please use a JPG, PNG or WebP photo." };
@@ -88,16 +111,20 @@ export async function uploadPhoto(_prev: PhotoState, fd: FormData): Promise<Phot
     const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 
     if (kind === "gallery") {
-      const post_text = String(fd.get("caption") ?? "").trim().slice(0, 2200) || null;
       const postId = String(fd.get("post_id") ?? "");
       const pos = Number(fd.get("start") ?? 0) + added;
-      const { error } = await supabase.from("business_photos").insert({
-        business_id: biz.id,
-        path,
-        url,
-        post_text,
-        ...(/^[0-9a-f-]{36}$/i.test(postId) ? { post_id: postId, position: Math.min(Math.max(pos, 0), 999) } : {}),
-      });
+      const { data: row, error } = await supabase
+        .from("business_photos")
+        .insert({
+          business_id: biz.id,
+          path,
+          url,
+          ...postFields(fd),
+          ...(/^[0-9a-f-]{36}$/i.test(postId) ? { post_id: postId, position: Math.min(Math.max(pos, 0), 999) } : {}),
+        })
+        .select("id")
+        .single();
+      if (!firstId && row) firstId = row.id;
       if (error) {
         await supabase.storage.from(PHOTO_BUCKET).remove([path]);
         return { error: "Couldn't save the photo. Please try again." };
@@ -119,7 +146,7 @@ export async function uploadPhoto(_prev: PhotoState, fd: FormData): Promise<Phot
   refresh(biz.id, biz.slug);
   if (kind === "logo") return { ok: "Profile picture updated." };
   if (kind === "cover") return { ok: "Cover photo updated." };
-  return { ok: `${added} photo${added === 1 ? "" : "s"} posted.` };
+  return { ok: `${added} photo${added === 1 ? "" : "s"} posted.`, id: firstId };
 }
 
 export async function removePhoto(fd: FormData) {
@@ -171,21 +198,24 @@ export async function addVideo(fd: FormData): Promise<PhotoState> {
 
   const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   const poster_url = poster ? supabase.storage.from(PHOTO_BUCKET).getPublicUrl(poster).data.publicUrl : null;
-  const post_text = String(fd.get("caption") ?? "").trim().slice(0, 2200) || null;
   const postId = String(fd.get("post_id") ?? "");
   const pos = Number(fd.get("start") ?? 0);
-  const { error } = await supabase.from("business_photos").insert({
-    business_id: biz.id,
-    path,
-    url,
-    poster_url,
-    post_text,
-    ...(/^[0-9a-f-]{36}$/i.test(postId) ? { post_id: postId, position: Math.min(Math.max(pos, 0), 999) } : {}),
-  });
+  const { data: row, error } = await supabase
+    .from("business_photos")
+    .insert({
+      business_id: biz.id,
+      path,
+      url,
+      poster_url,
+      ...postFields(fd),
+      ...(/^[0-9a-f-]{36}$/i.test(postId) ? { post_id: postId, position: Math.min(Math.max(pos, 0), 999) } : {}),
+    })
+    .select("id")
+    .single();
   if (error) {
     await supabase.storage.from(PHOTO_BUCKET).remove([path, ...(poster ? [poster] : [])]);
     return { error: "Couldn't save the video. Please try again." };
   }
   refresh(biz.id, biz.slug);
-  return { ok: "Posted." };
+  return { ok: "Posted.", id: row?.id };
 }

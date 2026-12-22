@@ -20,6 +20,15 @@ export type Post = {
   views: number;
   text: string | null;
   hidden?: boolean;
+  title?: string | null;
+  /** where it was posted from, shown under the name */
+  place?: string | null;
+  /** a website the post links to */
+  link?: string | null;
+  /** posted as "Only me": only the business can see it */
+  onlyMe?: boolean;
+  canComment?: boolean;
+  canRepost?: boolean;
   likes: number;
   reposts: number;
   comments: number;
@@ -30,6 +39,15 @@ export type Post = {
   social: boolean;
   biz: { name: string; slug: string; logo_url: string | null };
 };
+
+// "https://www.shop.com/book" → "shop.com"
+function linkHost(u: string) {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "");
+  } catch {
+    return u;
+  }
+}
 
 const Icon = {
   heart: (on: boolean) => (
@@ -391,7 +409,10 @@ export default function Gallery({
                 <header className="pv-top">
                   <Link href={`/b/${p.biz.slug}`} className="pv-who" onClick={() => { leaving(); close(); }}>
                     <Avatar name={p.biz.name} url={p.biz.logo_url} />
-                    <b>{p.biz.name}</b>
+                    <span className="pv-whot">
+                      <b>{p.biz.name}</b>
+                      {p.place && <small className="pv-place">{p.place}</small>}
+                    </span>
                   </Link>
                   {owner && p.social && (
                     <button type="button" className="pv-ic" onClick={() => setMenu("menu")} aria-label="More options">{Icon.dots()}</button>
@@ -441,13 +462,21 @@ export default function Gallery({
                     {p.pics.map((_, k) => <span key={k} className={k === sl ? "on" : ""} />)}
                   </div>
                 )}
+                {p.link && (
+                  <a className="pv-link" href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+                    <span>{linkHost(p.link)}</span>
+                    <b>Visit</b>
+                  </a>
+                )}
+                {p.onlyMe && <p className="pv-hidden">Only you can see this post.</p>}
                 {p.hidden && <p className="pv-hidden">Archived. Only you can see it. Tap ⋯ to show it on your profile again.</p>}
                 <div className="pv-acts">
                   {p.social && (
                     <>
                       <button type="button" className="pv-ic" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>{Icon.heart(p.liked)}</button>
-                      <button type="button" className="pv-ic" aria-label="Comment" onClick={() => { setSay(true); setTimeout(() => replyBox.current?.focus(), 60); }}>{Icon.comment()}</button>
-                      <button type="button" className="pv-ic" aria-pressed={p.reposted} aria-label={p.reposted ? "Undo repost" : "Repost to your page"} onClick={() => flip("repost")}>{Icon.repost(p.reposted)}</button>
+                      {p.canComment !== false && <button type="button" className="pv-ic" aria-label="Comment" onClick={() => { setSay(true); setTimeout(() => replyBox.current?.focus(), 60); }}>{Icon.comment()}</button>}
+                      {(p.canRepost !== false || p.reposted) && <button type="button" className="pv-ic" aria-pressed={p.reposted} aria-label={p.reposted ? "Undo repost" : "Repost to your page"} onClick={() => flip("repost")}>{Icon.repost(p.reposted)}</button>}
                     </>
                   )}
                   <button type="button" className="pv-ic" aria-label="Share" onClick={share}>{Icon.share()}</button>
@@ -483,6 +512,7 @@ export default function Gallery({
                       .flatMap((x, k) => (k ? [" · ", x] : [x]))}
                   </p>
                 )}
+                {p.title && <p className="pv-title">{p.title}</p>}
                 {p.text && (
                   <p className="pv-text">
                     <b>{p.biz.name}</b> {p.text}
@@ -529,6 +559,9 @@ export default function Gallery({
                   ))
                 )}
               </div>
+              {cur.canComment === false ? (
+                <p className="muted cm-off">Comments are turned off for this post.</p>
+              ) : (
               <form className="cm-say" onSubmit={sendComment}>
                 <textarea
                   ref={replyBox}
@@ -547,6 +580,7 @@ export default function Gallery({
                 />
                 <button type="submit" className="cm-send" disabled={!reply.trim() || sending}>{sending ? "Sending…" : "Send"}</button>
               </form>
+              )}
             </div>
           )}
 
