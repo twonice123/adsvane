@@ -47,9 +47,15 @@ export const FILTERS: Fx[] = [
   { id: "neon", name: "Neon", kind: "bg", group: "bg" },
 ];
 
-// Preview picture for each filter: the filter drawn on Goozio's model photo
-// (an AI-made person), made once from public/cam/model.jpg with the real renderer. Never the member's own face.
-export const fxPreview = (id: string) => `/cam/fx/${id}.jpg`;
+// Preview picture for each filter: the filter drawn on one of Goozio's 4 model photos
+// (AI-made people, public/cam/model-1..4.jpg), made once with the real renderer and mixed
+// so neighbouring cards show different people. Never the member's own face.
+export const PREVIEW_MODEL: Record<string, number> = {
+  normal: 2, salon: 1, fresh: 3, golden: 4, white: 2, bw: 3, split: 1, glow: 2, rosy: 1, warm: 4, cool: 3,
+  vintage: 2, drama: 4, blush: 1, shades: 4, crown: 2, hearts: 1, bunny: 3, santa: 2,
+  blur: 1, studio: 2, sunset: 3, city: 4, snow: 1, ocean: 2, neon: 3,
+};
+export const fxPreview = (id: string) => `/cam/fx/${id}.jpg?v=2`;
 
 export const fxById = (id: string) => FILTERS.find((f) => f.id === id) || FILTERS[0];
 
