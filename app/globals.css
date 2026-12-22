@@ -1751,3 +1751,15 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .gz-ring{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gz-ring:active:not(.rec){transform:scale(.94)}
 .gz-tip{margin:-4px 0 0;font:600 12px Inter,system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* Dec 22: filters tucked into a button so the face stays clear */
+.gz-shade{height:250px;background:linear-gradient(180deg,transparent,rgba(20,10,40,.45) 50%,rgba(20,10,40,.75))}
+.gz-shade.open{height:340px}
+.gz-name{bottom:calc(260px + env(safe-area-inset-bottom))}
+.gz-name.open{bottom:calc(350px + env(safe-area-inset-bottom))}
+.gz-strip.slim{padding:2px 14px}
+.gz-strip.slim .gz-card b{font-size:10px}
+.gz-strip.slim .gz-card i{border-radius:14px}
+.gz-more i{display:grid;place-items:center;background:rgba(30,18,60,.5);color:#fff}
+.gz-up.gz-fx{justify-self:end}
+.gz-fx img{width:52px;height:52px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-sizing:border-box;display:block}
+.gz-fx.on img{border-color:#fff;box-shadow:0 0 0 3px #b04fd0}
