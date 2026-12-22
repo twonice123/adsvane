@@ -1773,3 +1773,9 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .gz-mini .gz-mini-all{display:grid;place-items:center;color:#fff}
 .gz-shade{height:230px}
 .gz-name{bottom:calc(240px + env(safe-area-inset-bottom))}
+/* Shutter exactly centered; Upload on the left, about 3 small filters on the right */
+.gz-shoot{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:0 0 0 16px}
+.gz-mini{gap:6px;padding:6px 14px 6px 2px}
+.gz-mini button{width:40px;height:40px;border-radius:12px}
+.gz-shoot{padding:0}
+.gz-shoot>.gz-up:first-child{margin-left:16px}
