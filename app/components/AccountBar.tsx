@@ -122,6 +122,7 @@ export default function AccountBar() {
             <Link href="/me">{I.me} My page</Link>
             <Link href="/reels">{I.reels} Reels</Link>
             <Link href="/explore">{I.explore} Explore businesses</Link>
+            <Link href="/services">{I.search} Browse services</Link>
             <Link href="/dashboard">{I.store} My business</Link>
             <Link href="/notifications">{I.bell} Notifications{unread > 0 && <span className="drawer-n">{unread}</span>}</Link>
             <Link href="/archive">{I.archive} Archive</Link>
