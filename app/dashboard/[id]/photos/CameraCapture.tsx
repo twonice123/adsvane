@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { recorderType } from "@/lib/media";
-import { FILTERS, FxRenderer, applyLook, drawCover, engineReady, fxById, loadEngine, needs, paintBackground, type Fx } from "@/lib/camfx";
+import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine, needs, type Fx, type FxGroup } from "@/lib/camfx";
 
-// Full-screen camera, TikTok-style: swipe the round filters around the shutter, tap the
-// middle circle to take a photo or record (up to 15 seconds). Upload (gallery) sits at the
-// bottom left and Drafts at the bottom right. What you see is drawn on a canvas, so the
-// filter is in the saved photo or video too.
+// Full-screen camera in Goozio's own style: named filter cards above a purple-pink shutter,
+// group chips (For you, Business, Beauty, Color, Backgrounds) and a rounded tool bar at the
+// bottom (Flip, Timer, Effects, Drafts). Upload sits left of the shutter, Video / Photo right.
+// What you see is drawn on a canvas, so the filter is in the saved photo or video too.
+// Filter previews show Goozio's model photo, never the member's own face.
 const MAX_SECONDS = 15;
-const ITEM = 64; // filter circle size
-const GAP = 16;
+const ITEM = 72; // filter card width
+const GAP = 10;
 
 export default function CameraCapture({
   onShot,
@@ -46,7 +47,8 @@ export default function CameraCapture({
   const [all, setAll] = useState(false);
   const [timer, setTimer] = useState(false);
   const [count, setCount] = useState(0);
-  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [group, setGroup] = useState<FxGroup | "all">("all");
+  const shown = FILTERS.map((f, i) => ({ f, i })).filter(({ f }) => group === "all" || f.group === group);
 
   // Camera stream.
   useEffect(() => {
@@ -108,40 +110,6 @@ export default function CameraCapture({
     [],
   );
 
-  // Little previews for each filter, made from the first camera frame.
-  useEffect(() => {
-    if (!ready) return;
-    const id = setTimeout(() => {
-      const v = view.current;
-      if (!v?.videoWidth) return;
-      const out: Record<string, string> = {};
-      const c = document.createElement("canvas");
-      c.width = 96;
-      c.height = 96;
-      const ctx = c.getContext("2d")!;
-      for (const f of FILTERS) {
-        if (f.kind === "face") continue;
-        if (f.kind === "look") {
-          drawCover(ctx, v, 96, 96, facingRef.current === "user");
-          applyLook(ctx, f.id, 96, 96);
-        } else if (f.id === "blur") {
-          ctx.filter = "blur(4px)";
-          drawCover(ctx, v, 96, 96, facingRef.current === "user");
-          ctx.filter = "none";
-        } else {
-          const big = document.createElement("canvas");
-          big.width = 180;
-          big.height = 320;
-          paintBackground(big.getContext("2d")!, f.id, 180, 320);
-          ctx.drawImage(big, 0, 112, 180, 180, 0, 0, 96, 96);
-        }
-        out[f.id] = c.toDataURL("image/jpeg", 0.7);
-      }
-      setThumbs(out);
-    }, 400);
-    return () => clearTimeout(id);
-  }, [ready, facing]);
-
   // Choosing a filter: show its name, and load face/background tracking when needed.
   const changedAt = useRef(0);
   function choose(i: number, scroll = false) {
@@ -150,7 +118,8 @@ export default function CameraCapture({
     setSel(i);
     fx.current = f;
     setLabel(f.name);
-    if (scroll) strip.current?.scrollTo({ left: i * (ITEM + GAP), behavior: "smooth" });
+    const el = strip.current?.querySelector<HTMLElement>(`[data-fx="${f.id}"]`);
+    if (scroll && el) strip.current?.scrollTo({ left: el.offsetLeft - (strip.current.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
     const n = needs(f);
     if (n && !engineReady(f)) {
       setFxState("loading");
@@ -167,11 +136,22 @@ export default function CameraCapture({
     return () => clearTimeout(id);
   }, [label, sel]);
 
-  function onScroll() {
-    const s = strip.current;
-    if (!s) return;
-    const i = Math.max(0, Math.min(FILTERS.length - 1, Math.round(s.scrollLeft / (ITEM + GAP))));
-    if (i !== sel) choose(i);
+  // Swiping left or right on the picture moves to the next or previous filter in the row.
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  function onTouchStart(e: React.TouchEvent) {
+    const t = e.touches[0];
+    swipe.current = { x: t.clientX, y: t.clientY };
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    const s0 = swipe.current;
+    swipe.current = null;
+    const t = e.changedTouches[0];
+    if (!s0 || secs >= 0) return;
+    const dx = t.clientX - s0.x;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(t.clientY - s0.y) * 1.5) return;
+    const at = shown.findIndex((x) => x.i === sel);
+    const next = shown[Math.max(0, Math.min(shown.length - 1, at + (dx < 0 ? 1 : -1)))];
+    if (next && next.i !== sel) choose(next.i, true);
   }
 
   function photo() {
@@ -238,33 +218,59 @@ export default function CameraCapture({
   const recording = secs >= 0;
   const ring = recording ? Math.min(1, secs / MAX_SECONDS) : 0;
   const cur = fxById(FILTERS[sel].id);
+
+  function pickGroup(g: FxGroup | "all") {
+    setGroup(g);
+    strip.current?.scrollTo({ left: 0 });
+    const first = FILTERS.findIndex((f) => g === "all" || f.group === g);
+    if (g !== "all" && first >= 0 && FILTERS[sel].group !== g) choose(first);
+  }
+
+  const card = (f: Fx, i: number, big = false) => (
+    <button
+      type="button"
+      key={f.id}
+      data-fx={big ? undefined : f.id}
+      className={`gz-card${i === sel ? " on" : ""}${big ? " big" : ""}`}
+      onClick={() => (big ? (choose(i, true), setAll(false)) : choose(i, true))}
+      aria-label={f.name}
+      aria-pressed={i === sel}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <i><img src={fxPreview(f.id)} alt="" loading="lazy" /></i>
+      <b>{f.name}</b>
+    </button>
+  );
+
   return (
-    <div className="cam tk" role="dialog" aria-modal="true" aria-label="Camera">
+    <div className="cam gz" role="dialog" aria-modal="true" aria-label="Camera">
       <video ref={view} className="cam-src" playsInline muted autoPlay />
-      <div ref={holder} className="cam-view" />
-      <div className="cam-top">
-        <button type="button" className="tk-ic" onClick={onClose} aria-label="Close" disabled={recording}>
-          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-        </button>
-        {recording && <span className="cam-time">0:{String(Math.floor(secs)).padStart(2, "0")} / 0:15</span>}
-      </div>
-      {!recording && (
-        <div className="tk-side">
-          <button type="button" className="tk-ic" onClick={() => setFacing(facing === "user" ? "environment" : "user")} aria-label="Flip camera">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3h3M4 13a8 8 0 0 0 14.5 4.5M20 20v-3h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <small>Flip</small>
-          </button>
-          <button type="button" className={`tk-ic${timer ? " on" : ""}`} onClick={() => setTimer(!timer)} aria-pressed={timer} aria-label="3 second timer">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            <small>{timer ? "3s" : "Timer"}</small>
-          </button>
-          <button type="button" className="tk-ic" onClick={() => setAll(true)} aria-label="All filters">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="9" cy="10" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="15" cy="10" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="15" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            <small>Filters</small>
-          </button>
+      <div ref={holder} className="cam-view" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
+      <div className="gz-shade-top" />
+      {!all && <div className={`gz-shade${recording ? " rec" : ""}`} />}
+      {recording && (
+        <div className="gz-prog" aria-hidden="true">
+          <i style={{ width: `${ring * 100}%` }} />
         </div>
       )}
-      {label && !recording && <div className="tk-name">{label}</div>}
+      <div className="gz-top">
+        {!recording && (
+          <button type="button" className="gz-ib" onClick={onClose} aria-label="Close">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+          </button>
+        )}
+        {recording && (
+          <span className="gz-chip">
+            <span className="gz-dot" />0:{String(Math.floor(secs)).padStart(2, "0")} / 0:{MAX_SECONDS}
+          </span>
+        )}
+      </div>
+      {label && !recording && (
+        <div className="gz-name">
+          {label}
+          <small>{cur.id === "split" ? "Left is before, right is after" : "Swipe to change the look"}</small>
+        </div>
+      )}
       {fxState === "loading" && <div className="tk-note">Loading {cur.name}…</div>}
       {fxState === "failed" && <div className="tk-note">This filter can't run on this phone. Try another one.</div>}
       {count > 0 && <div className="tk-count">{count}</div>}
@@ -275,88 +281,95 @@ export default function CameraCapture({
           <button type="button" className="ed-btn" onClick={onGallery}>Choose from gallery</button>
         </div>
       )}
-      <div className="tk-bottom">
+
+      <div className={`gz-bottom${recording ? " rec" : ""}`}>
         {!recording && (
-          <div className="tk-modes" role="tablist">
-            <button type="button" role="tab" aria-selected={mode === "video"} className={mode === "video" ? "on" : ""} onClick={() => setMode("video")}>15s</button>
-            <button type="button" role="tab" aria-selected={mode === "photo"} className={mode === "photo" ? "on" : ""} onClick={() => setMode("photo")}>PHOTO</button>
-          </div>
+          <>
+            <div className="gz-cats" role="tablist" aria-label="Filter groups">
+              {GROUPS.map((g) => (
+                <button type="button" role="tab" key={g.id} aria-selected={group === g.id} className={group === g.id ? "on" : ""} onClick={() => pickGroup(g.id)}>
+                  {g.name}
+                </button>
+              ))}
+            </div>
+            <div ref={strip} className="gz-strip" style={{ ["--item" as string]: `${ITEM}px`, ["--gap" as string]: `${GAP}px` }}>
+              {shown.map(({ f, i }) => card(f, i))}
+            </div>
+          </>
         )}
-        <div className={`tk-wheel${recording ? " rec" : ""}`}>
-          <div ref={strip} className="tk-strip" onScroll={onScroll} style={{ ["--item" as string]: `${ITEM}px`, ["--gap" as string]: `${GAP}px` }}>
-            {FILTERS.map((f, i) => (
-              <button
-                type="button"
-                key={f.id}
-                className={`tk-fx k-${f.kind}${i === sel ? " on" : ""}`}
-                onClick={() => (i !== sel ? choose(i, true) : performance.now() - changedAt.current > 500 && shoot())}
-                aria-label={f.name}
-              >
-                {f.id === "normal" ? (
-                  <span className={`tk-plain ${mode}`} />
-                ) : f.icon ? (
-                  <span className="tk-emo">{f.icon}</span>
-                ) : thumbs[f.id] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumbs[f.id]} alt="" />
-                ) : (
-                  <span className="tk-ph" />
-                )}
-              </button>
-            ))}
-          </div>
+        <div className="gz-shoot">
+          {!recording ? (
+            <button type="button" className="gz-up" onClick={onGallery} aria-label="Upload from gallery">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+              <small>Upload</small>
+            </button>
+          ) : (
+            <span className="gz-up ghost" />
+          )}
           <button
             type="button"
-            className={`tk-ring${recording ? " rec" : ""}`}
+            className={`gz-ring${recording ? " rec" : ""}`}
             onClick={shoot}
             disabled={!ready}
             aria-label={mode === "photo" ? "Take photo" : recording ? "Stop recording" : "Start recording"}
             style={{ ["--p" as string]: ring }}
           >
-            {recording && <span />}
+            <span />
           </button>
-        </div>
-        <div className="tk-row">
-          <button type="button" className="tk-tile" onClick={onGallery} disabled={recording} aria-label="Upload from gallery">
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-            <small>Upload</small>
-          </button>
-          <button type="button" className="tk-pill" onClick={() => setAll(true)} disabled={recording}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
-            All filters
-          </button>
-          {onDrafts ? (
-            <button type="button" className="tk-tile" onClick={onDrafts} disabled={recording} aria-label="Drafts">
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 10h16M10 14h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              <small>Drafts{drafts ? ` (${drafts})` : ""}</small>
-            </button>
+          {!recording ? (
+            <div className="gz-mode" role="tablist" aria-label="Photo or video">
+              <button type="button" role="tab" aria-selected={mode === "video"} className={mode === "video" ? "on" : ""} onClick={() => setMode("video")}>Video</button>
+              <button type="button" role="tab" aria-selected={mode === "photo"} className={mode === "photo" ? "on" : ""} onClick={() => setMode("photo")}>Photo</button>
+            </div>
           ) : (
-            <span className="tk-tile" />
+            <span className="gz-mode ghost" />
           )}
         </div>
+        {recording ? (
+          <p className="gz-hint">{cur.name} · Tap to stop</p>
+        ) : (
+          <div className="gz-bar">
+            <button type="button" onClick={() => setFacing(facing === "user" ? "environment" : "user")}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3h3M4 13a8 8 0 0 0 14.5 4.5M20 20v-3h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              Flip
+            </button>
+            <button type="button" className={timer ? "on" : ""} onClick={() => setTimer(!timer)} aria-pressed={timer}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              {timer ? "3s" : "Timer"}
+            </button>
+            <button type="button" onClick={() => setAll(true)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
+              Effects
+            </button>
+            {onDrafts && (
+              <button type="button" onClick={onDrafts}>
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 10h16M10 14h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                Drafts{drafts ? ` (${drafts})` : ""}
+              </button>
+            )}
+          </div>
+        )}
       </div>
+
       {all && (
-        <div className="tk-sheet-back" onClick={(e) => e.target === e.currentTarget && setAll(false)}>
-          <div className="tk-sheet" role="dialog" aria-label="All filters">
-            <div className="tk-sheet-top">
-              <b>Filters</b>
-              <button type="button" onClick={() => setAll(false)} aria-label="Close">✕</button>
+        <div className="gz-sheet-back" onClick={(e) => e.target === e.currentTarget && setAll(false)}>
+          <div className="gz-sheet" role="dialog" aria-label="Effects">
+            <div className="gz-grab" />
+            <div className="gz-sheet-top">
+              <b>Effects</b>
+              <button type="button" onClick={() => setAll(false)}>Done</button>
             </div>
-            {(["look", "face", "bg"] as const).map((k) => (
-              <section key={k}>
-                <h3>{k === "look" ? "Color" : k === "face" ? "Face effects" : "Backgrounds"}</h3>
-                <div className="tk-grid">
-                  {FILTERS.map((f, i) =>
-                    f.kind !== k ? null : (
-                      <button type="button" key={f.id} className={i === sel ? "on" : ""} onClick={() => { choose(i, true); setAll(false); }}>
-                        <span className={`tk-fx k-${f.kind}`}>
-                          {f.id === "normal" ? <span className="tk-plain photo" /> : f.icon ? <span className="tk-emo">{f.icon}</span> : thumbs[f.id] ? <img src={thumbs[f.id]} alt="" /> : <span className="tk-ph" />}
-                        </span>
-                        <small>{f.name}</small>
-                      </button>
-                    ),
-                  )}
-                </div>
+            <div className="gz-tabs" role="tablist">
+              {GROUPS.map((g) => (
+                <button type="button" role="tab" key={g.id} aria-selected={group === g.id} className={group === g.id ? "on" : ""} onClick={() => setGroup(g.id)}>
+                  {g.name}
+                </button>
+              ))}
+            </div>
+            {(group === "all" ? (["business", "beauty", "color", "bg"] as const) : [group]).map((g) => (
+              <section key={g}>
+                <h3>{g === "business" ? "Made for your business" : GROUPS.find((x) => x.id === g)?.name}</h3>
+                <div className="gz-grid">{FILTERS.map((f, i) => (f.group === g ? card(f, i, true) : null))}</div>
               </section>
             ))}
           </div>
@@ -365,6 +378,7 @@ export default function CameraCapture({
     </div>
   );
 }
+
 
 // Websites can't open the phone's Settings app themselves, so we show the exact taps for this phone.
 function Blocked({ onRetry, onGallery }: { onRetry: () => void; onGallery: () => void }) {

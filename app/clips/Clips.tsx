@@ -11,19 +11,19 @@ import { addComment, loadComments, noteShare, toggle, type Comment } from "@/app
 
 const Ic = {
   heart: (on: boolean) => (
-    <svg viewBox="0 0 24 24" width="30" height="30" fill={on ? "#ff3b6b" : "none"} stroke={on ? "#ff3b6b" : "currentColor"} strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.5 1.1 4.6 2.7C13.1 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill={on ? "#ff3b6b" : "none"} stroke={on ? "#ff3b6b" : "currentColor"} strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.5 1.1 4.6 2.7C13.1 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
   ),
   comment: () => (
-    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" /></svg>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" /></svg>
   ),
   share: () => (
-    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 3 10 14" /><path d="M21 3 14.5 21l-4.5-7-7-4.5z" /></svg>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 3 10 14" /><path d="M21 3 14.5 21l-4.5-7-7-4.5z" /></svg>
   ),
   dots: () => (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
   ),
   save: (on: boolean) => (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
   ),
 };
 
@@ -160,28 +160,15 @@ export default function Clips({ videos }: { videos: Post[] }) {
           ) : (
             p.posters?.[0] && <img className="clip-poster" src={p.posters[0]} alt="" loading="lazy" />
           )}
-          <div className="clip-side">
-            <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>
-              {Ic.heart(p.liked)}
-              {p.likes > 0 && <span>{short(p.likes)}</span>}
-            </button>
-            {(p.canComment !== false || p.comments > 0) && (
-              <button type="button" aria-label="Comments" onClick={openComments}>
-                {Ic.comment()}
-                {p.comments > 0 && <span>{short(p.comments)}</span>}
-              </button>
-            )}
-            <button type="button" aria-label="Share" onClick={share}>{Ic.share()}</button>
-            <button type="button" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Ic.save(p.saved)}</button>
-            <button type="button" className="reel-more" aria-label="More options" onClick={() => setReport(p)}>{Ic.dots()}</button>
-          </div>
           <div className="clip-info">
             <Link href={`/b/${p.biz.slug}`} className="clip-who" onClick={() => toBiz(p)}>
-              {p.biz.logo_url ? <img src={p.biz.logo_url} alt="" /> : <span>{p.biz.name.slice(0, 1).toUpperCase()}</span>}
-              <b>{p.biz.name}</b>
-              <em>View</em>
+              <span className="clip-av">{p.biz.logo_url ? <img src={p.biz.logo_url} alt="" /> : <span>{p.biz.name.slice(0, 1).toUpperCase()}</span>}</span>
+              <span className="clip-nm">
+                <b>{p.biz.name}</b>
+                {p.place && <small className="clip-place">{p.place}</small>}
+              </span>
+              <em>Visit</em>
             </Link>
-            {p.place && <small className="clip-place">{p.place}</small>}
             {p.title && <b className="clip-title">{p.title}</b>}
             {p.text && (
               <p className={more[p.id] ? "open" : undefined} onClick={() => setMore((m) => ({ ...m, [p.id]: !m[p.id] }))}>{p.text}</p>
@@ -198,6 +185,21 @@ export default function Clips({ videos }: { videos: Post[] }) {
               </a>
             )}
             {i === at && note && <p className="clip-note" role="status">{note}</p>}
+            <div className="clip-acts">
+              <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>
+                {Ic.heart(p.liked)}
+                {p.likes > 0 && <span>{short(p.likes)}</span>}
+              </button>
+              {(p.canComment !== false || p.comments > 0) && (
+                <button type="button" aria-label="Comments" onClick={openComments}>
+                  {Ic.comment()}
+                  {p.comments > 0 && <span>{short(p.comments)}</span>}
+                </button>
+              )}
+              <button type="button" aria-label="Share" onClick={share}>{Ic.share()}<span>Share</span></button>
+              <button type="button" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Ic.save(p.saved)}<span>{p.saved ? "Saved" : "Save"}</span></button>
+              <button type="button" className="reel-more" aria-label="More options" onClick={() => setReport(p)}>{Ic.dots()}</button>
+            </div>
           </div>
         </section>
       ))}
