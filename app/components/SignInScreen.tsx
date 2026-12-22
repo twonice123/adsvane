@@ -16,8 +16,10 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
   const [fails, setFails] = useState(0);
   const ready = (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) || email.replace(/\D/g, "").length >= 7) && pw.length > 0;
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  // Only a tap on Log in signs you in. The form itself never submits, so a phone that
+  // fills in a saved password (and tries to send the form by itself) or the keyboard's
+  // Go/Enter key can't log you in without that tap.
+  async function submit() {
     if (!ready || busy) return;
     setErr("");
     setBusy(true);
@@ -49,7 +51,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
         <span className="si-logo">Goo<span>zio</span></span>
         <p className="si-tag">Find trusted local pros near you</p>
       </header>
-      <form className="si-box" onSubmit={submit} noValidate>
+      <form className="si-box" onSubmit={(e) => e.preventDefault()} noValidate>
         {deleted && <p className="ok" role="status">Your account was deleted. Thanks for being part of Goozio.</p>}
         <h1>Sign in</h1>
         <p className="si-sub">Welcome back to Goozio</p>
@@ -67,7 +69,7 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
           </button>
         </div>
         {err && <p className="err si-err" role="alert">{err}</p>}
-        <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+        <button type="button" onClick={submit} className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
         <div className="si-links">
           <Link className="si-forgot" href={`/forgot${email.includes("@") ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
           <Link className="si-create" href="/signup">Create account →</Link>
