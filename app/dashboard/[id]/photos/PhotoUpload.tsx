@@ -99,12 +99,12 @@ export default function PhotoUpload({
   const [cam, setCam] = useState(false);
   const pick = () => input.current?.click();
   const hasCam = () => typeof navigator !== "undefined" && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
-  // Posts: first choose Camera or Gallery, like Instagram.
-  const [choose, setChoose] = useState(false);
+  // Posts open straight into the full-screen camera (Upload and Drafts are inside it).
   const start = () => {
     if (kind !== "gallery") return pick();
     listDrafts(businessId).then(setDrafts);
-    setChoose(true);
+    if (hasCam()) setCam(true);
+    else pick();
   };
 
   // Checks picked files; returns an error message, or "" when they're fine.
@@ -148,8 +148,7 @@ export default function PhotoUpload({
   }
 
   // One Back step covers the editor and the caption sheet that follows it.
-  useBackClose(!!pending2 || !!editing || cam || choose || showDrafts, () => {
-    setChoose(false);
+  useBackClose(!!pending2 || !!editing || cam || showDrafts, () => {
     setShowDrafts(false);
     setCam(false);
     setEditing(null);
@@ -308,34 +307,15 @@ export default function PhotoUpload({
       <button type="button" className={className} disabled={working} onClick={start} aria-label={ariaLabel} aria-busy={working}>
         {working ? (label === "+" ? <span className="spin" aria-hidden="true" /> : kind === "gallery" ? stage || "Posting…" : "Uploading…") : label}
       </button>
-      {choose && (
-        <div className="sh-back" role="dialog" aria-modal="true" aria-label="New post" onClick={(e) => e.target === e.currentTarget && setChoose(false)}>
-          <div className="sh-box pick-src">
-            <div className="sh-top">
-              <h2>New post</h2>
-              <button type="button" className="sh-x" onClick={() => setChoose(false)} aria-label="Close">✕</button>
-            </div>
-            <div className="pick-row">
-              {hasCam() && <button type="button" onClick={() => { setChoose(false); setCam(true); }}>
-                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
-                Camera
-              </button>}
-              <button type="button" onClick={() => { setChoose(false); pick(); }}>
-                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
-                Gallery
-              </button>
-              <button type="button" onClick={() => { setChoose(false); setShowDrafts(true); }}>
-                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M4 10h16M10 14h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-                Drafts{drafts.length ? ` (${drafts.length})` : ""}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {cam && !editing && (
         <CameraCapture
           onClose={() => setCam(false)}
           onGallery={pick}
+          drafts={drafts.length}
+          onDrafts={() => {
+            setCam(false);
+            setShowDrafts(true);
+          }}
           onShot={(f) => {
             // Videos recorded here are already 15 seconds or less.
             edited.current.add(f);
