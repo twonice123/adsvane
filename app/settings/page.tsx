@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import { Row } from "./security/ui";
+import LocationRow from "./LocationRow";
 
 export const metadata = { title: "Settings", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,10 @@ export default async function Settings() {
       <p className="sp-head">Security</p>
       <div className="sp-list">
         <Row href="/settings/security" icon="shield" title="Security and privacy" />
+      </div>
+      <p className="sp-head">Privacy</p>
+      <div className="sp-list">
+        <LocationRow />
       </div>
       <p className="sp-head">Integrations</p>
       <div className="sp-list">

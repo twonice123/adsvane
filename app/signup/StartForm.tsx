@@ -4,6 +4,9 @@ import { useState } from "react";
 import { CAT_ORDER, CAT_TILES, catIcon, letterIcon, newTypeColor } from "@/app/components/catTiles";
 import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
+import { LocationAsk } from "@/app/find/SearchBox";
+
+const noop = () => {};
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Red star next to a label: this box must be filled in.
@@ -174,6 +177,7 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
         </div>
       )}
 
+      {step === "type" && (needAccount || chooseType) && <LocationAsk ask onAllowed={noop} />}
       {step === "type" && (
         <div key="s-type" className="st-kind" role="radiogroup" aria-label="Account type">
           <button
