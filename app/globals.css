@@ -1143,12 +1143,13 @@ body:has(.si) main{padding-bottom:0!important}
 .si-pw .si-in{padding-right:56px}
 .si-pw button{position:absolute;right:10px;top:7px;width:42px;height:42px;border:0;border-radius:50%;background:none;color:#6a3fb5;cursor:pointer;display:grid;place-items:center}
 .si-pw button:active{background:#efe7fa}
-.si-links{display:flex;justify-content:space-between;gap:10px;margin:0 0 22px}
+.si-links{display:flex;justify-content:space-between;gap:10px;margin:18px 0 0}
 .si-links a{display:inline-flex;align-items:center;gap:5px;padding:9px 13px;border-radius:999px;font-size:14px;white-space:nowrap;font-weight:600;text-decoration:none;transition:transform .12s}
 .si-links a:active{transform:scale(.96)}
 .si-forgot{color:#6a3fb5;background:#f1eafb}
 .si-create{color:#fff;background:linear-gradient(90deg,#d0468f,#e86aa8);box-shadow:0 6px 16px rgba(208,70,143,.35)}
-.si-go{width:100%;padding:17px;border:0;border-radius:999px;background:linear-gradient(90deg,#b9b0cc,#cdb6cf);color:#fff;font:700 18px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.si-err{margin:0 0 12px;font-weight:600}
+.si-go{width:100%;margin-top:6px;padding:17px;border:0;border-radius:999px;background:linear-gradient(90deg,#b9b0cc,#cdb6cf);color:#fff;font:700 18px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,box-shadow .2s}
 .si-go.on{background:linear-gradient(90deg,#4c3a99,#8a3fb8 55%,#d0468f);box-shadow:0 10px 26px rgba(106,63,181,.45)}
 .si-go:active{transform:scale(.98)}
 .si-biz{margin:22px 0 0;padding-top:18px;border-top:1px solid #f0ebf6;text-align:center;font-size:14.5px;color:#6b6478}

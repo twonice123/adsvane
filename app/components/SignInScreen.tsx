@@ -12,6 +12,8 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // Wrong passwords in a row: the 1st-3rd say "Wrong password", the 4th and later show an error.
+  const [fails, setFails] = useState(0);
   const ready = (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) || email.replace(/\D/g, "").length >= 7) && pw.length > 0;
 
   async function submit(e: React.FormEvent) {
@@ -31,6 +33,13 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
       return;
     }
     setBusy(false);
+    if (r.wrong) {
+      const n = fails + 1;
+      setFails(n);
+      setPw("");
+      setErr(n >= 4 ? "Error: too many incorrect password attempts. Please try again later." : "Wrong password. Please try again.");
+      return;
+    }
     setErr(r.error || "Please try again.");
   }
 
@@ -57,12 +66,12 @@ export default function SignInScreen({ deleted = false }: { deleted?: boolean })
             </svg>
           </button>
         </div>
+        {err && <p className="err si-err" role="alert">{err}</p>}
+        <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
         <div className="si-links">
           <Link className="si-forgot" href={`/forgot${email.includes("@") ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>🔑 Forgot password?</Link>
           <Link className="si-create" href="/signup">Create account →</Link>
         </div>
-        {err && <p className="err" role="alert">{err}</p>}
-        <button type="submit" className={`si-go${ready ? " on" : ""}`} disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
       </form>
     </div>
   );
