@@ -11,7 +11,7 @@ function savedSpot() {
 function saveSpot(lat: number, lng: number) {
   document.cookie = `${COOKIE}=${encodeURIComponent(`${lat.toFixed(4)},${lng.toFixed(4)}`)}; path=/; max-age=86400; samesite=lax`;
 }
-function askSpot(): Promise<boolean> {
+export function askSpot(): Promise<boolean> {
   return new Promise((done) => {
     if (!("geolocation" in navigator)) return done(false);
     navigator.geolocation.getCurrentPosition(
@@ -27,11 +27,20 @@ function askSpot(): Promise<boolean> {
 
 const reload = () => location.reload();
 
-// Asks once, in plain words, before the phone's own location prompt.
-export function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
+// The pop-up only shows while creating an account (ask). Everywhere else this stays
+// hidden and just refreshes the saved spot when the phone already allows location.
+// People who tapped Not now can turn it on in Settings.
+export function LocationAsk({ onAllowed, ask = false }: { onAllowed: () => void; ask?: boolean }) {
   const [state, setState] = useState<"hidden" | "ask" | "waiting" | "off">("hidden");
   useEffect(() => {
     if (savedSpot()) return;
+    if (!ask) {
+      navigator.permissions
+        ?.query({ name: "geolocation" as PermissionName })
+        .then((s) => s.state === "granted" && askSpot().then((ok) => ok && onAllowed()))
+        .catch(() => {});
+      return;
+    }
     let skipped = false;
     try {
       skipped = sessionStorage.getItem("av_loc_skip") === "1";
@@ -45,7 +54,7 @@ export function LocationAsk({ onAllowed }: { onAllowed: () => void }) {
         else if (!skipped) setState("ask");
       })
       .catch(() => !skipped && setState("ask"));
-  }, [onAllowed]);
+  }, [onAllowed, ask]);
 
   if (state === "hidden") return null;
   return (
