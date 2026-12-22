@@ -5,31 +5,51 @@
 import type { FaceLandmarker, ImageSegmenter, NormalizedLandmark } from "@mediapipe/tasks-vision";
 
 export type FxKind = "look" | "face" | "bg";
-export type Fx = { id: string; name: string; kind: FxKind; icon?: string };
+// Groups shown as chips above the filter cards (and as tabs in Effects).
+export type FxGroup = "business" | "beauty" | "color" | "bg";
+export type Fx = { id: string; name: string; kind: FxKind; group: FxGroup };
 
-export const FILTERS: Fx[] = [
-  { id: "normal", name: "Normal", kind: "look" },
-  { id: "glow", name: "Soft glow", kind: "look" },
-  { id: "warm", name: "Warm", kind: "look" },
-  { id: "cool", name: "Cool", kind: "look" },
-  { id: "rosy", name: "Rosy", kind: "look" },
-  { id: "vintage", name: "Vintage", kind: "look" },
-  { id: "drama", name: "Drama", kind: "look" },
-  { id: "bw", name: "Black & white", kind: "look" },
-  { id: "shades", name: "Sunglasses", kind: "face", icon: "😎" },
-  { id: "santa", name: "Santa hat", kind: "face", icon: "🎅" },
-  { id: "bunny", name: "Bunny ears", kind: "face", icon: "🐰" },
-  { id: "crown", name: "Crown", kind: "face", icon: "👑" },
-  { id: "blush", name: "Blush", kind: "face", icon: "😊" },
-  { id: "hearts", name: "Hearts", kind: "face", icon: "💕" },
-  { id: "blur", name: "Blur background", kind: "bg" },
-  { id: "studio", name: "Studio", kind: "bg" },
-  { id: "sunset", name: "Sunset", kind: "bg" },
-  { id: "city", name: "City lights", kind: "bg" },
-  { id: "snow", name: "Snow", kind: "bg" },
-  { id: "ocean", name: "Ocean", kind: "bg" },
-  { id: "neon", name: "Neon", kind: "bg" },
+export const GROUPS: { id: FxGroup | "all"; name: string }[] = [
+  { id: "all", name: "For you" },
+  { id: "business", name: "Business" },
+  { id: "beauty", name: "Beauty" },
+  { id: "color", name: "Color" },
+  { id: "bg", name: "Backgrounds" },
 ];
+
+// Order of the swipe row. Goozio's own business looks come first.
+export const FILTERS: Fx[] = [
+  { id: "normal", name: "Natural", kind: "look", group: "color" },
+  { id: "salon", name: "Salon light", kind: "look", group: "business" },
+  { id: "fresh", name: "Fresh cut", kind: "look", group: "business" },
+  { id: "golden", name: "Golden hour", kind: "look", group: "business" },
+  { id: "white", name: "Studio white", kind: "look", group: "business" },
+  { id: "bw", name: "Clean B&W", kind: "look", group: "color" },
+  { id: "split", name: "Before & after", kind: "look", group: "business" },
+  { id: "glow", name: "Soft glow", kind: "look", group: "beauty" },
+  { id: "rosy", name: "Rosy", kind: "look", group: "beauty" },
+  { id: "warm", name: "Warm", kind: "look", group: "color" },
+  { id: "cool", name: "Cool", kind: "look", group: "color" },
+  { id: "vintage", name: "Vintage", kind: "look", group: "color" },
+  { id: "drama", name: "Drama", kind: "look", group: "color" },
+  { id: "blush", name: "Blush", kind: "face", group: "beauty" },
+  { id: "shades", name: "Sunglasses", kind: "face", group: "beauty" },
+  { id: "crown", name: "Crown", kind: "face", group: "beauty" },
+  { id: "hearts", name: "Hearts", kind: "face", group: "beauty" },
+  { id: "bunny", name: "Bunny ears", kind: "face", group: "beauty" },
+  { id: "santa", name: "Santa hat", kind: "face", group: "beauty" },
+  { id: "blur", name: "Blur background", kind: "bg", group: "bg" },
+  { id: "studio", name: "Studio", kind: "bg", group: "bg" },
+  { id: "sunset", name: "Sunset", kind: "bg", group: "bg" },
+  { id: "city", name: "City lights", kind: "bg", group: "bg" },
+  { id: "snow", name: "Snow", kind: "bg", group: "bg" },
+  { id: "ocean", name: "Ocean", kind: "bg", group: "bg" },
+  { id: "neon", name: "Neon", kind: "bg", group: "bg" },
+];
+
+// Preview picture for each filter: the filter drawn on Goozio's model photo
+// (an AI-made person), made once from public/cam/model.jpg with the real renderer. Never the member's own face.
+export const fxPreview = (id: string) => `/cam/fx/${id}.jpg`;
 
 export const fxById = (id: string) => FILTERS.find((f) => f.id === id) || FILTERS[0];
 
@@ -105,11 +125,11 @@ export class FxRenderer {
   }
 
   // Draws one frame from the camera with the chosen filter.
-  draw(v: HTMLVideoElement, fx: Fx, mirror: boolean, t: number) {
+  draw(v: HTMLVideoElement | HTMLCanvasElement, fx: Fx, mirror: boolean, t: number) {
     const { out, ctx } = this;
     const W = out.width;
     const H = out.height;
-    if (!v.videoWidth) return;
+    if (!(v instanceof HTMLVideoElement ? v.videoWidth : v.width)) return;
     drawCover(ctx, v, W, H, mirror);
 
     const ts = Math.max(this.lastTs + 1, Math.round(t));
@@ -205,6 +225,15 @@ function blurInto(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, tiny: H
   ctx.restore();
 }
 
+// Raises contrast by blending the frame onto itself.
+function contrast(ctx: CanvasRenderingContext2D, amount: number) {
+  ctx.save();
+  ctx.globalCompositeOperation = "soft-light";
+  ctx.globalAlpha = amount;
+  ctx.drawImage(ctx.canvas, 0, 0);
+  ctx.restore();
+}
+
 function fill(ctx: CanvasRenderingContext2D, op: GlobalCompositeOperation, color: string, W: number, H: number, alpha = 1) {
   ctx.save();
   ctx.globalCompositeOperation = op;
@@ -216,6 +245,76 @@ function fill(ctx: CanvasRenderingContext2D, op: GlobalCompositeOperation, color
 
 export function applyLook(ctx: CanvasRenderingContext2D, id: string, W: number, H: number, r?: { soft: HTMLCanvasElement }) {
   switch (id) {
+    case "salon": // bright, clean light that flatters hair and skin
+      fill(ctx, "screen", "#2a2230", W, H, 0.55);
+      fill(ctx, "soft-light", "#fff1e6", W, H, 0.4);
+      contrast(ctx, 0.25);
+      break;
+    case "fresh": // crisp and sharp, good for cuts, fades and details
+      contrast(ctx, 0.5);
+      fill(ctx, "soft-light", "#dfe8ff", W, H, 0.25);
+      break;
+    case "golden":
+      fill(ctx, "soft-light", "#ffb547", W, H, 0.5);
+      fill(ctx, "screen", "#3a1f00", W, H, 0.45);
+      {
+        const g = ctx.createRadialGradient(W * 0.8, H * 0.1, 0, W * 0.8, H * 0.1, H * 0.7);
+        g.addColorStop(0, "rgba(255,190,90,.35)");
+        g.addColorStop(1, "rgba(255,190,90,0)");
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+      break;
+    case "white": // bright studio, soft colors
+      fill(ctx, "screen", "#3a3a40", W, H, 0.7);
+      fill(ctx, "saturation", "#808080", W, H, 0.15);
+      break;
+    case "split": {
+      // Left half as it is (before), right half with Salon light (after).
+      const half = Math.round(W / 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(half, 0, W - half, H);
+      ctx.clip();
+      applyLook(ctx, "salon", W, H, r);
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, half, H);
+      ctx.clip();
+      fill(ctx, "saturation", "#808080", W, H, 0.2);
+      fill(ctx, "multiply", "#e8e4ea", W, H, 0.6);
+      ctx.restore();
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(half - Math.max(2, W / 240), 0, Math.max(4, W / 120), H);
+      const fs = Math.round(W / 26);
+      ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`;
+      ctx.textBaseline = "middle";
+      const tag = (x: number, text: string, grad: boolean) => {
+        const tw = ctx.measureText(text).width + fs * 1.4;
+        const th = fs * 1.9;
+        const y = H * 0.14;
+        ctx.beginPath();
+        ctx.roundRect(x, y, tw, th, th / 2);
+        if (grad) {
+          const g = ctx.createLinearGradient(x, 0, x + tw, 0);
+          g.addColorStop(0, "#8a5cf6");
+          g.addColorStop(1, "#e0469a");
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = "rgba(30,18,60,.55)";
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(text, x + fs * 0.7, y + th / 2 + 1);
+        return tw;
+      };
+      tag(W * 0.13, "BEFORE", false);
+      const aw = ctx.measureText("AFTER").width + fs * 1.4;
+      tag(W * 0.87 - aw, "AFTER", true);
+      break;
+    }
     case "glow": {
       const soft = r?.soft || mk(180, 320);
       soft.getContext("2d")!.drawImage(ctx.canvas, 0, 0, soft.width, soft.height);
