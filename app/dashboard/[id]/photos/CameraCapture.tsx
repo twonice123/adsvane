@@ -5,12 +5,12 @@ import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine
 
 // Full-screen camera in Goozio's own style: named filter cards above a purple-pink shutter,
 // group chips (For you, Business, Beauty, Color, Backgrounds) and a rounded tool bar at the
-// bottom (Flip, Timer, Effects, Drafts). Upload sits left of the shutter. Tap the shutter for a photo, hold it for a video.
+// bottom (Flip, Timer, Drafts). Upload sits left of the shutter; small filter previews sit on
+// the same line to its right and swipe sideways, so the face stays clear. Tap the shutter for
+// a photo, hold it for a video.
 // What you see is drawn on a canvas, so the filter is in the saved photo or video too.
 // Filter previews show Goozio's model photo, never the member's own face.
 const MAX_SECONDS = 15;
-const ITEM = 72; // filter card width
-const GAP = 10;
 
 export default function CameraCapture({
   onShot,
@@ -119,7 +119,9 @@ export default function CameraCapture({
     fx.current = f;
     setLabel(f.name);
     const el = strip.current?.querySelector<HTMLElement>(`[data-fx="${f.id}"]`);
-    if (scroll && el) strip.current?.scrollTo({ left: el.offsetLeft - (strip.current.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    const first = strip.current?.firstElementChild as HTMLElement | null;
+    // Slide the chosen filter to the front of the row, next to the shutter.
+    if (scroll && el && first) strip.current?.scrollTo({ left: el.offsetLeft - first.offsetLeft, behavior: "smooth" });
     const n = needs(f);
     if (n && !engineReady(f)) {
       setFxState("loading");
@@ -250,13 +252,6 @@ export default function CameraCapture({
   const ring = recording ? Math.min(1, secs / MAX_SECONDS) : 0;
   const cur = fxById(FILTERS[sel].id);
 
-  function pickGroup(g: FxGroup | "all") {
-    setGroup(g);
-    strip.current?.scrollTo({ left: 0 });
-    const first = FILTERS.findIndex((f) => g === "all" || f.group === g);
-    if (g !== "all" && first >= 0 && FILTERS[sel].group !== g) choose(first);
-  }
-
   const card = (f: Fx, i: number, big = false) => (
     <button
       type="button"
@@ -314,20 +309,6 @@ export default function CameraCapture({
       )}
 
       <div className={`gz-bottom${recording ? " rec" : ""}`}>
-        {!recording && (
-          <>
-            <div className="gz-cats" role="tablist" aria-label="Filter groups">
-              {GROUPS.map((g) => (
-                <button type="button" role="tab" key={g.id} aria-selected={group === g.id} className={group === g.id ? "on" : ""} onClick={() => pickGroup(g.id)}>
-                  {g.name}
-                </button>
-              ))}
-            </div>
-            <div ref={strip} className="gz-strip" style={{ ["--item" as string]: `${ITEM}px`, ["--gap" as string]: `${GAP}px` }}>
-              {shown.map(({ f, i }) => card(f, i))}
-            </div>
-          </>
-        )}
         <div className="gz-shoot">
           {!recording ? (
             <button type="button" className="gz-up" onClick={onGallery} aria-label="Upload from gallery">
@@ -356,7 +337,21 @@ export default function CameraCapture({
           >
             <span />
           </button>
-          <span className="gz-up ghost" />
+          {!recording ? (
+            <div ref={strip} className="gz-mini" aria-label="Filters">
+              {FILTERS.map((f, i) => (
+                <button type="button" key={f.id} data-fx={f.id} className={i === sel ? "on" : ""} onClick={() => choose(i, true)} aria-label={f.name} aria-pressed={i === sel}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={fxPreview(f.id)} alt="" loading="lazy" />
+                </button>
+              ))}
+              <button type="button" className="gz-mini-all" onClick={() => setAll(true)} aria-label="All filters">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
+              </button>
+            </div>
+          ) : (
+            <span className="gz-mini ghost" />
+          )}
         </div>
         {!recording && <p className="gz-tip">Tap for photo · Hold for video</p>}
         {recording ? (
@@ -370,10 +365,6 @@ export default function CameraCapture({
             <button type="button" className={timer ? "on" : ""} onClick={() => setTimer(!timer)} aria-pressed={timer}>
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               {timer ? "3s" : "Timer"}
-            </button>
-            <button type="button" onClick={() => setAll(true)}>
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
-              Effects
             </button>
             {onDrafts && (
               <button type="button" onClick={onDrafts}>
