@@ -1763,3 +1763,13 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .gz-up.gz-fx{justify-self:end}
 .gz-fx img{width:52px;height:52px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-sizing:border-box;display:block}
 .gz-fx.on img{border-color:#fff;box-shadow:0 0 0 3px #b04fd0}
+/* Small filter previews on the shutter line, swiping sideways (face stays clear) */
+.gz-shoot{grid-template-columns:auto auto 1fr;gap:12px;padding:0 0 0 16px}
+.gz-mini{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 16px 6px 4px;min-width:0;-webkit-mask:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 18px),transparent)}
+.gz-mini::-webkit-scrollbar{display:none}
+.gz-mini button{flex:none;width:46px;height:46px;border-radius:14px;padding:0;border:2px solid rgba(255,255,255,.7);overflow:hidden;background:rgba(30,18,60,.4);cursor:pointer;box-sizing:border-box;position:relative}
+.gz-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.gz-mini button.on{border-color:#fff;box-shadow:0 0 0 2px #c04fd0,0 0 0 4px rgba(255,95,158,.55)}
+.gz-mini .gz-mini-all{display:grid;place-items:center;color:#fff}
+.gz-shade{height:230px}
+.gz-name{bottom:calc(240px + env(safe-area-inset-bottom))}

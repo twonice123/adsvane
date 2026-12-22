@@ -5,14 +5,12 @@ import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine
 
 // Full-screen camera in Goozio's own style: named filter cards above a purple-pink shutter,
 // group chips (For you, Business, Beauty, Color, Backgrounds) and a rounded tool bar at the
-// bottom (Flip, Timer, Drafts). Upload sits left of the shutter and a Filters button right
-// of it; the filter row only opens when asked, so the face stays clear. Tap the shutter for
+// bottom (Flip, Timer, Drafts). Upload sits left of the shutter; small filter previews sit on
+// the same line to its right and swipe sideways, so the face stays clear. Tap the shutter for
 // a photo, hold it for a video.
 // What you see is drawn on a canvas, so the filter is in the saved photo or video too.
 // Filter previews show Goozio's model photo, never the member's own face.
 const MAX_SECONDS = 15;
-const ITEM = 60; // filter card width
-const GAP = 10;
 
 export default function CameraCapture({
   onShot,
@@ -38,7 +36,6 @@ export default function CameraCapture({
   const facingRef = useRef(facing);
   facingRef.current = facing;
   const [held, setHeld] = useState(false);
-  const [open, setOpen] = useState(false); // filter row shown above the shutter
   const [err, setErr] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [tries, setTries] = useState(0);
@@ -122,7 +119,9 @@ export default function CameraCapture({
     fx.current = f;
     setLabel(f.name);
     const el = strip.current?.querySelector<HTMLElement>(`[data-fx="${f.id}"]`);
-    if (scroll && el) strip.current?.scrollTo({ left: el.offsetLeft - (strip.current.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    const first = strip.current?.firstElementChild as HTMLElement | null;
+    // Slide the chosen filter to the front of the row, next to the shutter.
+    if (scroll && el && first) strip.current?.scrollTo({ left: el.offsetLeft - first.offsetLeft, behavior: "smooth" });
     const n = needs(f);
     if (n && !engineReady(f)) {
       setFxState("loading");
@@ -151,7 +150,6 @@ export default function CameraCapture({
     const t = e.changedTouches[0];
     if (!s0 || secs >= 0) return;
     const dx = t.clientX - s0.x;
-    if (Math.abs(dx) < 10 && Math.abs(t.clientY - s0.y) < 10) return setOpen(false);
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(t.clientY - s0.y) * 1.5) return;
     const at = shown.findIndex((x) => x.i === sel);
     const next = shown[Math.max(0, Math.min(shown.length - 1, at + (dx < 0 ? 1 : -1)))];
@@ -275,7 +273,7 @@ export default function CameraCapture({
       <video ref={view} className="cam-src" playsInline muted autoPlay />
       <div ref={holder} className="cam-view" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
       <div className="gz-shade-top" />
-      {!all && <div className={`gz-shade${recording ? " rec" : open ? " open" : ""}`} />}
+      {!all && <div className={`gz-shade${recording ? " rec" : ""}`} />}
       {recording && (
         <div className="gz-prog" aria-hidden="true">
           <i style={{ width: `${ring * 100}%` }} />
@@ -294,7 +292,7 @@ export default function CameraCapture({
         )}
       </div>
       {label && !recording && (
-        <div className={`gz-name${open ? " open" : ""}`}>
+        <div className="gz-name">
           {label}
           <small>{cur.id === "split" ? "Left is before, right is after" : "Swipe to change the look"}</small>
         </div>
@@ -311,17 +309,6 @@ export default function CameraCapture({
       )}
 
       <div className={`gz-bottom${recording ? " rec" : ""}`}>
-        {!recording && open && (
-          <div ref={strip} className="gz-strip slim" style={{ ["--item" as string]: `${ITEM}px`, ["--gap" as string]: `${GAP}px` }}>
-            {FILTERS.map((f, i) => card(f, i))}
-            <button type="button" className="gz-card gz-more" onClick={() => setAll(true)} aria-label="All filters">
-              <i>
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
-              </i>
-              <b>All</b>
-            </button>
-          </div>
-        )}
         <div className="gz-shoot">
           {!recording ? (
             <button type="button" className="gz-up" onClick={onGallery} aria-label="Upload from gallery">
@@ -351,13 +338,19 @@ export default function CameraCapture({
             <span />
           </button>
           {!recording ? (
-            <button type="button" className={`gz-up gz-fx${open ? " on" : ""}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Filters">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fxPreview(cur.id)} alt="" />
-              <small>Filters</small>
-            </button>
+            <div ref={strip} className="gz-mini" aria-label="Filters">
+              {FILTERS.map((f, i) => (
+                <button type="button" key={f.id} data-fx={f.id} className={i === sel ? "on" : ""} onClick={() => choose(i, true)} aria-label={f.name} aria-pressed={i === sel}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={fxPreview(f.id)} alt="" loading="lazy" />
+                </button>
+              ))}
+              <button type="button" className="gz-mini-all" onClick={() => setAll(true)} aria-label="All filters">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" /></svg>
+              </button>
+            </div>
           ) : (
-            <span className="gz-up ghost" />
+            <span className="gz-mini ghost" />
           )}
         </div>
         {!recording && <p className="gz-tip">Tap for photo · Hold for video</p>}
