@@ -14,7 +14,7 @@ function point(lat: unknown, lng: unknown): Point | null {
 const RINGS = [15, 60, 200];
 
 type B = { id: string; owner_id: string; slug: string; name: string; logo_url: string | null; category: string; lat: number | null; lng: number | null };
-type Row = { id: string; business_id: string; url: string; caption: string | null; post_text: string | null; post_id: string | null; position: number | null; view_count: number | null; poster_url: string | null };
+type Row = { id: string; business_id: string; url: string; caption: string | null; post_text: string | null; post_id: string | null; position: number | null; view_count: number | null; poster_url: string | null; title?: string | null; place?: string | null; link_url?: string | null; audience?: string; allow_comments?: boolean; allow_reposts?: boolean };
 
 // Posts from every other business, in Explore order (nearby + what you like first).
 // videosOnly: Reels, only posts whose first item is a video.
@@ -27,7 +27,7 @@ export async function exploreFeed({ videosOnly = false } = {}) {
   const { data } = ids.length
     ? await supabase
         .from("business_photos")
-        .select("id, business_id, url, caption, post_text, post_id, position, view_count, poster_url")
+        .select("id, business_id, url, caption, post_text, post_id, position, view_count, poster_url, title, place, link_url, audience, allow_comments, allow_reposts")
         .in("business_id", ids)
         .eq("hidden", false)
         .order("created_at", { ascending: false })

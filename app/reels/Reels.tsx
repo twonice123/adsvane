@@ -160,10 +160,12 @@ export default function Reels({ videos }: { videos: Post[] }) {
               {Ic.heart(p.liked)}
               {p.likes > 0 && <span>{short(p.likes)}</span>}
             </button>
-            <button type="button" aria-label="Comments" onClick={openComments}>
-              {Ic.comment()}
-              {p.comments > 0 && <span>{short(p.comments)}</span>}
-            </button>
+            {(p.canComment !== false || p.comments > 0) && (
+              <button type="button" aria-label="Comments" onClick={openComments}>
+                {Ic.comment()}
+                {p.comments > 0 && <span>{short(p.comments)}</span>}
+              </button>
+            )}
             <button type="button" aria-label="Share" onClick={share}>{Ic.share()}</button>
             <button type="button" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Ic.save(p.saved)}</button>
           </div>
@@ -173,8 +175,21 @@ export default function Reels({ videos }: { videos: Post[] }) {
               <b>{p.biz.name}</b>
               <em>View</em>
             </Link>
+            {p.place && <small className="reel-place">{p.place}</small>}
+            {p.title && <b className="reel-title">{p.title}</b>}
             {p.text && (
               <p className={more[p.id] ? "open" : undefined} onClick={() => setMore((m) => ({ ...m, [p.id]: !m[p.id] }))}>{p.text}</p>
+            )}
+            {p.link && (
+              <a className="reel-link" href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">
+                {(() => {
+                  try {
+                    return new URL(p.link).hostname.replace(/^www\./, "");
+                  } catch {
+                    return "Open link";
+                  }
+                })()}
+              </a>
             )}
             {i === at && note && <p className="reel-note" role="status">{note}</p>}
           </div>
@@ -207,6 +222,9 @@ export default function Reels({ videos }: { videos: Post[] }) {
                 ))
               )}
             </div>
+            {cur.canComment === false ? (
+              <p className="muted cm-off">Comments are turned off for this post.</p>
+            ) : (
             <form className="cm-say" onSubmit={send}>
               <textarea
                 value={reply}
@@ -224,6 +242,7 @@ export default function Reels({ videos }: { videos: Post[] }) {
               />
               <button type="submit" className="cm-send" disabled={!reply.trim() || sending}>{sending ? "Sending…" : "Send"}</button>
             </form>
+            )}
           </div>
         </div>
       )}

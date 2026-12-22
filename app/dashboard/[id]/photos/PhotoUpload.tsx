@@ -8,6 +8,8 @@ import { PHOTO_BUCKET } from "@/lib/data";
 import MediaEditor from "./MediaEditor";
 import CameraCapture from "./CameraCapture";
 import { compressVideo, shrinkPhoto } from "@/lib/media";
+import NewPost, { type ShareTo } from "./NewPost";
+import { EMPTY_DETAILS, deleteDraft, draftFiles, listDrafts, saveDraft, type Draft, type PostDetails } from "@/lib/drafts";
 
 const MAX_SECONDS = 15;
 const MAX_VIDEO_MB = 50;
@@ -82,7 +84,14 @@ export default function PhotoUpload({
   const [stage, setStage] = useState("");
 
   const [pending2, setPending2] = useState<{ files: File[]; urls: string[] } | null>(null);
-  const [caption, setCaption] = useState("");
+  const [details, setDetails] = useState<PostDetails>(EMPTY_DETAILS);
+  const [shareTo, setShareTo] = useState<ShareTo>("");
+  // After posting: offer to share the new post where they chose.
+  const [shareNow, setShareNow] = useState<{ to: ShareTo; url: string; text: string } | null>(null);
+  // Drafts saved on this phone; draftId is the one open now (removed once posted).
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [draftId, setDraftId] = useState("");
+  const [showDrafts, setShowDrafts] = useState(false);
   // One photo or video opens the editor first (text, stickers, music, voice, captions).
   const [editing, setEditing] = useState<File | null>(null);
   const edited = useRef(new WeakSet<File>());
@@ -92,7 +101,20 @@ export default function PhotoUpload({
   const hasCam = () => typeof navigator !== "undefined" && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
   // Posts: first choose Camera or Gallery, like Instagram.
   const [choose, setChoose] = useState(false);
-  const start = () => (kind === "gallery" && hasCam() ? setChoose(true) : pick());
+  const start = () => {
+    if (kind !== "gallery") return pick();
+    listDrafts(businessId).then(setDrafts);
+    setChoose(true);
+  };
+
+  // Checks picked files; returns an error message, or "" when they're fine.
+  function problem(picked: File[]) {
+    const vids = picked.filter((f) => f.type.startsWith("video/"));
+    if (vids.length && kind !== "gallery") return "Please pick a photo here.";
+    if (vids.some((f) => !VIDEO_EXT[f.type])) return "Please use an MP4 or MOV video.";
+    if (vids.some((f) => f.size > MAX_VIDEO_MB * 1024 * 1024)) return `That video is too big. Videos can be up to ${MAX_VIDEO_MB} MB.`;
+    return "";
+  }
 
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files || []);
@@ -113,18 +135,22 @@ export default function PhotoUpload({
     }
     // Work photos: write a caption first, like a social post.
     if (kind === "gallery") {
-      setCaption("");
+      setDetails(EMPTY_DETAILS);
+      setShareTo("");
+      setDraftId("");
+      setShareNow(null);
       setCam(false);
       if (picked.length === 1) return setEditing(picked[0]);
       setPending2({ files: picked, urls: picked.map((f) => URL.createObjectURL(f)) });
       return;
     }
-    send(picked, "");
+    send(picked, EMPTY_DETAILS);
   }
 
   // One Back step covers the editor and the caption sheet that follows it.
-  useBackClose(!!pending2 || !!editing || cam || choose, () => {
+  useBackClose(!!pending2 || !!editing || cam || choose || showDrafts, () => {
     setChoose(false);
+    setShowDrafts(false);
     setCam(false);
     setEditing(null);
     cancelPost();
@@ -160,7 +186,7 @@ export default function PhotoUpload({
     setPending2(null);
   }
 
-  async function send(picked: File[], text: string) {
+  async function send(picked: File[], d: PostDetails, share: ShareTo = "", fromDraft = "") {
     setBusy(true);
     setState({});
     // Make big videos smaller first (Instagram size), starting right away while the tap still counts.
@@ -202,11 +228,18 @@ export default function PhotoUpload({
     const postId = picked.length > 1 && kind === "gallery" ? crypto.randomUUID() : "";
     let start = 0;
     let r: PhotoState = {};
+    let firstId = "";
     let batch: File[] = [];
     const base = () => {
       const b = new FormData();
       b.set("business_id", businessId);
-      if (text.trim()) b.set("caption", text.trim());
+      if (d.caption.trim()) b.set("caption", d.caption.trim());
+      if (d.title.trim()) b.set("title", d.title.trim());
+      if (d.place.trim()) b.set("place", d.place.trim());
+      if (d.link.trim()) b.set("link_url", d.link.trim());
+      b.set("audience", d.audience);
+      b.set("allow_comments", d.allowComments ? "1" : "0");
+      b.set("allow_reposts", d.allowReposts ? "1" : "0");
       if (postId) {
         b.set("post_id", postId);
         b.set("start", String(start));
@@ -220,6 +253,7 @@ export default function PhotoUpload({
       for (const f of batch) b.append("file", await shrinkPhoto(f, kind));
       try {
         r = await uploadPhoto({}, b);
+        if (!firstId && r.id) firstId = r.id;
       } catch {
         r = { error: "Couldn't upload the photo. Please check your connection and try again." };
       }
@@ -249,14 +283,20 @@ export default function PhotoUpload({
         b.set("path", path);
         if (posterPath) b.set("poster", posterPath);
         r = await addVideo(b);
+        if (!firstId && r.id) firstId = r.id;
       } catch {
         r = { error: "Couldn't upload the video. Please check your connection and try again." };
       }
       start += 1;
     }
     if (!r.error) await flush();
-    setState(r.error ? r : kind === "gallery" ? { ok: picked.length > 1 ? `Posted ${picked.length} as one post.` : "Posted." } : r);
+    setState(r.error ? r : kind === "gallery" ? { ok: d.audience === "only_me" ? "Posted. Only you can see it." : picked.length > 1 ? `Posted ${picked.length} as one post.` : "Posted." } : r);
     setBusy(false);
+    if (!r.error && fromDraft) deleteDraft(fromDraft);
+    if (!r.error && share && firstId) {
+      const { data } = await browserClient().from("businesses").select("slug, name").eq("id", businessId).maybeSingle();
+      if (data) setShareNow({ to: share, url: `${location.origin}/b/${data.slug}?photo=${firstId}`, text: d.title.trim() || d.caption.trim().slice(0, 120) || `See this from ${data.name} on Goozio` });
+    }
     if (!r.error && onPosted) onPosted();
     else router.refresh();
   }
@@ -276,13 +316,17 @@ export default function PhotoUpload({
               <button type="button" className="sh-x" onClick={() => setChoose(false)} aria-label="Close">✕</button>
             </div>
             <div className="pick-row">
-              <button type="button" onClick={() => { setChoose(false); setCam(true); }}>
+              {hasCam() && <button type="button" onClick={() => { setChoose(false); setCam(true); }}>
                 <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
                 Camera
-              </button>
+              </button>}
               <button type="button" onClick={() => { setChoose(false); pick(); }}>
                 <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
                 Gallery
+              </button>
+              <button type="button" onClick={() => { setChoose(false); setShowDrafts(true); }}>
+                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M4 10h16M10 14h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                Drafts{drafts.length ? ` (${drafts.length})` : ""}
               </button>
             </div>
           </div>
@@ -314,47 +358,144 @@ export default function PhotoUpload({
         />
       )}
       {pending2 && (
-        <div className="sh-back" role="dialog" aria-modal="true" aria-label="New post" onClick={(e) => e.target === e.currentTarget && cancelPost()}>
-          <div className="sh-box np">
+        <NewPost
+          businessId={businessId}
+          files={pending2.files}
+          urls={pending2.urls}
+          details={details}
+          onChange={setDetails}
+          shareTo={shareTo}
+          onShareTo={setShareTo}
+          onAdd={(more) => {
+            const bad = problem(more);
+            if (bad) return setState({ error: bad });
+            setState({});
+            setPending2((p) => (p ? { files: [...p.files, ...more], urls: [...p.urls, ...more.map((f) => URL.createObjectURL(f))] } : p));
+          }}
+          onRemove={(i) =>
+            setPending2((p) => {
+              if (!p) return p;
+              URL.revokeObjectURL(p.urls[i]);
+              return { files: p.files.filter((_, k) => k !== i), urls: p.urls.filter((_, k) => k !== i) };
+            })
+          }
+          onDiscard={cancelPost}
+          onDraft={async () => {
+            const files = pending2.files;
+            const id = draftId || crypto.randomUUID();
+            try {
+              await saveDraft({
+                id,
+                businessId,
+                savedAt: Date.now(),
+                files: files.map((f) => ({ blob: f, name: f.name, type: f.type, edited: edited.current.has(f) })),
+                details,
+              });
+              cancelPost();
+              setState({ ok: "Saved to drafts. Tap + then Drafts to finish it." });
+            } catch {
+              setState({ error: "Couldn't save the draft on this device. Please try again." });
+            }
+          }}
+          onPost={() => {
+            const files = pending2.files;
+            const d = details;
+            const share = shareTo;
+            const fromDraft = draftId;
+            cancelPost();
+            send(files, d, share, fromDraft);
+          }}
+        />
+      )}
+      {showDrafts && (
+        <div className="sh-back" role="dialog" aria-modal="true" aria-label="Drafts" onClick={(e) => e.target === e.currentTarget && setShowDrafts(false)}>
+          <div className="sh-box npw-drafts-box">
             <div className="sh-top">
-              <button type="button" className="sh-x" onClick={cancelPost} aria-label="Cancel">✕</button>
-              <h2>New post</h2>
+              <h2>Drafts</h2>
+              <button type="button" className="sh-x" onClick={() => setShowDrafts(false)} aria-label="Close">✕</button>
             </div>
-            <div className={`np-pics${pending2.urls.length === 1 ? " one" : ""}`}>
-              {pending2.files.map((f, i) => (f.type.startsWith("video/") ? <video key={pending2.urls[i]} src={pending2.urls[i]} muted playsInline autoPlay loop /> : <img key={pending2.urls[i]} src={pending2.urls[i]} alt="" />))}
+            {drafts.length === 0 && <p className="muted">No drafts yet. Tap Drafts on the New post page to save one.</p>}
+            <div className="npw-dlist">
+              {drafts.map((dr) => (
+                <DraftTile
+                  key={dr.id}
+                  draft={dr}
+                  onOpen={() => {
+                    const list = draftFiles(dr);
+                    list.forEach((x) => x.edited && edited.current.add(x.file));
+                    setShowDrafts(false);
+                    setDetails(dr.details);
+                    setShareTo("");
+                    setDraftId(dr.id);
+                    setShareNow(null);
+                    setPending2({ files: list.map((x) => x.file), urls: list.map((x) => URL.createObjectURL(x.file)) });
+                  }}
+                  onDelete={async () => {
+                    await deleteDraft(dr.id);
+                    setDrafts((l) => l.filter((x) => x.id !== dr.id));
+                  }}
+                />
+              ))}
             </div>
-            <textarea
-              className="np-text"
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              maxLength={2200}
-              rows={4}
-              placeholder="Write a caption… e.g. Knotless braids, waist length. Book this week!"
-              aria-label="Caption"
-              autoFocus
-            />
-            <p className="muted np-hint">
-              {pending2.files.length > 1 ? `${pending2.files.length} in one post. People swipe to see them all. ` : ""}
-              {caption.length}/2200
-            </p>
-            <button
-              type="button"
-              className="b np-go"
-              onClick={() => {
-                const files = pending2.files;
-                const text = caption;
-                cancelPost();
-                send(files, text);
-              }}
-            >
-              Post
-            </button>
           </div>
+        </div>
+      )}
+      {shareNow && !working && (
+        <div className="npw-shared" role="status">
+          <span>Your post is live.</span>
+          <button
+            type="button"
+            className="b"
+            onClick={async () => {
+              const { to, url, text } = shareNow;
+              const enc = encodeURIComponent;
+              if (to === "whatsapp") window.open(`https://wa.me/?text=${enc(`${text} ${url}`)}`, "_blank", "noopener");
+              else if (to === "facebook") window.open(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, "_blank", "noopener");
+              else if (to === "messages") location.href = `sms:?&body=${enc(`${text} ${url}`)}`;
+              else {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setState({ ok: "Link copied. Paste it anywhere to share." });
+                } catch {
+                  setState({ error: "Couldn't copy the link." });
+                }
+              }
+              setShareNow(null);
+            }}
+          >
+            {shareNow.to === "whatsapp" ? "Share to WhatsApp" : shareNow.to === "facebook" ? "Share to Facebook" : shareNow.to === "messages" ? "Share in Messages" : "Copy link"}
+          </button>
+          <button type="button" className="sh-x" aria-label="Dismiss" onClick={() => setShareNow(null)}>✕</button>
         </div>
       )}
       {working && stage && <p className="okline" role="status">{stage}</p>}
       {state.error && !working && <p className="err" role="alert">{state.error}</p>}
       {state.ok && !working && <p className="okline" role="status">{state.ok}</p>}
+    </div>
+  );
+}
+
+// One saved draft: its first photo or video, title, and when it was saved.
+function DraftTile({ draft, onOpen, onDelete }: { draft: Draft; onOpen: () => void; onDelete: () => void }) {
+  const first = draft.files[0];
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!first) return;
+    const u = URL.createObjectURL(first.blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [first]);
+  const when = new Date(draft.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return (
+    <div className="npw-dtile">
+      <button type="button" className="npw-dopen" onClick={onOpen}>
+        {url && (first.type.startsWith("video/") ? <video src={url} muted playsInline preload="metadata" /> : <img src={url} alt="" />)}
+        <span className="npw-dmeta">
+          <b>{draft.details.title || draft.details.caption.slice(0, 40) || "Untitled draft"}</b>
+          <small>{draft.files.length > 1 ? `${draft.files.length} items · ` : ""}Saved {when}</small>
+        </span>
+      </button>
+      <button type="button" className="npw-ddel" onClick={onDelete} aria-label="Delete draft">Delete</button>
     </div>
   );
 }

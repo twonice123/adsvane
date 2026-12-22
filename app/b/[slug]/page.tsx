@@ -51,7 +51,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     : null;
   const [{ data: reviews }, { data: photoRows }, ratings, sponsored, reposts, saved] = await Promise.all([
     supabase.from("reviews").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(50),
-    supabase.from("business_photos").select("id, url, caption, post_text, post_id, position, view_count, poster_url").eq("business_id", biz.id).eq("hidden", false).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("business_photos").select("id, url, caption, post_text, post_id, position, view_count, poster_url, title, place, link_url, audience, allow_comments, allow_reposts").eq("business_id", biz.id).eq("hidden", false).order("created_at", { ascending: false }).limit(1000),
     ratingsFor(supabase, [biz.id]),
     sponsoredIds(supabase, [biz.id]),
     memberPosts(supabase, biz.owner_id, "reposts", user?.id || null),

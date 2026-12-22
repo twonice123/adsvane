@@ -12,6 +12,12 @@ type Row = {
   position?: number | null;
   view_count?: number | null;
   poster_url?: string | null;
+  title?: string | null;
+  place?: string | null;
+  link_url?: string | null;
+  audience?: string | null;
+  allow_comments?: boolean | null;
+  allow_reposts?: boolean | null;
 };
 
 export const isVideo = (url: string) => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url);
@@ -69,6 +75,12 @@ export async function toPosts(supabase: SupabaseClient, photos: Row[], userId: s
     views: r.view_count || 0,
     text: r.post_text || (r.caption && r.caption !== "Cover photo" ? r.caption : null),
     hidden: !!r.hidden,
+    title: r.title || null,
+    place: r.place || null,
+    link: r.link_url || null,
+    onlyMe: r.audience === "only_me",
+    canComment: r.allow_comments !== false,
+    canRepost: r.allow_reposts !== false,
     likes: L.m.get(r.id) || 0,
     reposts: R.m.get(r.id) || 0,
     comments: C.m.get(r.id) || 0,
