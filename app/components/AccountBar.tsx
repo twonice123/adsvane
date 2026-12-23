@@ -113,7 +113,15 @@ export default function AccountBar() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            onClickCapture={(e) => (e.target as Element).closest("a, button[type=submit]") && leaving()}
+            onClickCapture={(e) => {
+              const t = e.target as Element;
+              const a = t.closest("a");
+              // A menu link replaces the menu's Back step, so Back from the new page comes here.
+              if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                leaving(a.pathname + a.search + a.hash);
+              } else if (t.closest("button[type=submit]")) leaving();
+            }}
           >
             <div className="drawer-top">
               <b>Menu</b>

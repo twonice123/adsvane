@@ -140,8 +140,7 @@ export default function Gallery({
   // Stay on the post until their page is ready, then it slides in (no jump back to the grid).
   const toProfile = (p: Post) => {
     noteClick(p.biz.slug).catch(() => {});
-    leaving();
-    router.push(`/b/${p.biz.slug}`);
+    leaving(`/b/${p.biz.slug}`);
   };
 
   const list = photos.map((p) => ({ ...p, ...mine[p.id] }));
@@ -411,7 +410,7 @@ export default function Gallery({
             return (
               <article key={p.id} className="pv" data-i={i} onPointerDownCapture={() => i !== open && setOpen(i)} onFocusCapture={() => i !== open && setOpen(i)}>
                 <header className="pv-top">
-                  <Link href={`/b/${p.biz.slug}`} className="pv-who" onClick={() => { leaving(); close(); }}>
+                  <Link href={`/b/${p.biz.slug}`} className="pv-who" onClick={(e) => { e.preventDefault(); leaving(`/b/${p.biz.slug}`); close(); }}>
                     <Avatar name={p.biz.name} url={p.biz.logo_url} />
                     <span className="pv-whot">
                       <b>{p.biz.name}</b>

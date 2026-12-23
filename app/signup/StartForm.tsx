@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useBackSteps } from "@/lib/useBackClose";
 import { CAT_ORDER, CAT_TILES, catIcon, letterIcon, newTypeColor } from "@/app/components/catTiles";
 import { createAccount } from "./actions";
 import { startBusiness } from "@/app/dashboard/actions";
@@ -35,6 +36,8 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
       : initialName ? ["service"] : ["names", "service"];
   const [i, setI] = useState(0);
   const step = steps[i];
+  // Phone Back goes to the previous step, not out of Create account.
+  useBackSteps(i, (n) => { setI(n); setErr(""); });
   const [b, setB] = useState({ name: initialName, category: "" });
   const [email, setEmail] = useState("");
   const [first, setFirst] = useState("");
