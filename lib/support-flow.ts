@@ -145,10 +145,23 @@ export const FLOWS: Record<string, Flow> = {
   },
   "Copyright appeal": {
     start: {
+      say: ["I can help you appeal a copyright decision. What happened?"],
+      options: [
+        { label: "My post or video was removed", next: "removed", note: "Appeal: my content was removed" },
+        { label: "My report wasn't accepted", next: "kept", note: "Appeal: second review of my report" },
+      ],
+    },
+    removed: {
       say: [
-        "If your post or video was removed after a copyright report, you can appeal here.",
         "Write the report number from our message, and explain why you have the right to use the content (for example, you created it, or the owner gave you permission). Add a link that shows it if you have one.",
-        "Our team will review your appeal and answer here. If it's accepted, we restore your content and remove the strike.",
+        "Our team will review your appeal within 24 to 48 hours. If it's accepted, we restore your content and remove the strike.",
+      ],
+      action: "agent",
+    },
+    kept: {
+      say: [
+        "Write the report number from our message, the link to your original, and proof that it's yours (for example where and when you first posted it, or a link to the original file).",
+        "Our team will take a second look within 24 to 48 hours. If the proof shows the content is yours, we remove it and tell you here.",
       ],
       action: "agent",
     },

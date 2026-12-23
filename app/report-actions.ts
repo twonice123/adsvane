@@ -67,8 +67,8 @@ export async function reportContent(r: ReportInput): Promise<{ login?: true; err
   return { number: row?.ref ? `GZ-${String(row.ref).padStart(6, "0")}` : undefined };
 }
 
-export async function handleReport(id: string, action: "remove" | "keep" | "restore"): Promise<{ error?: string }> {
-  if (!UUID.test(id) || !["remove", "keep", "restore"].includes(action)) return { error: "Something went wrong." };
+export async function handleReport(id: string, action: "remove" | "keep" | "restore" | "reopen"): Promise<{ error?: string }> {
+  if (!UUID.test(id) || !["remove", "keep", "restore", "reopen"].includes(action)) return { error: "Something went wrong." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("handle_report", { p_report: id, p_action: action });
   if (error) return { error: "Couldn't save that. Please try again." };
