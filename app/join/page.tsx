@@ -3,8 +3,17 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import JoinForm from "./JoinForm";
+import type { Metadata } from "next";
+import { bizShareMeta, bizFromNext } from "@/lib/shareMeta";
 
-export const metadata = { title: "Create your account", robots: { index: false } };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ next?: string }> }): Promise<Metadata> {
+  const base: Metadata = { title: "Create your account", robots: { index: false } };
+  // A shared business link opened while logged out lands here: keep its picture and name in the link preview.
+  const target = bizFromNext((await searchParams).next);
+  if (!target) return base;
+  const share = await bizShareMeta(await createClient(), target.slug, target.photo);
+  return share ? { ...base, ...share } : base;
+}
 export const dynamic = "force-dynamic";
 
 // Customers create an account before searching (email, password, then their name).
