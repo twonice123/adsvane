@@ -11,6 +11,8 @@ export type ReportReason = "copyright" | "trademark" | "other";
 export type ReportInput = {
   photoId?: string;
   soundId?: string;
+  /** Settings > Report a problem: the shared link of the post or clip */
+  postLink?: string;
   label?: string;
   reason: ReportReason;
   relation?: "owner" | "agent";
@@ -28,6 +30,12 @@ export async function reportContent(r: ReportInput): Promise<{ login?: true; err
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) return { login: true };
+  if (r.postLink !== undefined) {
+    const id = (r.postLink.match(/[?&]photo=([0-9a-f-]{36})/i) || r.postLink.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i) || [])[1];
+    const { data: post } = id ? await supabase.from("business_photos").select("id, title, post_text, caption").eq("id", id).maybeSingle() : { data: null };
+    if (!post) return { error: "We couldn't find that post. On the post or clip, tap Share, then Copy link, and paste the link here." };
+    r = { ...r, photoId: post.id, label: (post.title || post.post_text || post.caption || "Reported post").slice(0, 200) };
+  }
   if (!(r.photoId && UUID.test(r.photoId)) && !(r.soundId && UUID.test(r.soundId))) return { error: "Something went wrong. Please try again." };
   if (!["copyright", "trademark", "other"].includes(r.reason)) return { error: "Select a reason." };
   const legal = r.reason !== "other";

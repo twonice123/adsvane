@@ -22,7 +22,7 @@ export default function Copyright() {
       <p>{COMPANY} respects the intellectual property rights of others and expects members to do the same. Only post photos, videos, music and other content that you created or have permission to use. We respond to clear notices of alleged infringement and remove or disable access to infringing content.</p>
 
       <h2>1. Report content in the app</h2>
-      <p>The fastest way to report a post, video or shared sound is in the app. Tap <b>⋯</b> on the post or video, or the <b>⚑</b> flag next to a sound, then choose <b>Copyright infringement</b> or <b>Trademark infringement</b>. You need a Goozio account to report in the app.</p>
+      <p>The fastest way to report a post or clip is in the app. Go to <b>Settings</b> &gt; <b>Security and privacy</b> &gt; <b>Report a problem</b>, choose <b>Copyright infringement</b> or <b>Trademark infringement</b>, and paste the link to the post or clip (tap <b>Share</b>, then <b>Copy link</b>). To report a shared sound, tap the <b>⚑</b> flag next to it in the sound list. You need a Goozio account to report in the app.</p>
 
       <h2>2. Send a written notice</h2>
       <p>You can also send a written notice to our designated agent. Your notice must include:</p>

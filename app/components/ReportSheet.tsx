@@ -12,8 +12,11 @@ export default function ReportSheet({
   label,
   what = "post",
   loginNext = "/",
+  page = false,
   onClose,
 }: {
+  /** Settings > Report a problem: shown as a page, and asks for the link to the post or clip */
+  page?: boolean;
   photoId?: string;
   soundId?: string;
   label?: string;
@@ -26,6 +29,8 @@ export default function ReportSheet({
   const [relation, setRelation] = useState<"owner" | "agent" | "">("");
   const [original, setOriginal] = useState("");
   const [link, setLink] = useState("");
+  const [postLink, setPostLink] = useState("");
+  const needLink = !photoId && !soundId;
   const [details, setDetails] = useState("");
   const [name, setName] = useState("");
   const [faith, setFaith] = useState(false);
@@ -42,6 +47,7 @@ export default function ReportSheet({
     const r = await reportContent({
       photoId,
       soundId,
+      postLink: needLink ? postLink : undefined,
       label,
       reason,
       relation: relation || undefined,
@@ -64,11 +70,11 @@ export default function ReportSheet({
   };
 
   return (
-    <div className="pv-sheet-back rp-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="pv-sheet rp" role="dialog" aria-modal="true" aria-label={`Report ${what}`}>
+    <div className={page ? "rp-page" : "pv-sheet-back rp-back"} onClick={(e) => !page && e.target === e.currentTarget && onClose()}>
+      <div className={page ? "rp" : "pv-sheet rp"} role={page ? undefined : "dialog"} aria-modal={page ? undefined : true} aria-label={`Report ${what}`}>
         {step === "why" && (
           <>
-            <h3>Report this {what}</h3>
+            {!page && <h3>Report this {what}</h3>}
             <p className="sub">Your report is confidential. The account that posted it won&apos;t see who reported it.</p>
             <button type="button" className="rp-opt" onClick={() => pick("copyright")}>
               <b>Copyright infringement</b>
@@ -89,6 +95,13 @@ export default function ReportSheet({
         {step === "form" && (
           <form className="rp-form" onSubmit={send}>
             <h3>{reason === "copyright" ? "Copyright report" : reason === "trademark" ? "Trademark report" : "Report a problem"}</h3>
+            {needLink && (
+              <label className="rp-f">
+                <span>Link to the post or clip <span className="req">*</span></span>
+                <input type="url" inputMode="url" maxLength={500} value={postLink} onChange={(e) => setPostLink(e.target.value)} placeholder="https://goozio.vercel.app/b/…" />
+                <small className="rp-hint">On the post or clip, tap Share, then Copy link, and paste it here.</small>
+              </label>
+            )}
             {legal ? (
               <>
                 <fieldset className="rp-who">
