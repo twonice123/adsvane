@@ -143,6 +143,16 @@ export const FLOWS: Record<string, Flow> = {
     further: agent,
     done,
   },
+  "Copyright appeal": {
+    start: {
+      say: [
+        "If your post or video was removed after a copyright report, you can appeal here.",
+        "Write the report number from our message, and explain why you have the right to use the content (for example, you created it, or the owner gave you permission). Add a link that shows it if you have one.",
+        "Our team will review your appeal and answer here. If it's accepted, we restore your content and remove the strike.",
+      ],
+      action: "agent",
+    },
+  },
   "Report a problem": {
     start: { say: ["Thanks for letting us know. Tell us what you saw and where (the page or post name helps)."], action: "agent" },
   },

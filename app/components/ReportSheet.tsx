@@ -37,6 +37,7 @@ export default function ReportSheet({
   const [true_, setTrue] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [number, setNumber] = useState("");
   const legal = reason !== "other";
   const right = reason === "trademark" ? "trademark" : "copyright";
 
@@ -60,6 +61,7 @@ export default function ReportSheet({
     setBusy(false);
     if ("login" in r && r.login) return setStep("login");
     if (r.error) return setErr(r.error);
+    setNumber(("number" in r && r.number) || "");
     setStep("done");
   }
 
@@ -73,6 +75,7 @@ export default function ReportSheet({
     <>
       <span className="rp-ok" aria-hidden="true">✓</span>
       <h3>Report sent</h3>
+      {number && <p className="rp-no">Report number <b>{number}</b></p>}
       <p className="sub">Thank you. We&apos;ll review your report and get back to you within 24 to 48 hours. You&apos;ll find our answer in Help &amp; support.</p>
       <button type="button" className="b" onClick={onClose}>OK</button>
     </>

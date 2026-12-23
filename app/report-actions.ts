@@ -26,7 +26,7 @@ export type ReportInput = {
 
 const cut = (s: string | undefined, n: number) => (s || "").trim().slice(0, n) || null;
 
-export async function reportContent(r: ReportInput): Promise<{ login?: true; error?: string }> {
+export async function reportContent(r: ReportInput): Promise<{ login?: true; error?: string; number?: string }> {
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) return { login: true };
@@ -49,7 +49,7 @@ export async function reportContent(r: ReportInput): Promise<{ login?: true; err
     if (!r.sworn) return { error: "Confirm both statements to submit the report." };
   } else if (!cut(r.details, 2000)) return { error: "Describe the problem." };
 
-  const { error } = await supabase.from("content_reports").insert({
+  const { data: row, error } = await supabase.from("content_reports").insert({
     reporter: me.id,
     photo_id: r.photoId || null,
     sound_id: r.soundId || null,
@@ -62,9 +62,9 @@ export async function reportContent(r: ReportInput): Promise<{ login?: true; err
     full_name: legal ? cut(r.fullName, 120) : null,
     contact_email: cut(r.email || me.email || "", 254),
     sworn: legal && !!r.sworn,
-  });
+  }).select("ref").single();
   if (error) return { error: "Couldn't send the report. Please try again." };
-  return {};
+  return { number: row?.ref ? `GZ-${String(row.ref).padStart(6, "0")}` : undefined };
 }
 
 export async function handleReport(id: string, action: "remove" | "keep" | "restore"): Promise<{ error?: string }> {
