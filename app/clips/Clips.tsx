@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "@/app/components/Gallery";
 import PostVideo from "@/app/components/PostVideo";
-import ReportSheet from "@/app/components/ReportSheet";
 import { ago } from "@/lib/time";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, loadComments, noteShare, toggle, type Comment } from "@/app/post-actions";
@@ -19,9 +18,6 @@ const Ic = {
   ),
   share: () => (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 3 10 14" /><path d="M21 3 14.5 21l-4.5-7-7-4.5z" /></svg>
-  ),
-  dots: () => (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
   ),
   save: (on: boolean) => (
     <svg viewBox="0 0 24 24" width="22" height="22" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
@@ -42,7 +38,6 @@ export default function Clips({ videos }: { videos: Post[] }) {
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
   const [more, setMore] = useState<Record<string, boolean>>({});
-  const [report, setReport] = useState<Post | null>(null);
   const list = videos.map((p) => ({ ...p, ...mine[p.id] }));
   const cur = list[at];
   // Ready the business picture so a tap on Share can attach it right away.
@@ -202,7 +197,6 @@ export default function Clips({ videos }: { videos: Post[] }) {
               )}
               <button type="button" aria-label="Share" onClick={share}>{Ic.share()}<span>Share</span></button>
               <button type="button" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Ic.save(p.saved)}<span>{p.saved ? "Saved" : "Save"}</span></button>
-              <button type="button" className="reel-more" aria-label="More options" onClick={() => setReport(p)}>{Ic.dots()}</button>
             </div>
           </div>
         </section>
@@ -257,15 +251,6 @@ export default function Clips({ videos }: { videos: Post[] }) {
             )}
           </div>
         </div>
-      )}
-      {report && (
-        <ReportSheet
-          photoId={report.id}
-          label={report.title || report.text?.slice(0, 120) || `${report.biz.name} video`}
-          what="video"
-          loginNext="/clips"
-          onClose={() => setReport(null)}
-        />
       )}
     </div>
   );

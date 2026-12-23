@@ -34,6 +34,8 @@ export default async function SecurityHub() {
       <p className="sp-head">Privacy</p>
       <div className="sp-list">
         <Minors start={settings.allow_minors} />
+        <Row href="/settings/security/report" icon="flag" title="Report a problem" note="Report copyright or trademark infringement, or other content that breaks our rules" />
+        <Row href="/copyright" icon="shield" title="Copyright policy" />
       </div>
       <p className="sp-head">Permissions</p>
       <div className="sp-list">
