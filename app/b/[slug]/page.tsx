@@ -14,6 +14,7 @@ import { toPosts } from "@/lib/posts";
 import { memberPosts } from "@/lib/member";
 import ProfileTop from "@/app/components/ProfileTop";
 import { getMe } from "@/lib/auth";
+import { bizShareMeta } from "@/lib/shareMeta";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +24,15 @@ async function load(slug: string) {
   return { supabase, biz: data as Business | null };
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ photo?: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const { biz } = await load(slug);
+  const { photo } = await searchParams;
+  const { supabase, biz } = await load(slug);
   if (!biz) return { title: "Business not found" };
-  return {
-    title: `${biz.name}: ${biz.category}${whereText(biz, false) ? ` in ${whereText(biz, false)}` : ""}`,
-    description: biz.description?.slice(0, 160) || `${biz.name} is a ${biz.category.toLowerCase()} business${biz.city ? ` in ${biz.city}, ${STATES[biz.state] || biz.state}` : ""}.`,
-  };
+  const title = `${biz.name}: ${biz.category}${whereText(biz, false) ? ` in ${whereText(biz, false)}` : ""}`;
+  const description = biz.description?.slice(0, 160) || `${biz.name} is a ${biz.category.toLowerCase()} business${biz.city ? ` in ${biz.city}, ${STATES[biz.state] || biz.state}` : ""}.`;
+  const share = await bizShareMeta(supabase, slug, photo);
+  return { title, description, ...share };
 }
 
 function fmt(t: string) {

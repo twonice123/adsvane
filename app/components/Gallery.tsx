@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { VIEWS_OWNER, VIEWS_PUBLIC } from "@/lib/flags";
 import { useRouter } from "next/navigation";
 import { ago } from "@/lib/time";
@@ -149,6 +150,10 @@ export default function Gallery({
   const n = list.length;
   const shown = all ? list : list.slice(0, initial);
   const cur = open !== null ? list[open] : null;
+  // Ready the business picture so a tap on Share can attach it right away.
+  useEffect(() => {
+    if (cur?.biz.logo_url) prefetchPic(cur.biz.logo_url, cur.biz.name);
+  }, [cur?.biz.logo_url, cur?.biz.name]);
 
   // Explore: load the pages of the post on screen and the next ones ahead of time,
   // so tapping a post opens the business page straight away.
@@ -306,8 +311,7 @@ export default function Gallery({
     const url = `${location.origin}/b/${cur.biz.slug}?photo=${cur.id}`;
     const told = () => cur.social && noteShare(cur.id).catch(() => {});
     try {
-      if (navigator.share) {
-        await navigator.share({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on Goozio`, url });
+      if (await shareWithPic({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on Goozio`, url, pic: cur.biz.logo_url })) {
         told();
         return;
       }

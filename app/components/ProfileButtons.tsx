@@ -1,4 +1,5 @@
 "use client";
+import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { useActionState, useEffect, useState } from "react";
 import { keepFields } from "@/lib/keepFields";
 import { useRouter } from "next/navigation";
@@ -157,7 +158,7 @@ export default function ProfileButtons({
       <div className="pbtns">
         {isOwner && <button type="button" className="pb" onClick={() => setOpen("edit")}>Edit profile</button>}
         {!isOwner && saved !== null && <SaveBiz businessId={info.id} saved={saved} />}
-        <button type="button" className="pb" onClick={() => setOpen("share")}>{isOwner ? "Share profile" : "Share"}</button>
+        <button type="button" className="pb" onClick={() => { prefetchPic(info.logo_url, info.name); setOpen("share"); }}>{isOwner ? "Share profile" : "Share"}</button>
         <button type="button" className={isOwner ? "pb" : "pb pb-main"} onClick={() => setOpen("contact")}>Contact</button>
       </div>
 
@@ -192,7 +193,7 @@ export default function ProfileButtons({
             </div>
             <div className="btns" style={{ marginTop: 12, justifyContent: "center" }}>
               {canShare && (
-                <button type="button" className="b" onClick={() => navigator.share({ title: info.name, url: profileUrl }).catch(() => {})}>
+                <button type="button" className="b" onClick={() => shareWithPic({ title: info.name, url: profileUrl, pic: info.logo_url }).catch(() => {})}>
                   Send to someone
                 </button>
               )}
