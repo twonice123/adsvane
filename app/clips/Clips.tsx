@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "@/app/components/Gallery";
@@ -44,6 +45,10 @@ export default function Clips({ videos }: { videos: Post[] }) {
   const [report, setReport] = useState<Post | null>(null);
   const list = videos.map((p) => ({ ...p, ...mine[p.id] }));
   const cur = list[at];
+  // Ready the business picture so a tap on Share can attach it right away.
+  useEffect(() => {
+    if (cur?.biz.logo_url) prefetchPic(cur.biz.logo_url, cur.biz.name);
+  }, [cur?.biz.logo_url, cur?.biz.name]);
 
   // The video filling the screen is the one that plays.
   function onScroll() {
@@ -102,8 +107,7 @@ export default function Clips({ videos }: { videos: Post[] }) {
     if (!cur) return;
     const url = `${location.origin}/b/${cur.biz.slug}?photo=${cur.id}`;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on Goozio`, url });
+      if (await shareWithPic({ title: cur.biz.name, text: cur.text || `See this from ${cur.biz.name} on Goozio`, url, pic: cur.biz.logo_url })) {
         noteShare(cur.id).catch(() => {});
         return;
       }
