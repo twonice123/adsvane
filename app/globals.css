@@ -1787,3 +1787,7 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .rp-page .rp h3{text-align:center}
 .rp-page .rp .sub{text-align:center;margin:8px 0 6px}
 .rp-hint{font-size:12.5px;color:var(--ink-3);margin-top:5px}
+.rp-pop-back{align-items:center;padding:20px}
+.rp-pop{border-radius:20px;text-align:center;align-items:center;max-width:380px;padding:22px 20px 18px}
+.pv-sheet.rp-pop>button.b{width:100%;margin-top:10px;border:0;border-radius:999px;padding:14px;color:#fff;background:linear-gradient(90deg,#4c3a99,#8a3fb8 55%,#d0468f)}
+.rp-ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-2);color:var(--brand);font:700 26px system-ui,sans-serif;margin:4px auto 6px}

@@ -43,6 +43,7 @@ export async function reportContent(r: ReportInput): Promise<{ login?: true; err
   if (legal) {
     if (!r.relation) return { error: "Select whether you are the rights owner or authorized to act for them." };
     if (!cut(r.original, 1000) || (r.original || "").trim().length < 3) return { error: "Describe the original work." };
+    if (r.reason === "copyright" && !link) return { error: "Paste the link to your original." };
     if (link && !/^https?:\/\//i.test(link)) return { error: "Enter a full link that starts with https://" };
     if ((r.fullName || "").trim().length < 2) return { error: "Enter your full legal name as your signature." };
     if (!r.sworn) return { error: "Confirm both statements to submit the report." };
