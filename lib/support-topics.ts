@@ -11,6 +11,7 @@ export const TOPICS: Topic[] = [
   { title: "Account hacked", icon: "🛡️", sub: "Someone else got into my account", ask: "Tell us what changed on your account and when you first noticed it." },
   { title: "Posting problem", icon: "🖼️", sub: "Photos, videos or stories won't upload", ask: "What were you posting, and what happened? Tell us your phone type too." },
   { title: "Business details", icon: "🏪", sub: "Change my name, address, hours or category", ask: "What would you like changed?" },
+  { title: "Copyright appeal", icon: "©️", sub: "My post was removed, or my report wasn't accepted", ask: "Tell us the report number and send your proof." },
   { title: "Report a problem", icon: "🚩", sub: "Report a post, a page or something broken", ask: "Tell us what you saw and where (the page or post name helps)." },
   { title: "Something else", icon: "💬", sub: "Ask us anything", ask: "How can we help?" },
 ];

@@ -12,7 +12,7 @@ const AGENT = {
   phone: process.env.NEXT_PUBLIC_DMCA_AGENT_PHONE || "",
   email: process.env.NEXT_PUBLIC_DMCA_AGENT_EMAIL || CONTACT_EMAIL,
 };
-const POLICY_UPDATED = "December 22, 2026";
+const POLICY_UPDATED = "December 23, 2026";
 
 export default function Copyright() {
   return (
@@ -60,16 +60,19 @@ export default function Copyright() {
       </ol>
       <p>We send a copy of a valid counter-notice to the person who filed the original report. If they do not tell us within 10 to 14 business days that they have filed a court action, we may restore the content.</p>
 
-      <h2>5. Repeat infringers</h2>
-      <p>We keep a record of removals. Accounts that repeatedly post infringing content may be restricted or permanently disabled.</p>
+      <h2>5. Strikes and repeat infringers</h2>
+      <p>Each post, video or sound we remove after a copyright report is one copyright strike on the account that posted it. Strikes expire after 90 days. When an account has 3 active strikes, its page is turned off for others and it can&apos;t post, until a strike expires or an appeal is accepted. Accounts that keep infringing may be permanently disabled.</p>
 
-      <h2>6. Music and sounds</h2>
+      <h2>6. Report number and appeals</h2>
+      <p>Every report gets a report number (for example GZ-000123). The person who reported it and the account that posted it both receive a message with that number in Help &amp; support. To appeal a removal, open <Link href="/support">Help &amp; support</Link>, choose <b>Copyright appeal</b>, and include the report number. If the appeal is accepted, we restore the content and remove the strike.</p>
+
+      <h2>7. Music and sounds</h2>
       <p>Goozio does not license commercial music. Sounds shared in the sound library are added by members, who confirm they made the sound or have permission to share it. Do not upload or use songs you do not have the rights to.</p>
 
-      <h2>7. Trademarks</h2>
+      <h2>8. Trademarks</h2>
       <p>Do not use another company&apos;s name, logo or brand in a way that could confuse people about who you are or who you work with. Trademark owners can report content using the steps above.</p>
 
-      <h2>8. Open-source software</h2>
+      <h2>9. Open-source software</h2>
       <p>Goozio is built with open-source software, used under its license terms:</p>
       <ul>
         <li>Next.js and React (MIT License)</li>

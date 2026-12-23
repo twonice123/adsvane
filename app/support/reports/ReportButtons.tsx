@@ -8,7 +8,7 @@ export default function ReportButtons({ id, status, gone }: { id: string; status
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
-  async function act(a: "remove" | "keep" | "restore") {
+  async function act(a: "remove" | "keep" | "restore" | "reopen") {
     if (a === "remove" && !confirmRemove()) return;
     setBusy(a);
     setErr("");
@@ -32,6 +32,9 @@ export default function ReportButtons({ id, status, gone }: { id: string; status
         )}
         {status === "open" && (
           <button type="button" className="b ghost" disabled={!!busy} onClick={() => act("keep")}>{busy === "keep" ? "Saving…" : "Keep it up"}</button>
+        )}
+        {status === "kept" && (
+          <button type="button" className="b ghost" disabled={!!busy} onClick={() => act("reopen")}>{busy === "reopen" ? "Reopening…" : "Reopen (second review)"}</button>
         )}
         {status === "removed" && (
           <button type="button" className="b ghost" disabled={!!busy} onClick={() => act("restore")}>{busy === "restore" ? "Restoring…" : "Restore (counter-notice)"}</button>

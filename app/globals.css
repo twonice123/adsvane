@@ -1715,7 +1715,7 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .gz-mode{justify-self:end;display:flex;height:34px;border-radius:17px;padding:3px;background:rgba(30,18,60,.42);border:1px solid rgba(255,255,255,.16);box-sizing:border-box}
 .gz-mode button{border:0;background:none;color:rgba(255,255,255,.8);font:700 12px Inter,system-ui,sans-serif;padding:0 12px;border-radius:14px;cursor:pointer}
 .gz-mode button.on{background:#fff;color:#4c3a99}
-.ghost{visibility:hidden}
+.gz-up.ghost,.gz-mini.ghost{visibility:hidden}
 .gz-bar{width:calc(100% - 28px);height:64px;border-radius:22px;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(90deg,rgba(76,58,153,.8),rgba(138,63,184,.76) 55%,rgba(208,70,143,.74));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22)}
 .gz-bar button{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px Inter,system-ui,sans-serif;cursor:pointer;padding:4px 8px}
 .gz-bar button.on{color:#ffe08a}
@@ -1787,3 +1787,9 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .rp-page .rp h3{text-align:center}
 .rp-page .rp .sub{text-align:center;margin:8px 0 6px}
 .rp-hint{font-size:12.5px;color:var(--ink-3);margin-top:5px}
+.rp-pop-back{align-items:center;padding:20px}
+.rp-pop{border-radius:20px;text-align:center;align-items:center;max-width:380px;padding:22px 20px 18px}
+.pv-sheet.rp-pop>button.b{width:100%;margin-top:10px;border:0;border-radius:999px;padding:14px;color:#fff;background:linear-gradient(90deg,#4c3a99,#8a3fb8 55%,#d0468f)}
+.rp-ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-2);color:var(--brand);font:700 26px system-ui,sans-serif;margin:4px auto 6px}
+.rp-no{margin:2px 0 6px;font-size:14px;color:var(--ink-2);text-align:center}
+.rp-no b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px;color:var(--brand)}

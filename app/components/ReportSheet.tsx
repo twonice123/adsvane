@@ -37,6 +37,7 @@ export default function ReportSheet({
   const [true_, setTrue] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [number, setNumber] = useState("");
   const legal = reason !== "other";
   const right = reason === "trademark" ? "trademark" : "copyright";
 
@@ -60,6 +61,7 @@ export default function ReportSheet({
     setBusy(false);
     if ("login" in r && r.login) return setStep("login");
     if (r.error) return setErr(r.error);
+    setNumber(("number" in r && r.number) || "");
     setStep("done");
   }
 
@@ -68,6 +70,16 @@ export default function ReportSheet({
     setErr("");
     setStep("form");
   };
+
+  const done = (
+    <>
+      <span className="rp-ok" aria-hidden="true">✓</span>
+      <h3>Report sent</h3>
+      {number && <p className="rp-no">Report number <b>{number}</b></p>}
+      <p className="sub">Thank you. We&apos;ll review your report and get back to you within 24 to 48 hours. You&apos;ll find our answer in Help &amp; support.</p>
+      <button type="button" className="b" onClick={onClose}>OK</button>
+    </>
+  );
 
   return (
     <div className={page ? "rp-page" : "pv-sheet-back rp-back"} onClick={(e) => !page && e.target === e.currentTarget && onClose()}>
@@ -97,9 +109,16 @@ export default function ReportSheet({
             <h3>{reason === "copyright" ? "Copyright report" : reason === "trademark" ? "Trademark report" : "Report a problem"}</h3>
             {needLink && (
               <label className="rp-f">
-                <span>Link to the post or clip <span className="req">*</span></span>
+                <span>{reason === "copyright" ? "Link to the video or post you're reporting" : "Link to the post or clip"} <span className="req">*</span></span>
                 <input type="url" inputMode="url" maxLength={500} value={postLink} onChange={(e) => setPostLink(e.target.value)} placeholder="https://goozio.vercel.app/b/…" />
-                <small className="rp-hint">On the post or clip, tap Share, then Copy link, and paste it here.</small>
+                <small className="rp-hint">On the video or post, tap Share, then Copy link, and paste it here.</small>
+              </label>
+            )}
+            {reason === "copyright" && (
+              <label className="rp-f">
+                <span>Link to your original <span className="req">*</span></span>
+                <input type="url" inputMode="url" maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
+                <small className="rp-hint">Copy the link where your original was first posted (for example on Goozio, Instagram, TikTok, YouTube or your website) and paste it here.</small>
               </label>
             )}
             {legal ? (
@@ -113,10 +132,12 @@ export default function ReportSheet({
                   <span>{reason === "copyright" ? "Describe your original work" : "Your trademark and where it's registered"} <span className="req">*</span></span>
                   <textarea rows={3} maxLength={1000} value={original} onChange={(e) => setOriginal(e.target.value)} placeholder={reason === "copyright" ? "Title, type of work (song, photo, video) and where it was first published" : "Brand name, registration number and country"} />
                 </label>
-                <label className="rp-f">
-                  <span>Link to the original (optional)</span>
-                  <input type="url" inputMode="url" maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
-                </label>
+                {reason !== "copyright" && (
+                  <label className="rp-f">
+                    <span>Link to the original (optional)</span>
+                    <input type="url" inputMode="url" maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
+                  </label>
+                )}
                 <label className="rp-f">
                   <span>Additional details (optional)</span>
                   <textarea rows={2} maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Which part of this content uses your work, and how" />
@@ -149,12 +170,12 @@ export default function ReportSheet({
           </form>
         )}
 
-        {step === "done" && (
-          <>
-            <h3>Thanks for your report</h3>
-            <p className="sub">Our team will review it. We&apos;ll send you an update in Help &amp; support.</p>
-            <button type="button" className="b" onClick={onClose}>Done</button>
-          </>
+        {step === "done" && !page && done}
+
+        {step === "done" && page && (
+          <div className="pv-sheet-back rp-back rp-pop-back">
+            <div className="pv-sheet rp rp-pop" role="alertdialog" aria-modal="true" aria-label="Report sent">{done}</div>
+          </div>
         )}
 
         {step === "login" && (

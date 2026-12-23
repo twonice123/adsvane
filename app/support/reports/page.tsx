@@ -14,7 +14,7 @@ export default async function Reports() {
   if (!me) redirect("/login?who=member&next=/support/reports");
   const { data: admin } = await supabase.rpc("is_support_admin");
   if (!admin) notFound();
-  const { data } = await supabase.rpc("report_queue");
+  const { data } = await supabase.rpc("report_list");
   const list = (data as R[]) || [];
   const open = list.filter((r) => r.status === "open").length;
   return (
