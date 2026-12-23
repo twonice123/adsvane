@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useBackSteps } from "@/lib/useBackClose";
 import { createAccount } from "@/app/signup/actions";
 import { saveMemberProfile } from "./actions";
 
@@ -9,6 +10,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Like Instagram: email, then a password, then your name. Then you're in.
 export default function JoinForm({ next, startAt = 1 }: { next: string; startAt?: 1 | 3 }) {
   const [step, setStep] = useState<1 | 2 | 3>(startAt);
+  // Phone Back goes to the previous step, not out of the page.
+  useBackSteps(step, (n) => { setStep(Math.min(3, Math.max(1, n)) as 1 | 2 | 3); setErr(""); });
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);

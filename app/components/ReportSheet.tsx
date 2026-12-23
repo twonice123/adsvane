@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useBackSteps } from "@/lib/useBackClose";
 import { reportContent, type ReportReason } from "@/app/report-actions";
 
 // Bottom sheet for reporting a post, video or shared sound.
@@ -25,6 +26,8 @@ export default function ReportSheet({
   onClose: () => void;
 }) {
   const [step, setStep] = useState<"why" | "form" | "done" | "login">("why");
+  // Phone Back from the form returns to the list of reasons.
+  useBackSteps(step === "why" ? 0 : 1, (n) => setStep(n ? "form" : "why"));
   const [reason, setReason] = useState<ReportReason>("copyright");
   const [relation, setRelation] = useState<"owner" | "agent" | "">("");
   const [original, setOriginal] = useState("");
