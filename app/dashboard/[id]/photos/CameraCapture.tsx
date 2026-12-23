@@ -123,9 +123,9 @@ export default function CameraCapture({
     // Slide the chosen filter to the front of the row, next to the shutter.
     if (scroll && el && first) strip.current?.scrollTo({ left: el.offsetLeft - first.offsetLeft, behavior: "smooth" });
     const n = needs(f);
-    if (n && !engineReady(f)) {
+    if (n.length && !engineReady(f)) {
       setFxState("loading");
-      loadEngine(n).then(
+      Promise.all(n.map(loadEngine)).then(
         () => fx.current === f && setFxState(""),
         () => fx.current === f && setFxState("failed"),
       );
@@ -391,7 +391,7 @@ export default function CameraCapture({
                 </button>
               ))}
             </div>
-            {(group === "all" ? (["business", "beauty", "color", "bg"] as const) : [group]).map((g) => (
+            {(group === "all" ? (["beauty", "business", "color", "fun", "bg"] as const) : [group]).map((g) => (
               <section key={g}>
                 <h3>{g === "business" ? "Made for your business" : GROUPS.find((x) => x.id === g)?.name}</h3>
                 <div className="gz-grid">{FILTERS.map((f, i) => (f.group === g ? card(f, i, true) : null))}</div>

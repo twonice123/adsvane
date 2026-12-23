@@ -3,23 +3,32 @@
 // Face and background tracking use MediaPipe (Apache-2.0), loaded from /mp only when a
 // filter needs it. All artwork here is drawn in code (no third-party images).
 import type { FaceLandmarker, ImageSegmenter, NormalizedLandmark } from "@mediapipe/tasks-vision";
+import { BEAUTY, BeautyPainter } from "./beauty";
 
-export type FxKind = "look" | "face" | "bg";
+export type FxKind = "look" | "face" | "bg" | "beauty";
 // Groups shown as chips above the filter cards (and as tabs in Effects).
-export type FxGroup = "business" | "beauty" | "color" | "bg";
+export type FxGroup = "business" | "beauty" | "color" | "fun" | "bg";
 export type Fx = { id: string; name: string; kind: FxKind; group: FxGroup };
 
 export const GROUPS: { id: FxGroup | "all"; name: string }[] = [
   { id: "all", name: "For you" },
-  { id: "business", name: "Business" },
   { id: "beauty", name: "Beauty" },
+  { id: "business", name: "Business" },
   { id: "color", name: "Color" },
+  { id: "fun", name: "Fun" },
   { id: "bg", name: "Backgrounds" },
 ];
 
-// Order of the swipe row. Goozio's own business looks come first.
+// Order of the swipe row. Face beauty (smooth skin) comes first, then business looks.
 export const FILTERS: Fx[] = [
   { id: "normal", name: "Natural", kind: "look", group: "color" },
+  { id: "smooth", name: "Smooth skin", kind: "beauty", group: "beauty" },
+  { id: "flawless", name: "Flawless", kind: "beauty", group: "beauty" },
+  { id: "glam", name: "Glam", kind: "beauty", group: "beauty" },
+  { id: "smile", name: "Bright smile", kind: "beauty", group: "beauty" },
+  { id: "eyes", name: "Bright eyes", kind: "beauty", group: "beauty" },
+  { id: "fresh-face", name: "Fresh face", kind: "beauty", group: "beauty" },
+  { id: "darkhair", name: "Dark hair", kind: "beauty", group: "beauty" },
   { id: "salon", name: "Salon light", kind: "look", group: "business" },
   { id: "fresh", name: "Fresh cut", kind: "look", group: "business" },
   { id: "golden", name: "Golden hour", kind: "look", group: "business" },
@@ -33,11 +42,11 @@ export const FILTERS: Fx[] = [
   { id: "vintage", name: "Vintage", kind: "look", group: "color" },
   { id: "drama", name: "Drama", kind: "look", group: "color" },
   { id: "blush", name: "Blush", kind: "face", group: "beauty" },
-  { id: "shades", name: "Sunglasses", kind: "face", group: "beauty" },
-  { id: "crown", name: "Crown", kind: "face", group: "beauty" },
-  { id: "hearts", name: "Hearts", kind: "face", group: "beauty" },
-  { id: "bunny", name: "Bunny ears", kind: "face", group: "beauty" },
-  { id: "santa", name: "Santa hat", kind: "face", group: "beauty" },
+  { id: "shades", name: "Sunglasses", kind: "face", group: "fun" },
+  { id: "crown", name: "Crown", kind: "face", group: "fun" },
+  { id: "hearts", name: "Hearts", kind: "face", group: "fun" },
+  { id: "bunny", name: "Bunny ears", kind: "face", group: "fun" },
+  { id: "santa", name: "Santa hat", kind: "face", group: "fun" },
   { id: "blur", name: "Blur background", kind: "bg", group: "bg" },
   { id: "studio", name: "Studio", kind: "bg", group: "bg" },
   { id: "sunset", name: "Sunset", kind: "bg", group: "bg" },
@@ -51,6 +60,7 @@ export const FILTERS: Fx[] = [
 // (AI-made people, public/cam/model-1..4.jpg), made once with the real renderer and mixed
 // so neighbouring cards show different people. Never the member's own face.
 export const PREVIEW_MODEL: Record<string, number> = {
+  smooth: 1, flawless: 2, glam: 1, smile: 2, eyes: 1, "fresh-face": 2, darkhair: 1,
   normal: 2, salon: 1, fresh: 3, golden: 4, white: 2, bw: 3, split: 1, glow: 2, rosy: 1, warm: 4, cool: 3,
   vintage: 2, drama: 4, blush: 1, shades: 4, crown: 2, hearts: 1, bunny: 3, santa: 2,
   blur: 1, studio: 2, sunset: 3, city: 4, snow: 1, ocean: 2, neon: 3,
@@ -60,9 +70,10 @@ export const fxPreview = (id: string) => `/cam/fx/${id}.jpg?v=2`;
 export const fxById = (id: string) => FILTERS.find((f) => f.id === id) || FILTERS[0];
 
 // ---------- tracking engines (lazy) ----------
-type Engines = { face?: FaceLandmarker; seg?: ImageSegmenter };
+type Engine = "face" | "seg" | "hair";
+type Engines = { face?: FaceLandmarker; seg?: ImageSegmenter; hair?: ImageSegmenter };
 const engines: Engines = {};
-let loading: Partial<Record<"face" | "seg", Promise<void>>> = {};
+let loading: Partial<Record<Engine, Promise<void>>> = {};
 
 async function vision() {
   const mp = await import("@mediapipe/tasks-vision");
@@ -70,7 +81,7 @@ async function vision() {
   return { mp, files };
 }
 
-export function loadEngine(which: "face" | "seg"): Promise<void> {
+export function loadEngine(which: Engine): Promise<void> {
   if (loading[which]) return loading[which]!;
   const p = (async () => {
     const { mp, files } = await vision();
@@ -81,8 +92,8 @@ export function loadEngine(which: "face" | "seg"): Promise<void> {
             runningMode: "VIDEO",
             numFaces: 1,
           }))
-        : (engines.seg = await mp.ImageSegmenter.createFromOptions(files, {
-            baseOptions: { modelAssetPath: "/mp/selfie_segmenter.tflite", delegate },
+        : (engines[which] = await mp.ImageSegmenter.createFromOptions(files, {
+            baseOptions: { modelAssetPath: which === "hair" ? "/mp/hair_segmenter.tflite" : "/mp/selfie_segmenter.tflite", delegate },
             runningMode: "VIDEO",
             outputConfidenceMasks: true,
             outputCategoryMask: false,
@@ -100,11 +111,11 @@ export function loadEngine(which: "face" | "seg"): Promise<void> {
   return p;
 }
 
-export const needs = (f: Fx): "face" | "seg" | null => (f.kind === "face" ? "face" : f.kind === "bg" ? "seg" : null);
-export const engineReady = (f: Fx) => {
-  const n = needs(f);
-  return !n || (n === "face" ? !!engines.face : !!engines.seg);
-};
+// Tracking each filter needs: face points, the person cut-out, and/or the hair mask.
+export const needs = (f: Fx): Engine[] =>
+  f.kind === "face" ? ["face"] : f.kind === "bg" ? ["seg"] : f.kind === "beauty" ? (beautyOf(f.id).hair ? ["face", "hair"] : ["face"]) : [];
+export const engineReady = (f: Fx) => needs(f).every((n) => !!engines[n]);
+const beautyOf = (id: string) => BEAUTY[id] || BEAUTY.smooth;
 
 // ---------- renderer ----------
 const mk = (w: number, h: number) => {
@@ -123,6 +134,8 @@ export class FxRenderer {
   mask = mk(180, 320);
   person: HTMLCanvasElement;
   bgCache = new Map<string, HTMLCanvasElement>();
+  beautyP = new BeautyPainter();
+  hairMask = mk(180, 320);
   lastTs = 0;
   constructor(w = 720, h = 1280) {
     this.out = mk(w, h);
@@ -143,6 +156,39 @@ export class FxRenderer {
     if (fx.kind === "bg") this.background(fx.id, ts, t);
     else if (fx.kind === "look") applyLook(ctx, fx.id, W, H, this);
     else if (fx.kind === "face") this.face(fx.id, ts, t);
+    else if (fx.kind === "beauty") this.beauty(fx.id, ts);
+  }
+
+  private beauty(id: string, ts: number) {
+    const f = engines.face;
+    if (!f) return;
+    this.feedSmall();
+    const b = beautyOf(id);
+    let lm: NormalizedLandmark[] | undefined;
+    try {
+      lm = f.detectForVideo(this.small, ts).faceLandmarks[0];
+    } catch {
+      return;
+    }
+    let hair: HTMLCanvasElement | null = null;
+    if (b.hair && engines.hair) {
+      try {
+        const r = engines.hair.segmentForVideo(this.small, ts);
+        const m = r.confidenceMasks?.[1] || r.confidenceMasks?.[0];
+        const data = m?.getAsFloat32Array();
+        if (data) {
+          const hc = this.hairMask.getContext("2d")!;
+          const img = hc.createImageData(this.hairMask.width, this.hairMask.height);
+          for (let i = 0; i < data.length; i++) img.data[i * 4 + 3] = Math.min(1, Math.max(0, (data[i] - 0.3) / 0.4)) * 255;
+          hc.putImageData(img, 0, 0);
+          hair = this.hairMask;
+        }
+        r.close();
+      } catch {
+        hair = null;
+      }
+    }
+    if (lm) this.beautyP.paint(this.ctx, b, lm, hair);
   }
 
   private feedSmall() {
