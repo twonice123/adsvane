@@ -18,7 +18,6 @@ export async function bizShareMeta(supabase: SupabaseClient, slug: string, photo
     }
   }
   const description = (words || biz.description || `${biz.name} · ${biz.category}${biz.city ? ` in ${biz.city}` : ""} on Goozio`).slice(0, 160);
-  const url = `/b/${biz.slug}${pid ? `?photo=${pid}` : ""}`;
   return {
     icons: biz.logo_url ? { icon: biz.logo_url, apple: biz.logo_url } : undefined,
     openGraph: {
@@ -26,7 +25,6 @@ export async function bizShareMeta(supabase: SupabaseClient, slug: string, photo
       siteName: "Goozio",
       title: biz.name,
       description,
-      url,
       images: image ? [{ url: image, alt: biz.name }] : undefined,
     },
     twitter: { card: "summary", title: biz.name, description, images: image ? [image] : undefined },
