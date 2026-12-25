@@ -21,10 +21,27 @@ export default async function AccountType() {
             <a className="b ghost" style={{ flex: "none", padding: "7px 14px" }} href={`/dashboard/${biz.id}`}>View profile</a>
           </div>
         ) : (
-          <div className="sp-row">
-            <span className="sp-txt"><b>Personal account</b><small>Switch to a business account to create a business profile: select your service, add a profile picture and, optionally, a location.</small></span>
-            <a className="b" style={{ flex: "none", padding: "7px 14px" }} href="/dashboard/new">Switch</a>
-          </div>
+          <>
+            <div className="sp-row">
+              <span className="sp-txt"><b>Personal account</b><small>Your profile shows your picture, name, bio and reposts.</small></span>
+            </div>
+            <div className="sp-row">
+              <span className="sp-txt">
+                <b>Business account</b>
+                <small>Includes everything in a personal account, plus:</small>
+                <ul className="at-list">
+                  <li>Business address and map directions</li>
+                  <li>Business phone number and Contact button</li>
+                  <li>Service category, hours and social links</li>
+                  <li>Reviews, rating and a review QR code</li>
+                  <li>Listing in search and Explore</li>
+                </ul>
+              </span>
+            </div>
+            <div className="sp-row">
+              <a className="b" style={{ flex: 1, textAlign: "center" }} href="/dashboard/new">Switch to business account</a>
+            </div>
+          </>
         )}
       </div>
     </div>

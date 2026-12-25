@@ -42,3 +42,11 @@ export async function memberName(supabase: SupabaseClient, who: string) {
   const { data } = await supabase.rpc("member_name", { p_user: who });
   return (typeof data === "string" && data) || "Goozio member";
 }
+
+export type MemberProfile = { bio: string | null; avatar_url: string | null; avatar_focus: string | null };
+
+// A personal account's picture and bio (no address, phone or contact: those are for business accounts).
+export async function memberProfile(supabase: SupabaseClient, who: string): Promise<MemberProfile> {
+  const { data } = await supabase.from("member_profiles").select("bio, avatar_url, avatar_focus").eq("user_id", who).maybeSingle();
+  return (data as MemberProfile) || { bio: null, avatar_url: null, avatar_focus: null };
+}

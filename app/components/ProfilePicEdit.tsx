@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { focusStyle, focusText, type Focus } from "@/lib/data";
 import { shrinkPhoto } from "@/lib/media";
 import { removePhoto, saveFocus, uploadPhoto } from "@/app/dashboard/photo-actions";
+import { removeMemberPic, saveMemberPic } from "@/app/me/actions";
 import { useBackClose } from "@/lib/useBackClose";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 // Edit profile picture, like Instagram: tap the picture (or "Edit picture"),
 // pick from the gallery, move and pinch it in the circle, then Done.
-export default function ProfilePicEdit({ businessId, name, url, focus }: { businessId: string; name: string; url: string | null; focus: string | null }) {
+// With `member`, it changes a personal account's picture instead of a business page's.
+export default function ProfilePicEdit({ businessId, name, url, focus, member = false }: { businessId: string; name: string; url: string | null; focus: string | null; member?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
@@ -41,6 +43,17 @@ export default function ProfilePicEdit({ businessId, name, url, focus }: { busin
     if (!file) return;
     setBusy(true);
     try {
+      if (member) {
+        const fd = new FormData();
+        fd.append("file", await shrinkPhoto(file.f, "logo"));
+        fd.set("focus", focusText(fc));
+        const r = await saveMemberPic(fd);
+        if (r.error) throw new Error(r.error);
+        cancel();
+        router.refresh();
+        setBusy(false);
+        return;
+      }
       const fd = new FormData();
       fd.set("business_id", businessId);
       fd.set("kind", "logo");
@@ -59,10 +72,13 @@ export default function ProfilePicEdit({ businessId, name, url, focus }: { busin
   async function remove() {
     setMenu(false);
     setBusy(true);
-    const fd = new FormData();
-    fd.set("business_id", businessId);
-    fd.set("what", "logo");
-    await removePhoto(fd);
+    if (member) await removeMemberPic();
+    else {
+      const fd = new FormData();
+      fd.set("business_id", businessId);
+      fd.set("what", "logo");
+      await removePhoto(fd);
+    }
     setBusy(false);
     router.refresh();
   }
