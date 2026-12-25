@@ -6,7 +6,7 @@ import { asSession, sendLoginCode } from "@/lib/login-code";
 import { siteUrl } from "@/lib/data";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-export type AuthResult = { ok?: true; error?: string; exists?: true; confirm?: true; code?: true; wrong?: true };
+export type AuthResult = { ok?: true; phoneError?: string; error?: string; exists?: true; confirm?: true; code?: true; wrong?: true };
 
 async function origin() {
   const h = await headers();
@@ -16,7 +16,7 @@ async function origin() {
 }
 
 // Create a business owner's login: email, then password. Like Instagram, they're signed in right away.
-export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { firstName?: string; lastName?: string; preferredName?: string }): Promise<AuthResult> {
+export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { firstName?: string; lastName?: string; preferredName?: string; phone?: string }): Promise<AuthResult> {
   const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   const p = String(password ?? "");
   if (!EMAIL.test(e)) return { error: "Enter a valid email address." };
@@ -46,6 +46,17 @@ export async function createAccount(email: string, password: string, next = "/da
   const named = async () => {
     const n = String(names?.preferredName ?? names?.firstName ?? "").trim().slice(0, 60);
     if (n) await supabase.rpc("save_member_profile", { p_first_name: n, p_zip: null }).then(() => null, () => null);
+    // Their own phone number goes to Personal details (Settings), where it is used to log in and for security.
+    const raw = String(names?.phone ?? "").trim().slice(0, 30);
+    const digits = raw.replace(/\D/g, "");
+    if (raw && digits.length >= 7 && digits.length <= 15) {
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) {
+        const now = new Date().toISOString();
+        const { error: pe } = await supabase.from("security_settings").upsert({ user_id: u.user.id, phone: "+" + digits.replace(/^00/, ""), phone_updated_at: now, updated_at: now });
+        if (pe) return { ok: true as const, phoneError: pe.code === "23505" ? "Your account is created, but this phone number is already linked to another account. You can add a different number in Settings → Profile details." : "Your account is created, but we couldn't save your phone number. You can add it in Settings → Profile details." };
+      }
+    }
     return { ok: true as const };
   };
   if (data.session) return named();

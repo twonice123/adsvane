@@ -13,10 +13,11 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Red star next to a label: this box must be filled in.
 const req = <span className="req" aria-hidden="true"> *</span>;
 
-type Step = "names" | "password" | "type" | "service";
+type Step = "names" | "profile" | "password" | "type" | "service";
 
 // Create an account, one short screen at a time:
-// 1. email, name and profile name, 2. password, 3. pick your service.
+// 1. email, first and last name, 2. profile name and phone number, 3. password,
+// 4. Personal or Business, 5. pick your service.
 // Then the profile picture screen (/dashboard/[id]/setup).
 // Already logged in (/dashboard/new): only the profile name and the service.
 export default function StartForm({ needAccount, initialName = "", chooseType = false, extraTypes = [] }: { needAccount: boolean; initialName?: string; chooseType?: boolean; extraTypes?: string[] }) {
@@ -30,7 +31,7 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
   const [kind, setKind] = useState<"" | "personal" | "business">("");
   // chooseType: just signed up (the page reloads once the login cookie is set), so start at Personal or Business.
   const steps: Step[] = needAccount
-    ? ["names", "password", "type", ...(kind === "personal" ? [] : (["service"] as Step[]))]
+    ? ["names", "profile", "password", "type", ...(kind === "personal" ? [] : (["service"] as Step[]))]
     : chooseType
       ? ["type", ...(kind === "personal" ? [] : ((initialName ? ["service"] : ["names", "service"]) as Step[]))]
       : initialName ? ["service"] : ["names", "service"];
@@ -42,6 +43,7 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
   const [email, setEmail] = useState("");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
+  const [phone, setPhone] = useState("");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,8 +80,17 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
         if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
         if (!first.trim()) return setErr("Enter your first name.");
         if (!last.trim()) return setErr("Enter your last name.");
+        return next();
       }
       if (!b.name.trim()) return setErr("Enter your profile name. This is the name customers see on your page.");
+      return next();
+    }
+    if (step === "profile") {
+      if (!b.name.trim()) return setErr("Enter your profile name. This is the name customers see on your page.");
+      const d = phone.replace(/\D/g, "");
+      if (!phone.trim()) return setErr("Enter your phone number.");
+      if (!/^\s*(\+|00)/.test(phone)) return setErr("Include your country code, starting with + (e.g. +1 555 123 4567).");
+      if (d.length < 7 || d.length > 15 || !/^\+?[\d\s().-]+$/.test(phone.trim())) return setErr("Enter a valid phone number with your country code, e.g. +1 555 123 4567.");
       return next();
     }
     if (step === "password") {
@@ -88,14 +99,17 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
       setBusy(true);
       let r: Awaited<ReturnType<typeof createAccount>>;
       try {
-        r = await createAccount(email, pw, "/me", { firstName: first, lastName: last, preferredName: b.name });
+        r = await createAccount(email, pw, "/me", { firstName: first, lastName: last, preferredName: b.name, phone });
       } catch {
         r = { error: "We couldn't create your account. Please try again." };
       }
       setBusy(false);
       if (r.ok) {
         setHasAccount(true);
-        return next();
+        next();
+        // The account is made; a phone number already used by another account isn't saved.
+        if (r.phoneError) setErr(r.phoneError);
+        return;
       }
       if (r.confirm) return setConfirm(true);
       if (r.exists) setExists(true);
@@ -121,7 +135,8 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
     names: needAccount
       ? ["Create your account", "Tell us who you are."]
       : ["Name your page", "This is the name people see at the top of your page."],
-    password: ["Create a password", "You'll use your email and this password to log in."],
+    profile: ["Your profile", "Add your profile name and phone number."],
+    password: ["Create a password", "You'll use your email or phone number and this password to log in."],
     type: ["How will you use Goozio?", "Your account is ready. Pick one. You can switch later in Settings."],
     service: ["Select your service", "What do you do? Pick the one that fits you best."],
   };
@@ -159,10 +174,27 @@ export default function StartForm({ needAccount, initialName = "", chooseType = 
               </div>
             </>
           )}
+          {!needAccount && (
+            <div className="fld">
+              <label htmlFor="st-name">Profile name{req}</label>
+              <input id="st-name" type="text" maxLength={120} autoFocus value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="Profile name" />
+              <small className="muted">This is the name customers see on your page.</small>
+            </div>
+          )}
+        </div>
+      )}
+
+      {step === "profile" && (
+        <div key="s1b">
           <div className="fld">
             <label htmlFor="st-name">Profile name{req}</label>
-            <input id="st-name" type="text" maxLength={120} autoFocus={!needAccount} value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="Profile name" />
+            <input id="st-name" type="text" maxLength={120} autoFocus value={b.name} onChange={(e) => set("name", e.target.value)} placeholder="Profile name" />
             <small className="muted">This is the name customers see on your page.</small>
+          </div>
+          <div className="fld">
+            <label htmlFor="st-phone">Phone number{req}</label>
+            <input id="st-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={phone} onChange={(e) => { setErr(""); setPhone(e.target.value); }} placeholder="+1 555 123 4567" />
+            <small className="muted">Include your country code. Saved in Settings → Profile details. You can log in with it, and it helps keep your account secure.</small>
           </div>
         </div>
       )}
