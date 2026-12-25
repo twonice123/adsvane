@@ -19,7 +19,7 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
       <ManualAddress idPrefix="ps" />
       <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz.show_address} /><span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span></label>
       <div className="fld">
-        <label htmlFor="ps-phone">Phone number</label>
+        <label htmlFor="ps-phone">Business phone number</label>
         <input id="ps-phone" name="phone" type="tel" autoComplete="tel" defaultValue={biz.phone || ""} placeholder="So customers can call or text you" />
       </div>
       <div className="fld">
