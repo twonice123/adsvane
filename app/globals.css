@@ -1793,6 +1793,6 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .rp-ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-2);color:var(--brand);font:700 26px system-ui,sans-serif;margin:4px auto 6px}
 .rp-no{margin:2px 0 6px;font-size:14px;color:var(--ink-2);text-align:center}
 .rp-no b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px;color:var(--brand)}
-.pb-link{display:block;text-align:center;text-decoration:none}
 .tabs.me-tabs2{margin:14px 0 12px}
 .tabs.me-tabs2 a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.at-list{margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.6}

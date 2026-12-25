@@ -20,8 +20,11 @@ export default async function Settings() {
       <h1 style={{ marginBottom: 4 }}>Settings</h1>
       <p className="sp-head">Account</p>
       <div className="sp-list">
-        <Row href="/settings/account-type" icon="app" title="Account type" value={biz ? "Business" : "Personal"} />
         <Row href="/settings/profile" icon="mail" title="Profile details" note={s?.phone ? `${me.email} · ${s.phone}` : me.email} />
+      </div>
+      <p className="sp-head">Business</p>
+      <div className="sp-list">
+        <Row href="/settings/account-type" icon="app" title="Account type" value={biz ? "Business" : "Personal"} />
       </div>
       <p className="sp-head">Security</p>
       <div className="sp-list">
