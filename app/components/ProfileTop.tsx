@@ -2,8 +2,8 @@ import QRCode from "qrcode";
 import { siteUrl, whereText, type Business } from "@/lib/data";
 import ProfileButtons from "./ProfileButtons";
 
-// The top of a business profile, laid out like a social profile:
-// picture and numbers, then name, bio, website and address, then the buttons.
+// The top of a business profile, centered like the personal page: picture (with
+// stories), name, category, numbers card, bio, website and address, then the buttons.
 export default async function ProfileTop({
   biz,
   picture,
@@ -31,43 +31,46 @@ export default async function ProfileTop({
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street ? address : `${biz.name} ${address}`)}`;
   const site = biz.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
+  const reviewLabel = reviewCount === 1 ? "Review" : "Reviews";
   return (
-    <div className="igp nocover">
-      <div className="igp-row">
-        <div className="igp-pic">{picture}</div>
-        <ul className="igp-stats">
-          <li>
-            <a href="#photos"><b>{photoCount}</b><span>post{photoCount === 1 ? "" : "s"}</span></a>
-          </li>
-          <li>
-            <a href="#reviews"><b>{reviewCount}</b><span>review{reviewCount === 1 ? "" : "s"}</span></a>
-          </li>
-          <li>
-            <a href="#reviews"><b>{rating ? <>{rating.toFixed(1)}<i className="igp-star">★</i></> : "–"}</b><span>rating</span></a>
-          </li>
-        </ul>
-      </div>
-      <div className="igp-info">
-        <h1>
-          {biz.name}
-          {sponsored && <span className="spon">Sponsored</span>}
-        </h1>
-        <p className="igp-cat">{biz.category}</p>
-        {biz.description ? (
-          <p className="igp-bio">{biz.description}</p>
-        ) : (
-          isOwner && <p className="igp-bio muted">Add a bio so customers know what you do. Tap Edit profile.</p>
-        )}
-        {site && (
-          <a className="igp-link" href={biz.website!} target="_blank" rel="noopener nofollow">
-            <span aria-hidden="true">🔗</span> {site}
-          </a>
-        )}
-        {address && <a className="igp-addr" href={mapsUrl} target="_blank" rel="noopener">
-          <span aria-hidden="true">📍</span> {address}
-          {!street && biz.service_area ? ` · Serves ${biz.service_area}` : ""}
-        </a>}
-      </div>
+    <div className="mp mp-biz">
+      <div className="mp-glow" aria-hidden="true" />
+      <div className="mp-pic">{picture}</div>
+      <h1 className="mp-name">
+        {biz.name}
+        {sponsored && <span className="spon">Sponsored</span>}
+      </h1>
+      {biz.category && (
+        <p className="mp-tag">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6" /></svg>
+          {biz.category}
+        </p>
+      )}
+      <ul className="mp-stats">
+        <li><a href="#photos"><b>{photoCount}</b><span>{photoCount === 1 ? "Post" : "Posts"}</span></a></li>
+        <li><a href="#reviews"><b>{reviewCount}</b><span>{reviewLabel}</span></a></li>
+        <li><a href="#reviews"><b>{rating ? <>{rating.toFixed(1)}<i className="igp-star">★</i></> : "–"}</b><span>Rating</span></a></li>
+      </ul>
+      {biz.description ? (
+        <p className="mp-bio">{biz.description}</p>
+      ) : (
+        isOwner && <p className="mp-bio muted">Add a bio so customers know what you do. Tap Edit profile.</p>
+      )}
+      {(site || address) && (
+        <div className="mp-meta">
+          {site && (
+            <a className="mp-chip" href={biz.website!} target="_blank" rel="noopener nofollow">
+              <span aria-hidden="true">🔗</span> {site}
+            </a>
+          )}
+          {address && (
+            <a className="mp-chip" href={mapsUrl} target="_blank" rel="noopener">
+              <span aria-hidden="true">📍</span> {address}
+              {!street && biz.service_area ? ` · Serves ${biz.service_area}` : ""}
+            </a>
+          )}
+        </div>
+      )}
       <ProfileButtons
         isOwner={isOwner}
         saved={saved}

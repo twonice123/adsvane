@@ -22,7 +22,7 @@ export default function ProfileTabs({ tabs }: { tabs: { key: string; label: stri
   }, [on]);
 
   return (
-    <nav className="tabs" role="tablist" aria-label="Business page">
+    <nav className="mp-tabs" role="tablist" aria-label="Business page">
       {tabs.map((t) => (
         <a
           key={t.key}
