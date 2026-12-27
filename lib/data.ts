@@ -1,6 +1,8 @@
 export type Business = {
   id: string;
   owner_id: string;
+  /** a personal account's own posting page (never listed as a business) */
+  personal?: boolean;
   slug: string;
   name: string;
   category: string;

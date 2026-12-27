@@ -17,7 +17,7 @@ export default async function Signup() {
   const me = await getMe(supabase);
   const types = await newBusinessTypes(supabase);
   if (me) {
-    const { count } = await supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id);
+    const { count } = await supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id).eq("personal", false);
     if (count) redirect("/dashboard/new");
     const { data } = await supabase.auth.getClaims();
     const meta = (data?.claims?.user_metadata ?? {}) as Record<string, unknown>;

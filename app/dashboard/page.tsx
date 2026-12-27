@@ -13,9 +13,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
   const user = await getMe(supabase);
   if (!user) redirect(sp.post ? "/login?next=%2Fdashboard%3Fpost%3D1" : "/login");
-  const { data } = await supabase.from("businesses").select("*").eq("owner_id", user.id).order("created_at");
+  const { data } = await supabase.from("businesses").select("*").eq("owner_id", user.id).eq("personal", false).order("created_at");
   const list = (data as Business[]) || [];
-  if (!list.length && sp.post) redirect("/dashboard/new");
+  // A personal account posts from its own page (the + there opens the gallery).
+  if (!list.length && sp.post) redirect("/me");
   if (list.length === 1) redirect(`/dashboard/${list[0].id}${sp.post ? "?post=1" : ""}`);
   return (
     <div className="wrap dwrap">

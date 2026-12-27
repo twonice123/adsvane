@@ -16,9 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("businesses").select("id,slug,name,logo_url,city,state").eq("slug", slug).maybeSingle();
-  const biz = data as Pick<Business, "id" | "slug" | "name" | "logo_url" | "city" | "state"> | null;
-  if (!biz) notFound();
+  const { data } = await supabase.from("businesses").select("id,slug,name,logo_url,city,state,personal").eq("slug", slug).maybeSingle();
+  const biz = data as Pick<Business, "id" | "slug" | "name" | "logo_url" | "city" | "state" | "personal"> | null;
+  if (!biz || biz.personal) notFound();
   return (
     <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
       <div className="card" style={{ padding: 26 }}>

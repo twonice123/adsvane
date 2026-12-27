@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Reset() {
   const supabase = await createClient();
   const me = await getMe(supabase);
-  const { data: biz } = me ? await supabase.from("businesses").select("id").eq("owner_id", me.id).limit(1) : { data: null };
+  const { data: biz } = me ? await supabase.from("businesses").select("id").eq("owner_id", me.id).eq("personal", false).limit(1) : { data: null };
   return (
     <div className="wrap narrow" style={{ margin: "26px auto 50px" }}>
       <div className="card su-card">

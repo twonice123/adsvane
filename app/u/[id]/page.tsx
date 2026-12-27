@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { memberName, memberPosts, memberProfile } from "@/lib/member";
+import { memberName, memberProfile, personalPage, personalPosts, postStats } from "@/lib/member";
 import Gallery from "@/app/components/Gallery";
 import MemberTop from "@/app/components/MemberTop";
 import Empty from "@/app/components/MemberEmpty";
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-// Someone's public personal page: picture, name, bio and the photos they reposted.
+// Someone's public personal page: picture, name, bio and what they posted.
 export default async function Member({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -31,33 +31,27 @@ export default async function Member({ params }: { params: Promise<{ id: string 
     const { data: paused } = await supabase.rpc("is_paused", { p_user: id });
     if (paused) notFound();
   }
-  const count = (t: string, col: string) => supabase.from(t).select(col, { count: "exact", head: true }).eq("user_id", id).then((r) => r.count || 0);
-  const [name, prof, posts, nReposts, nLikes, nComments] = await Promise.all([
-    memberName(supabase, id),
-    memberProfile(supabase, id),
-    memberPosts(supabase, id, "reposts", user?.id || null),
-    count("photo_reposts", "photo_id"),
-    count("photo_likes", "photo_id"),
-    count("photo_comments", "id"),
-  ]);
+  const page = await personalPage(supabase, id);
+  const [name, prof, all] = await Promise.all([memberName(supabase, id), memberProfile(supabase, id), personalPosts(supabase, page, user?.id || null)]);
+  const posts = all.filter((p) => !p.hidden);
+  const st = postStats(posts);
   return (
     <div className="wrap dwrap">
       <div className="dhead">
         <MemberTop
           m={{ id, name, ...prof }}
           isOwner={user?.id === id}
-          reposts={nReposts}
           stats={[
-            { n: nReposts, label: nReposts === 1 ? "Repost" : "Reposts", href: "#reposts" },
-            { n: nLikes, label: nLikes === 1 ? "Like" : "Likes", href: "#reposts" },
-            { n: nComments, label: nComments === 1 ? "Comment" : "Comments", href: "#reposts" },
+            { n: st.posts, label: st.posts === 1 ? "Post" : "Posts", href: "#posts" },
+            { n: st.likes, label: st.likes === 1 ? "Like" : "Likes", href: "#posts" },
+            { n: st.reactions, label: st.reactions === 1 ? "Reaction" : "Reactions", href: "#posts" },
           ]}
         />
-        <nav className="mp-tabs" aria-label="Photos" id="reposts">
-          <a className="on" aria-current="page">{TAB_ICONS.reposts}<span>Reposts</span></a>
+        <nav className="mp-tabs" aria-label="Posts" id="posts">
+          <a className="on" aria-current="page">{TAB_ICONS.photos}<span>Posts</span></a>
         </nav>
       </div>
-      <Gallery photos={posts} loginNext={`/u/${id}`} empty={<Empty icon={TAB_ICONS.reposts} title="No reposts yet" text={`${name} hasn't reposted anything yet.`} />} />
+      <Gallery photos={posts} loginNext={`/u/${id}`} owner={user?.id === id} empty={<Empty icon={TAB_ICONS.photos} title="No posts yet" text={`${name} hasn't posted anything yet.`} />} />
     </div>
   );
 }

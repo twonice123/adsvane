@@ -12,6 +12,11 @@ async function me() {
   return { supabase, user };
 }
 
+// Their posts show their current picture and name.
+async function syncPage(supabase: Awaited<ReturnType<typeof createClient>>, uid: string, v: Record<string, string | null>) {
+  await supabase.from("businesses").update(v).eq("owner_id", uid).eq("personal", true);
+}
+
 function done(uid: string) {
   revalidatePath("/me");
   revalidatePath(`/u/${uid}`);
@@ -49,6 +54,7 @@ export async function saveMemberPic(fd: FormData): Promise<{ error?: string }> {
   }
   const prev = ownPath(old?.avatar_url, user.id);
   if (prev) await supabase.storage.from(PHOTO_BUCKET).remove([prev]);
+  await syncPage(supabase, user.id, { logo_url: url, logo_focus: f ? focusText(f) : null });
   done(user.id);
   return {};
 }
@@ -58,6 +64,7 @@ export async function removeMemberPic(): Promise<void> {
   if (!user) return;
   const { data: old } = await supabase.from("member_profiles").select("avatar_url").eq("user_id", user.id).maybeSingle();
   await supabase.from("member_profiles").update({ avatar_url: null, avatar_focus: null, updated_at: new Date().toISOString() }).eq("user_id", user.id);
+  await syncPage(supabase, user.id, { logo_url: null, logo_focus: null });
   const prev = ownPath(old?.avatar_url, user.id);
   if (prev) await supabase.storage.from(PHOTO_BUCKET).remove([prev]);
   done(user.id);
@@ -76,6 +83,7 @@ export async function saveMemberInfo(_prev: MemberState, fd: FormData): Promise<
   if (ne) return { error: "Couldn't save your name. Please try again." };
   const { error } = await supabase.from("member_profiles").upsert({ user_id: user.id, bio, updated_at: new Date().toISOString() });
   if (error) return { error: "Couldn't save your bio. Please try again." };
+  await syncPage(supabase, user.id, { name });
   done(user.id);
   return { ok: true };
 }

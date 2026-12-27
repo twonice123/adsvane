@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PROMOTIONS_ON } from "@/lib/flags";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import StoryPic from "@/app/components/StoryPic";
@@ -31,6 +31,8 @@ export default async function Manage({ params, searchParams }: { params: Promise
   const data = await managed<Business>(supabase, id, user?.id, "view");
   if (!data) notFound();
   const biz = data as Business;
+  // A personal account's posts are managed from its personal page.
+  if (biz.personal) redirect("/me");
   // Someone the owner shared access with (Settings > Shared access).
   const { data: myAccess } = data._helper ? await supabase.from("account_access").select("role").eq("business_id", id).eq("member_id", user!.id).eq("status", "active").maybeSingle() : { data: null };
   const stories = await loadStories(supabase, id);

@@ -12,6 +12,6 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) return <SignInScreen deleted={!!sp.deleted} />;
-  const { data } = await supabase.from("businesses").select("id").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
+  const { data } = await supabase.from("businesses").select("id").eq("owner_id", me.id).eq("personal", false).order("created_at").limit(1).maybeSingle();
   redirect(data ? `/dashboard/${data.id}` : "/me");
 }

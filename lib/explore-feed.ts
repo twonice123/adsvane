@@ -21,7 +21,7 @@ type Row = { id: string; business_id: string; url: string; caption: string | nul
 export async function exploreFeed({ videosOnly = false } = {}) {
   const supabase = await createClient();
   const me = await getMe(supabase);
-  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url, category, lat, lng").limit(1000);
+  const { data: bizRows } = await supabase.from("businesses").select("id, owner_id, slug, name, logo_url, category, lat, lng").eq("personal", false).limit(1000);
   const biz = new Map(((bizRows as B[]) || []).filter((b) => b.owner_id !== me?.id).map((b) => [b.id, b]));
   const ids = [...biz.keys()];
   const { data } = ids.length
