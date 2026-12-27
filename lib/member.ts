@@ -50,3 +50,34 @@ export async function memberProfile(supabase: SupabaseClient, who: string): Prom
   const { data } = await supabase.from("member_profiles").select("bio, avatar_url, avatar_focus").eq("user_id", who).maybeSingle();
   return (data as MemberProfile) || { bio: null, avatar_url: null, avatar_focus: null };
 }
+
+export type PersonalPage = { id: string; slug: string; name: string; logo_url: string | null };
+
+// A personal account's own posting page (hidden businesses row), if it has one yet.
+export async function personalPage(supabase: SupabaseClient, who: string): Promise<PersonalPage | null> {
+  const { data } = await supabase.from("businesses").select("id, slug, name, logo_url").eq("owner_id", who).eq("personal", true).limit(1).maybeSingle();
+  return (data as PersonalPage) || null;
+}
+
+// What a personal account posted, newest first.
+export async function personalPosts(supabase: SupabaseClient, page: PersonalPage | null, viewer: string | null): Promise<Post[]> {
+  if (!page) return [];
+  const { data } = await supabase
+    .from("business_photos")
+    .select("id, url, caption, post_text, post_id, position, view_count, poster_url, title, place, link_url, audience, allow_comments, allow_reposts, business_id, hidden")
+    .eq("business_id", page.id)
+    .eq("hidden", false)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  return toPosts(supabase, (data as Parameters<typeof toPosts>[1]) || [], viewer, () => ({ name: page.name, slug: page.slug, logo_url: page.logo_url }));
+}
+
+// The numbers on a personal profile: posts, likes their posts got, and other reactions (comments and reposts).
+export function postStats(posts: Post[]) {
+  const shown = posts.filter((p) => !p.hidden);
+  return {
+    posts: shown.length,
+    likes: shown.reduce((n, p) => n + (p.likes || 0), 0),
+    reactions: shown.reduce((n, p) => n + (p.comments || 0) + (p.reposts || 0), 0),
+  };
+}

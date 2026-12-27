@@ -10,7 +10,7 @@ export default async function AccountType() {
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) redirect("/login?next=%2Fsettings%2Faccount-type");
-  const { data: biz } = await supabase.from("businesses").select("id").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
+  const { data: biz } = await supabase.from("businesses").select("id").eq("owner_id", me.id).eq("personal", false).order("created_at").limit(1).maybeSingle();
   return (
     <div className="wrap narrow dwrap">
       <Top title="Account type" back="/settings" />

@@ -37,7 +37,7 @@ export default async function Services() {
   let mine = "/me";
   let pic: { name: string; url: string | null; focus: string | null } | null = null;
   {
-    const { data } = await supabase.from("businesses").select("id, name, logo_url, logo_focus").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
+    const { data } = await supabase.from("businesses").select("id, name, logo_url, logo_focus").eq("owner_id", me.id).eq("personal", false).order("created_at").limit(1).maybeSingle();
     if (data) {
       mine = `/dashboard/${data.id}`;
       pic = { name: data.name, url: data.logo_url, focus: data.logo_focus };

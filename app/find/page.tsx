@@ -41,7 +41,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
   if (!raw) return <div className="wrap findpage"><SearchBox defaultValue="" /></div>;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("businesses").select("*").order("created_at", { ascending: false }).limit(1000);
+  const { data, error } = await supabase.from("businesses").select("*").eq("personal", false).order("created_at", { ascending: false }).limit(1000);
   const all = (data as Business[]) || [];
   const parsed = parseSearch(raw, all);
   let { what, place } = parsed;

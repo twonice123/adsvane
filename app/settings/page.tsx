@@ -12,7 +12,7 @@ export default async function Settings() {
   const me = await getMe(supabase);
   if (!me) redirect("/login?next=%2Fsettings");
   const [{ count: biz }, { data: s }] = await Promise.all([
-    supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id),
+    supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id).eq("personal", false),
     supabase.from("security_settings").select("phone").eq("user_id", me.id).maybeSingle(),
   ]);
   return (

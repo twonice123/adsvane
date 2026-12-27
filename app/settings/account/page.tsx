@@ -13,7 +13,7 @@ export default async function AccountManagement() {
   if (!me) redirect("/login?next=%2Fsettings%2Faccount");
   const [{ data: pause }, { count }] = await Promise.all([
     supabase.from("account_pauses").select("user_id").eq("user_id", me.id).maybeSingle(),
-    supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id),
+    supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_id", me.id).eq("personal", false),
   ]);
   return (
     <div className="wrap narrow dwrap">

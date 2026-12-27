@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import StoryPic from "@/app/components/StoryPic";
@@ -45,6 +45,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const { supabase, biz } = await load(slug);
   if (!biz) notFound();
+  // A personal account's posting page: show their personal profile instead.
+  if (biz.personal) redirect(`/u/${biz.owner_id}`);
 
   const user = await getMe(supabase);
   const isOwner = !!user && user.id === biz.owner_id;

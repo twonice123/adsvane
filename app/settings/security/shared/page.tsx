@@ -13,7 +13,7 @@ export default async function SharedPage() {
   const me = await getMe(supabase);
   if (!me) redirect("/login?next=%2Fsettings%2Fsecurity%2Fshared");
   const [{ data: biz }, { data: mine }] = await Promise.all([
-    supabase.from("businesses").select("id, name").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle(),
+    supabase.from("businesses").select("id, name").eq("owner_id", me.id).eq("personal", false).order("created_at").limit(1).maybeSingle(),
     supabase.rpc("accounts_i_manage"),
   ]);
   const { data: rows } = biz
