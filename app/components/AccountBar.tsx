@@ -135,6 +135,7 @@ export default function AccountBar() {
             <Link href="/notifications">{I.bell} Notifications{unread > 0 && <span className="drawer-n">{unread}</span>}</Link>
             <Link href="/archive">{I.archive} Archive</Link>
             <Link href="/me?tab=saved">{I.saved} Saved</Link>
+            <Link href="/me?tab=places">{I.store} Saved places</Link>
             {s?.signedIn && <Link href="/settings">{I.gear} Settings</Link>}
             {s?.signedIn && <Link href="/support">{I.help} Help &amp; support</Link>}
             <hr />

@@ -1825,3 +1825,4 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 /* phones: profiles end at the grid, like other photo apps; no footer or empty gap under it */
 @media (max-width:700px){body>footer{display:none!important}}
 
+.me-sub{margin:4px 0 10px;font-size:17px}
