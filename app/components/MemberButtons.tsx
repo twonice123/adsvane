@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -5,6 +6,8 @@ import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { keepFields } from "@/lib/keepFields";
 import { useBackClose } from "@/lib/useBackClose";
 import { saveMemberInfo, type MemberState } from "@/app/me/actions";
+import Link from "next/link";
+import { focusStyle } from "@/lib/data";
 import { Sheet } from "./ProfileButtons";
 import ProfilePicEdit from "./ProfilePicEdit";
 
@@ -40,19 +43,92 @@ function EditForm({ m, onDone }: { m: MemberInfo; onDone: () => void }) {
   );
 }
 
-export default function MemberButtons({ m, isOwner, profileUrl, qr }: { m: MemberInfo; isOwner: boolean; profileUrl: string; qr: string }) {
+export type Stat = { n: number; label: string; href: string };
+
+const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e4 ? `${Math.round(n / 1e3)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K` : String(n));
+
+// A personal account's profile header: centered picture with a colored ring,
+// name, numbers, bio and buttons (for the owner, a profile checklist too).
+export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps }: { m: MemberInfo; isOwner: boolean; profileUrl: string; qr: string; stats: Stat[]; steps?: { done: boolean; label: string; action: "edit" | string }[] }) {
   const [open, setOpen] = useState<"" | "edit" | "share">("");
   const [copied, setCopied] = useState(false);
   const close = () => setOpen("");
   useBackClose(!!open, close);
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
+  const done = steps ? steps.filter((x) => x.done).length : 0;
 
   return (
-    <>
-      <div className="pbtns">
-        {isOwner && <button type="button" className="pb" onClick={() => setOpen("edit")}>Edit profile</button>}
-        <button type="button" className={isOwner ? "pb" : "pb pb-main"} onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>{isOwner ? "Share profile" : "Share"}</button>
+    <div className="mp">
+      <div className="mp-glow" aria-hidden="true" />
+      <div className="mp-pic">
+        <span className="mp-ring">
+          <span className="mp-av">
+            {m.avatar_url ? <img src={m.avatar_url} alt="" style={focusStyle(m.avatar_focus)} /> : m.name.trim().charAt(0).toUpperCase()}
+          </span>
+        </span>
+        {isOwner && (
+          <button type="button" className="mp-cam" aria-label={m.avatar_url ? "Change profile picture" : "Add profile picture"} onClick={() => setOpen("edit")}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        )}
       </div>
+      <h1 className="mp-name">{m.name}</h1>
+      <p className="mp-tag">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        Personal account
+      </p>
+      <ul className="mp-stats">
+        {stats.map((x) => (
+          <li key={x.label}>
+            <a href={x.href}><b>{fmt(x.n)}</b><span>{x.label}</span></a>
+          </li>
+        ))}
+      </ul>
+      {m.bio ? (
+        <p className="mp-bio">{m.bio}</p>
+      ) : (
+        isOwner && <button type="button" className="mp-addbio" onClick={() => setOpen("edit")}>+ Add bio</button>
+      )}
+      <div className="mp-btns">
+        {isOwner ? (
+          <>
+            <button type="button" className="mp-b mp-main" onClick={() => setOpen("edit")}>Edit profile</button>
+            <button type="button" className="mp-b" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
+            <Link className="mp-b mp-icon" href="/me?tab=saved" aria-label="Saved">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+            </Link>
+          </>
+        ) : (
+          <button type="button" className="mp-b mp-main" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
+        )}
+      </div>
+
+      {isOwner && steps && done < steps.length && (
+        <section className="mp-steps" aria-label="Complete your profile">
+          <div className="mp-steps-top">
+            <b>Complete your profile</b>
+            <span>{done} of {steps.length}</span>
+          </div>
+          <div className="mp-bar"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+          <div className="mp-cards">
+            {steps.map((x) => {
+              const inner = (
+                <>
+                  <span className={x.done ? "mp-ic ok" : "mp-ic"} aria-hidden="true">{x.done ? "✓" : "+"}</span>
+                  <span>{x.label}</span>
+                </>
+              );
+              return x.done ? (
+                <span key={x.label} className="mp-card done">{inner}</span>
+              ) : x.action === "edit" ? (
+                <button key={x.label} type="button" className="mp-card" onClick={() => setOpen("edit")}>{inner}</button>
+              ) : (
+                <Link key={x.label} className="mp-card" href={x.action}>{inner}</Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {open === "edit" && (
         <Sheet title="Edit profile" onClose={close}>
@@ -98,6 +174,6 @@ export default function MemberButtons({ m, isOwner, profileUrl, qr }: { m: Membe
           </div>
         </Sheet>
       )}
-    </>
+    </div>
   );
 }
