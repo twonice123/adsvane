@@ -1867,3 +1867,5 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-empty p{margin:4px 0 0;max-width:300px;color:var(--ink-3);font-size:14px}
 .mp-empty-b{margin-top:14px;padding:10px 20px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;text-decoration:none}
 .mp-tabs{margin:20px max(16px,calc(50% - 210px)) 12px}
+.mp-hint{margin:2px 0 0;text-align:center;color:var(--ink-3);font-size:14px}
+.mp-sug{margin:14px 0 10px;font-size:16px;font-weight:800}

@@ -7,6 +7,7 @@ import { getMe } from "@/lib/auth";
 import { Logo } from "@/app/components/Logo";
 import MemberTop from "@/app/components/MemberTop";
 import Empty from "@/app/components/MemberEmpty";
+import { exploreFeed } from "@/lib/explore-feed";
 import { TAB_ICONS } from "@/app/components/tabIcons";
 import { whereText } from "@/lib/data";
 
@@ -52,6 +53,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
     ? await supabase.from("businesses").select("id, name, slug, category, city, state, address, logo_url, logo_focus").in("id", order)
     : { data: [] };
   const saved = ((bizRows as Place[]) || []).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  // Nothing reposted or liked yet: fill the page with real posts to discover (as in Explore).
+  const suggested = (tab === "reposts" || tab === "likes") && !posts.length ? (await exploreFeed()).filter((p) => !p.onlyMe).slice(0, 12) : [];
   const t = [...TABS, ...HIDDEN].find((x) => x.key === tab)!;
   const hidden = HIDDEN.some((x) => x.key === tab);
 
@@ -96,15 +99,23 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
           <p className="muted me-empty">Tap Save on any business page to keep it here. <Link href="/find">Find local pros</Link></p>
         )
       ) : (
-        <Gallery
-          photos={posts}
-          loginNext={`/me?tab=${tab}`}
-          empty={
-            tab === "saved" ? <p className="muted me-empty">{t.empty}</p> : (
-              <Empty icon={TAB_ICONS[tab as "reposts" | "likes"]} title={tab === "likes" ? "No likes yet" : "No reposts yet"} text={t.empty} cta={{ href: "/explore", label: "Explore posts" }} />
-            )
-          }
-        />
+        suggested.length ? (
+          <>
+            <p className="mp-hint">{t.empty}</p>
+            <h2 className="mp-sug">Suggested for you</h2>
+            <Gallery photos={suggested} loginNext={`/me?tab=${tab}`} empty={null} />
+          </>
+        ) : (
+          <Gallery
+            photos={posts}
+            loginNext={`/me?tab=${tab}`}
+            empty={
+              tab === "saved" ? <p className="muted me-empty">{t.empty}</p> : (
+                <Empty icon={TAB_ICONS[tab as "reposts" | "likes"]} title={tab === "likes" ? "No likes yet" : "No reposts yet"} text={t.empty} cta={{ href: "/explore", label: "Explore posts" }} />
+              )
+            }
+          />
+        )
       )}
     </div>
   );
