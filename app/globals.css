@@ -1200,7 +1200,7 @@ footer{background:transparent;border-top-color:#eadff3}
 .pf-logo .pf-hint{display:none}
 
 /* Explore: everyone's posts in one grid */
-.ex{padding-bottom:90px}
+.ex{padding-bottom:8px}
 .ex-h{margin:16px 0 12px}
 @media (max-width:700px){.ex .gal{margin-left:-16px;margin-right:-16px}}
 /* A business page slides in, like opening a profile in a social app */
@@ -1802,3 +1802,10 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .drawer .drawer-legal a{display:inline;padding:0;font:inherit;color:inherit;text-decoration:underline;width:auto;background:none}
 /* phones: profiles end at the grid, like other photo apps; no footer or empty gap under it */
 @media (max-width:700px){body>footer{display:none!important}}
+
+/* Explore: a finished end under the grid instead of empty space */
+.ex-end{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 24px 26px;color:var(--ink-3)}
+.ex-end-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--grad);box-shadow:0 6px 18px rgba(91,63,184,.28);margin-bottom:12px}
+.ex-end b{color:var(--ink);font-size:17px}
+.ex-end p{margin:6px 0 14px;font-size:14px;max-width:300px;line-height:1.45}
+.ex-end-b{display:inline-block;padding:9px 20px;border-radius:999px;border:1.5px solid #d9c8ee;color:var(--brand);font-weight:600;font-size:14px;text-decoration:none;background:#fff}
