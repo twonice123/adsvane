@@ -12,12 +12,16 @@ import { whereText } from "@/lib/data";
 export const metadata = { title: "My page", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-type Key = Tab | "places";
+type Key = Tab | "places" | "drafts";
 const TABS: { key: Key; label: string; empty: string }[] = [
   { key: "reposts", label: "Reposts", empty: "Photos you repost show here, and on your public page for others to see." },
-  { key: "saved", label: "Saved", empty: "Tap the bookmark on any photo to save it here. Only you can see your saved photos." },
   { key: "likes", label: "Likes", empty: "Photos you like show here." },
-  { key: "places", label: "Places", empty: "" },
+  { key: "drafts", label: "Drafts", empty: "Posts you save as drafts show here. Only you can see them." },
+];
+// Saved photos and saved places open from the ☰ menu (not shown as tabs).
+const HIDDEN: { key: Key; label: string; empty: string }[] = [
+  { key: "saved", label: "Saved", empty: "Tap the bookmark on any photo to save it here. Only you can see your saved photos." },
+  { key: "places", label: "Saved places", empty: "" },
 ];
 
 type Place = { id: string; name: string; slug: string; category: string; city: string; state: string; logo_url: string | null; logo_focus: string | null };
@@ -26,27 +30,28 @@ type Place = { id: string; name: string; slug: string; category: string; city: s
 // address, phone number or Contact (those come with Switch to business).
 export default async function Me({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const sp = await searchParams;
-  const tab: Key = sp.tab === "saved" || sp.tab === "likes" || sp.tab === "places" ? sp.tab : "reposts";
+  const tab: Key = sp.tab === "saved" || sp.tab === "likes" || sp.tab === "places" || sp.tab === "drafts" ? sp.tab : "reposts";
   const places = tab === "places";
+  const drafts = tab === "drafts";
   const supabase = await createClient();
   const user = await getMe(supabase);
   if (!user) redirect("/login?who=member&next=/me");
   const count = (t: string) => supabase.from(t).select("photo_id", { count: "exact", head: true }).eq("user_id", user.id).then((r) => r.count || 0);
-  const [name, prof, posts, saves, nReposts, nLikes, nSaved] = await Promise.all([
+  const [name, prof, posts, saves, nReposts, nLikes] = await Promise.all([
     memberName(supabase, user.id),
     memberProfile(supabase, user.id),
-    places ? Promise.resolve([]) : memberPosts(supabase, user.id, tab, user.id),
+    places || drafts ? Promise.resolve([]) : memberPosts(supabase, user.id, tab as Tab, user.id),
     places ? supabase.from("business_saves").select("business_id, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
     count("photo_reposts"),
     count("photo_likes"),
-    count("photo_saves"),
   ]);
   const order = ((saves.data as { business_id: string }[]) || []).map((r) => r.business_id);
   const { data: bizRows } = order.length
     ? await supabase.from("businesses").select("id, name, slug, category, city, state, address, logo_url, logo_focus").in("id", order)
     : { data: [] };
   const saved = ((bizRows as Place[]) || []).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const t = TABS.find((x) => x.key === tab)!;
+  const t = [...TABS, ...HIDDEN].find((x) => x.key === tab)!;
+  const hidden = HIDDEN.some((x) => x.key === tab);
 
   return (
     <div className="wrap dwrap">
@@ -56,7 +61,6 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
           isOwner
           stats={[
             { n: nReposts, label: nReposts === 1 ? "repost" : "reposts", href: "/me?tab=reposts" },
-            { n: nSaved, label: "saved", href: "/me?tab=saved" },
             { n: nLikes, label: nLikes === 1 ? "like" : "likes", href: "/me?tab=likes" },
           ]}
         />
@@ -69,7 +73,10 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
           ))}
         </nav>
       </div>
-      {places ? (
+      {hidden && <h2 className="me-sub">{t.label}</h2>}
+      {drafts ? (
+        <p className="muted me-empty">{t.empty}</p>
+      ) : places ? (
         saved.length ? (
           <ul className="me-places">
             {saved.map((b) => (
