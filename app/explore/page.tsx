@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Explore" };
 // Instagram-style Explore: posts and videos from every other business.
 // Tap one and scroll: each next post comes from a different business.
 export default async function Explore() {
-  const feed = await exploreFeed();
+  const all = await exploreFeed();
+  // Keep the grid's last row full (3 across), so it never ends with blank squares.
+  // The posts left out are the lowest-ranked ones; they show again once more posts arrive.
+  const feed = all.length > 3 ? all.slice(0, all.length - (all.length % 3)) : all;
   return (
     <div className="wrap ex">
       <NearAsk />
