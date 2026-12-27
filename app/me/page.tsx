@@ -6,6 +6,7 @@ import Gallery from "@/app/components/Gallery";
 import { getMe } from "@/lib/auth";
 import { Logo } from "@/app/components/Logo";
 import MemberTop from "@/app/components/MemberTop";
+import Empty from "@/app/components/MemberEmpty";
 import { TAB_ICONS } from "@/app/components/tabIcons";
 import { whereText } from "@/lib/data";
 
@@ -37,13 +38,14 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
   const user = await getMe(supabase);
   if (!user) redirect("/login?who=member&next=/me");
   const count = (t: string) => supabase.from(t).select("photo_id", { count: "exact", head: true }).eq("user_id", user.id).then((r) => r.count || 0);
-  const [name, prof, posts, saves, nReposts, nLikes] = await Promise.all([
+  const [name, prof, posts, saves, nReposts, nLikes, nComments] = await Promise.all([
     memberName(supabase, user.id),
     memberProfile(supabase, user.id),
     places || drafts ? Promise.resolve([]) : memberPosts(supabase, user.id, tab as Tab, user.id),
     places ? supabase.from("business_saves").select("business_id, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
     count("photo_reposts"),
     count("photo_likes"),
+    supabase.from("photo_comments").select("id", { count: "exact", head: true }).eq("user_id", user.id).then((r) => r.count || 0),
   ]);
   const order = ((saves.data as { business_id: string }[]) || []).map((r) => r.business_id);
   const { data: bizRows } = order.length
@@ -59,12 +61,14 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
         <MemberTop
           m={{ id: user.id, name, ...prof }}
           isOwner
+          reposts={nReposts}
           stats={[
-            { n: nReposts, label: nReposts === 1 ? "repost" : "reposts", href: "/me?tab=reposts" },
-            { n: nLikes, label: nLikes === 1 ? "like" : "likes", href: "/me?tab=likes" },
+            { n: nReposts, label: nReposts === 1 ? "Repost" : "Reposts", href: "/me?tab=reposts" },
+            { n: nLikes, label: nLikes === 1 ? "Like" : "Likes", href: "/me?tab=likes" },
+            { n: nComments, label: nComments === 1 ? "Comment" : "Comments", href: "/me?tab=reposts" },
           ]}
         />
-        <nav className="tabs me-tabs2" aria-label="My page">
+        <nav className="mp-tabs" aria-label="My page">
           {TABS.map((x) => (
             <Link key={x.key} href={`/me?tab=${x.key}`} className={x.key === tab ? "on" : ""} aria-current={x.key === tab ? "page" : undefined}>
               {TAB_ICONS[x.key]}
@@ -75,7 +79,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
       </div>
       {hidden && <h2 className="me-sub">{t.label}</h2>}
       {drafts ? (
-        <p className="muted me-empty">{t.empty}</p>
+        <Empty icon={TAB_ICONS.drafts} title="No drafts yet" text={t.empty} />
       ) : places ? (
         saved.length ? (
           <ul className="me-places">
@@ -92,7 +96,15 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
           <p className="muted me-empty">Tap Save on any business page to keep it here. <Link href="/find">Find local pros</Link></p>
         )
       ) : (
-        <Gallery photos={posts} loginNext={`/me?tab=${tab}`} empty={<p className="muted me-empty">{t.empty}</p>} />
+        <Gallery
+          photos={posts}
+          loginNext={`/me?tab=${tab}`}
+          empty={
+            tab === "saved" ? <p className="muted me-empty">{t.empty}</p> : (
+              <Empty icon={TAB_ICONS[tab as "reposts" | "likes"]} title={tab === "likes" ? "No likes yet" : "No reposts yet"} text={t.empty} cta={{ href: "/explore", label: "Explore posts" }} />
+            )
+          }
+        />
       )}
     </div>
   );
