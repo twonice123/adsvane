@@ -145,6 +145,9 @@ export default function AccountBar() {
             ) : (
               <Link href={`/login?who=member&next=${encodeURIComponent(path || "/")}`} className="drawer-in">{I.me} Sign in</Link>
             )}
+            <p className="drawer-legal">
+              <Link href="/privacy">Privacy</Link> · <Link href="/copyright">Copyright</Link> · <Link href="/terms">Terms</Link>
+            </p>
           </div>
         </div>
       )}

@@ -253,11 +253,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           )}
         </aside>
       </div>
-      <div className="mbar">
-        {tel && <a className="b" href={`tel:${tel}`}>Call</a>}
-        {tel && <a className="b ghost" href={`sms:${tel}`}>Text</a>}
-        <a className={tel ? "b ghost" : "b"} href="#contact">Contact</a>
-      </div>
     </div>
   );
 }
