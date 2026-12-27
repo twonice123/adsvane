@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { recorderType } from "@/lib/media";
+import { VIDEO_BITRATE, recorderType } from "@/lib/media";
 import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine, needs, type Fx, type FxGroup } from "@/lib/camfx";
 
 // Full-screen camera in Goozio's own style: named filter cards above a purple-pink shutter,
@@ -60,9 +60,19 @@ export default function CameraCapture({
       stream.current?.getTracks().forEach((t) => t.stop());
       try {
         const s = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          // Ask for Full HD (the phone gives its best up to that). 720p cropped to a tall
+          // picture looked soft, because only a third of it was left after the crop.
+          video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
           audio: true,
         });
+        // Keep the picture in focus and well exposed where the phone allows it.
+        const vt = s.getVideoTracks()[0];
+        const caps = (vt?.getCapabilities?.() || {}) as Record<string, unknown>;
+        const want: Record<string, string>[] = [];
+        for (const k of ["focusMode", "exposureMode", "whiteBalanceMode"]) {
+          if (Array.isArray(caps[k]) && (caps[k] as string[]).includes("continuous")) want.push({ [k]: "continuous" });
+        }
+        if (want.length) await vt.applyConstraints({ advanced: want as MediaTrackConstraintSet[] }).catch(() => {});
         if (stop) return s.getTracks().forEach((t) => t.stop());
         stream.current = s;
         const v = view.current;
@@ -83,16 +93,26 @@ export default function CameraCapture({
     };
   }, [facing, tries]);
 
-  // Drawing loop: camera → filter → canvas on screen.
+  // Drawing loop: camera → filter → canvas on screen. Full HD (1080 x 1920) for a sharp
+  // picture; a slow phone that can't keep up drops to 720 x 1280 so it stays smooth.
   useEffect(() => {
-    const r = new FxRenderer(720, 1280);
+    const r = new FxRenderer(1080, 1920);
     rend.current = r;
     r.out.className = "cam-canvas";
     holder.current?.appendChild(r.out);
     let raf = 0;
+    let slow = 0;
     const loop = (t: number) => {
       const v = view.current;
-      if (v && v.readyState >= 2) r.draw(v, fx.current, facingRef.current === "user", t);
+      if (v && v.readyState >= 2) {
+        const t0 = performance.now();
+        r.draw(v, fx.current, facingRef.current === "user", t);
+        const ms = performance.now() - t0;
+        if (r.out.width > 720 && rec.current?.state !== "recording") {
+          slow = ms > 34 ? slow + 1 : Math.max(0, slow - 1);
+          if (slow > 45) r.resize(720, 1280);
+        }
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -159,7 +179,7 @@ export default function CameraCapture({
   function photo() {
     const r = rend.current;
     if (!r) return;
-    r.out.toBlob((b) => b && onShot(new File([b], "photo.jpg", { type: "image/jpeg" })), "image/jpeg", 0.92);
+    r.out.toBlob((b) => b && onShot(new File([b], "photo.jpg", { type: "image/jpeg" })), "image/jpeg", 0.95);
   }
 
   function record() {
@@ -176,7 +196,7 @@ export default function CameraCapture({
     const mime = recorderType();
     let mr: MediaRecorder;
     try {
-      mr = mime ? new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: 3_500_000 }) : new MediaRecorder(out);
+      mr = mime ? new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: VIDEO_BITRATE }) : new MediaRecorder(out);
     } catch {
       return setErr("This phone can't record here. Record with your camera app, then pick it from your gallery.");
     }

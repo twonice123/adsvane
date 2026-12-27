@@ -7,7 +7,7 @@ export const MIN_RATIO = 4 / 5;
 export const MAX_RATIO = 1.91;
 export const VIDEO_SHORT = 1080;
 export const VIDEO_LONG = 1920;
-export const VIDEO_BITRATE = 3_500_000;
+export const VIDEO_BITRATE = 5_000_000; // sharp 1080p; 15 s is about 9 MB
 export const AUDIO_BITRATE = 128_000;
 export const SOUND_SECONDS = 30;
 
@@ -58,7 +58,7 @@ export function videoSize(vw: number, vh: number) {
   return { W: Math.round((vw * s) / 2) * 2, H: Math.round((vh * s) / 2) * 2 };
 }
 // Already small enough to post as it is?
-export const videoIsSmall = (size: number, vw: number, vh: number) => size <= 6 * 1024 * 1024 && Math.min(vw, vh) <= VIDEO_SHORT && Math.max(vw, vh) <= VIDEO_LONG;
+export const videoIsSmall = (size: number, vw: number, vh: number) => size <= 10 * 1024 * 1024 && Math.min(vw, vh) <= VIDEO_SHORT && Math.max(vw, vh) <= VIDEO_LONG;
 
 export function recorderType() {
   const opts = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
