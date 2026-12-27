@@ -1200,7 +1200,7 @@ footer{background:transparent;border-top-color:#eadff3}
 .pf-logo .pf-hint{display:none}
 
 /* Explore: everyone's posts in one grid */
-.ex{padding-bottom:90px}
+.ex{padding-bottom:0}
 .ex-h{margin:16px 0 12px}
 @media (max-width:700px){.ex .gal{margin-left:-16px;margin-right:-16px}}
 /* A business page slides in, like opening a profile in a social app */
@@ -1815,3 +1815,13 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .recent-x{flex:none;border:0;background:none;color:#8a83a3;padding:8px;cursor:pointer;display:grid;place-items:center}
 .recent-more{justify-content:center}
 .recent-more button{border:0;background:none;color:#8a83a3;font:600 15px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;cursor:pointer}
+.tabs.me-tabs2{margin:14px 0 12px}
+.tabs.me-tabs2 a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.at-list{margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.6}
+
+/* ☰ menu: small legal links at the bottom (the page footer is hidden on phones) */
+.drawer .drawer-legal{margin:14px 6px 4px;color:var(--ink-3);font-size:13px}
+.drawer .drawer-legal a{display:inline;padding:0;font:inherit;color:inherit;text-decoration:underline;width:auto;background:none}
+/* phones: profiles end at the grid, like other photo apps; no footer or empty gap under it */
+@media (max-width:700px){body>footer{display:none!important}}
+

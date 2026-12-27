@@ -34,7 +34,7 @@ export type ProfileInfo = {
   cover_focus: string | null;
 };
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
     // Escape closes this sheet, unless the photo framing window is open on top of it.
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector(".fe-back, .ppc, .ppe-back") && onClose();
