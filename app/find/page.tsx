@@ -9,7 +9,7 @@ import { isVideo } from "@/lib/posts";
 import { addressText, geocode, locate, miles, milesText, type Point } from "@/lib/geo";
 import { fit, parseSearch, splitPlace } from "@/lib/search";
 import { Logo } from "../components/Logo";
-import SearchBox, { ExactLink } from "./SearchBox";
+import SearchBox from "./SearchBox";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Find local services" };
@@ -36,6 +36,9 @@ export default async function Directory({ searchParams }: { searchParams: Promis
   const exactSpot = point(...(decodeURIComponent(jar.get("av_loc")?.value || "").split(",") as [string, string]));
   const roughSpot = point(hdr.get("x-vercel-ip-latitude"), hdr.get("x-vercel-ip-longitude"));
   const me = exactSpot || roughSpot;
+
+  // Nothing is listed until the visitor searches.
+  if (!raw) return <div className="wrap findpage"><SearchBox defaultValue="" /></div>;
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("businesses").select("*").order("created_at", { ascending: false }).limit(1000);
@@ -161,33 +164,14 @@ export default async function Directory({ searchParams }: { searchParams: Promis
   };
   const sorted = [...pool.filter((b) => sponsored.has(b.id)).sort(byDistance), ...pool.filter((b) => !sponsored.has(b.id)).sort(byDistance)];
 
-  const heading = raw
-    ? `${sorted.length} result${sorted.length === 1 ? "" : "s"}${place ? ` in ${placeLabel}` : me ? " near you" : ""}`
-    : me && sorted.length
-      ? "Shops near you"
-      : "";
-
   return (
-    <div className="wrap">
-      <h1>Find local services you can trust</h1>
-      <p className="sub">Type what you need. We show the closest shops first. Add a city to look somewhere else, like &ldquo;braiding Fort Worth&rdquo;.</p>
+    <div className="wrap findpage">
       <SearchBox defaultValue={raw} />
 
       {sp.loc === "off" && !exactSpot && (
-        <p className="note" role="alert">
-          We couldn&apos;t get your location. To see shops closest to you, turn on Location on your phone and allow it for this website, then
-          search again. Or type your city, like &ldquo;braiding shop Lanham&rdquo;.
-        </p>
+        <p className="note" role="alert">Location is off. Turn on Location for this website, or add a city to your search.</p>
       )}
-      {error && <p className="err">Search is having trouble right now. Please try again.</p>}
-      {heading && (
-        <p className="found">
-          <b>{heading}</b>
-          {me && !exactSpot && dist.size > 0 && (
-            <span className="muted"> · Miles are from your rough area. <ExactLink /></span>
-          )}
-        </p>
-      )}
+      {error && <p className="err">Search is temporarily unavailable. Please try again.</p>}
 
       <div className="list">
         {sorted.map((b) => {
@@ -202,7 +186,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
           const dir = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(showStreet ? addr : pt ? `${pt.lat},${pt.lng}` : addr)}`;
           const tel = b.phone ? b.phone.replace(/[^\d+]/g, "") : "";
           return (
-            <div key={b.id} className={`row${s ? " sponsored" : ""}`}>
+            <div key={b.id} className={`row${s ? " sponsored" : ""}`} data-recent-slug={b.slug} data-recent-name={b.name} data-recent-pic={b.logo_url || pics[0] || ""}>
               <Logo name={b.name} url={b.logo_url} focus={b.logo_focus} />
               <div>
                 <h3>
@@ -246,13 +230,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
           );
         })}
         {!sorted.length && !error && (
-          <div className="card">
-            <h2>{placeMiss ? `No businesses in ${placeLabel} yet` : raw ? "No businesses found for that search" : "No businesses yet"}</h2>
-            <p className="sub">
-              {raw && "Try fewer words, like “braids near me”, or a nearby city. "}
-              Own a local business? <Link href="/dashboard">List it free on Goozio</Link>. It takes about five minutes.
-            </p>
-          </div>
+          <p className="findnone">{placeMiss ? `No results in ${placeLabel}` : "No results found"}</p>
         )}
       </div>
     </div>

@@ -120,11 +120,52 @@ export function LocationAsk({ onAllowed, ask = false }: { onAllowed: () => void;
 }
 
 // One search box: "braiding shop near me", "barber Fort Worth", "nails 20706".
+// Recent searches, kept on this device: typed searches and businesses opened from results.
+type Recent = { q: string } | { name: string; slug: string; pic?: string };
+const RECENT = "gz_recent";
+const keyOf = (r: Recent) => ("q" in r ? "q:" + r.q.toLowerCase() : "b:" + r.slug);
+function readRecent(): Recent[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+function writeRecent(list: Recent[]) {
+  try {
+    localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 30)));
+  } catch {}
+}
+function addRecent(r: Recent) {
+  writeRecent([r, ...readRecent().filter((x) => keyOf(x) !== keyOf(r))]);
+}
+
 export default function SearchBox({ defaultValue }: { defaultValue: string }) {
   const [q, setQ] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
+  const [recent, setRecent] = useState<Recent[]>([]);
+  const [more, setMore] = useState(false);
+
+  useEffect(() => {
+    setRecent(readRecent());
+    // Businesses opened from the results are remembered with their picture.
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>("[data-recent-slug]");
+      if (a) addRecent({ name: a.dataset.recentName || "", slug: a.dataset.recentSlug || "", pic: a.dataset.recentPic || undefined });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
+  function remove(r: Recent) {
+    const next = readRecent().filter((x) => keyOf(x) !== keyOf(r));
+    writeRecent(next);
+    setRecent(next);
+  }
 
   async function go(text: string) {
+    addRecent({ q: text.trim() });
     const u = new URL("/find", location.href);
     if (text.trim()) u.searchParams.set("q", text.trim());
     if (NEAR.test(text) && !savedSpot()) {
@@ -137,31 +178,61 @@ export default function SearchBox({ defaultValue }: { defaultValue: string }) {
   return (
     <>
       <LocationAsk onAllowed={reload} />
-      <form
-        className="search one"
-        action="/find"
-        onSubmit={(e) => {
-          e.preventDefault();
-          go(q);
-        }}
-      >
-        <input
-          name="q"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="What do you need? e.g. braiding, barber, nails"
-          aria-label="What are you looking for, and where?"
-          enterKeyHint="search"
-        />
-        <button type="submit" disabled={busy}>{busy ? "Finding you…" : "Search"}</button>
-      </form>
-      <div className="quick">
-        {["Braiding", "Hair salon", "Barber", "Nails", "Cleaning", "Movers"].map((t) => (
-          <button key={t} type="button" className="chip2" onClick={() => { setQ(t); go(t); }}>
-            {t}
-          </button>
-        ))}
+      <div className="findbar">
+        <button
+          type="button"
+          className="findback"
+          aria-label="Back"
+          onClick={() => (history.length > 1 ? history.back() : (location.href = "/"))}
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 5l-7 7 7 7" /></svg>
+        </button>
+        <form
+          className="findbox"
+          action="/find"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (q.trim()) go(q);
+          }}
+        >
+          <svg className="findic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
+          <input
+            name="q"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search services"
+            aria-label="Search services and accounts"
+            enterKeyHint="search"
+            autoFocus={!defaultValue}
+          />
+          <button type="submit" disabled={busy}>{busy ? "Locating…" : "Search"}</button>
+        </form>
       </div>
+      {!defaultValue && recent.length > 0 && (
+        <ul className="recent">
+          {(more ? recent : recent.slice(0, 8)).map((r) => (
+            <li key={keyOf(r)}>
+              <svg className="recent-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" /><path d="M12 7v5l3 2" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
+              {"q" in r ? (
+                <button type="button" className="recent-t" onClick={() => { setQ(r.q); go(r.q); }}>{r.q}</button>
+              ) : (
+                <a className="recent-t" href={`/b/${r.slug}`}>
+                  {r.pic ? <img src={r.pic} alt="" /> : null}
+                  <span>{r.name}</span>
+                </a>
+              )}
+              <button type="button" className="recent-x" aria-label="Remove" onClick={() => remove(r)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </li>
+          ))}
+          {!more && recent.length > 8 && (
+            <li className="recent-more"><button type="button" onClick={() => setMore(true)}>See more</button></li>
+          )}
+        </ul>
+      )}
     </>
   );
 }
