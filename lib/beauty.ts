@@ -12,6 +12,8 @@ export type Beauty = {
   lips?: number; // 0..1 soft rose lip color
   blush?: number; // 0..1 soft cheek color
   hair?: number; // 0..1 darker, richer hair
+  hairColor?: string; // new hair color (keeps the hair's own light and shine)
+  lipColor?: string; // lip color for "lips" (default soft rose)
 };
 
 export const BEAUTY: Record<string, Beauty> = {
@@ -22,6 +24,12 @@ export const BEAUTY: Record<string, Beauty> = {
   glam: { smooth: 0.9, tone: 0.4, teeth: 0.9, eyes: 0.8, bigEyes: 0.6, lips: 0.65, blush: 0.4 },
   "fresh-face": { smooth: 0.55, teeth: 0.6, eyes: 0.5 },
   darkhair: { smooth: 0.7, hair: 1 },
+  cartoon: { smooth: 0.6, eyes: 0.8, bigEyes: 3.5 },
+  "hair-rose": { smooth: 0.5, hairColor: "#e0a39a" },
+  "hair-honey": { smooth: 0.5, hairColor: "#d29a62" },
+  "hair-copper": { smooth: 0.5, hairColor: "#c4532a" },
+  "hair-lilac": { smooth: 0.5, hairColor: "#b9a0e0" },
+  lips: { smooth: 0.6, lips: 1, lipColor: "#c8102e" },
 };
 
 // Face mesh point lists (MediaPipe Face Mesh numbering).
@@ -81,11 +89,12 @@ export class BeautyPainter {
     const fw = Math.hypot(p(454).x - p(234).x, p(454).y - p(234).y);
     if (fw < 20) return;
     if (b.hair && hairMask) this.darkHair(ctx, hairMask, b.hair);
+    if (b.hairColor && hairMask) this.tintHair(ctx, hairMask, b.hairColor);
     if (b.bigEyes) for (const e of [EYE_L, EYE_R]) this.enlarge(ctx, e.map(p), fw, b.bigEyes);
     if (b.smooth) this.smoothSkin(ctx, p, fw, b.smooth, b.tone || 0);
     if (b.eyes) for (const e of [EYE_L, EYE_R]) this.brightEye(ctx, e.map(p), b.eyes);
     if (b.teeth) this.whiten(ctx, p, fw, b.teeth);
-    if (b.lips) this.lipColor(ctx, p, b.lips);
+    if (b.lips) this.lipColor(ctx, p, b.lips, b.lipColor);
     if (b.blush) this.blushCheeks(ctx, p, fw, b.blush);
   }
 
@@ -247,36 +256,71 @@ export class BeautyPainter {
     ctx.restore();
   }
 
-  // Slightly bigger eyes: the eye area is drawn a little larger, fading out at the edges.
+  // Bigger eyes: a smooth bulge around each eye (no seams), strongest in the middle and
+  // fading to nothing at the edge, so brows and cheeks just move gently with it.
   private enlarge(ctx: CanvasRenderingContext2D, e: P[], fw: number, amount: number) {
     const cx = e.reduce((a, q) => a + q.x, 0) / e.length;
     const cy = e.reduce((a, q) => a + q.y, 0) / e.length;
-    const rad = fw * 0.16;
-    const d = Math.ceil(rad * 2);
-    size(this.eye, d, d);
-    const ec = this.eye.getContext("2d")!;
-    const k = 1 + 0.1 * amount;
-    ec.globalCompositeOperation = "copy";
-    ec.drawImage(ctx.canvas, cx - rad / k, cy - rad / k, (rad * 2) / k, (rad * 2) / k, 0, 0, d, d);
-    ec.globalCompositeOperation = "destination-in";
-    const g = ec.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, d / 2);
-    g.addColorStop(0, "rgba(0,0,0,1)");
-    g.addColorStop(0.55, "rgba(0,0,0,1)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ec.fillStyle = g;
-    ec.fillRect(0, 0, d, d);
-    ec.globalCompositeOperation = "source-over";
-    ctx.drawImage(this.eye, cx - rad, cy - rad, d, d);
+    const R = fw * (amount > 1 ? 0.24 : 0.17);
+    const s = Math.min(0.55, 0.12 * amount);
+    const x0 = Math.max(0, Math.floor(cx - R));
+    const y0 = Math.max(0, Math.floor(cy - R));
+    const x1 = Math.min(ctx.canvas.width, Math.ceil(cx + R));
+    const y1 = Math.min(ctx.canvas.height, Math.ceil(cy + R));
+    const w = x1 - x0;
+    const h = y1 - y0;
+    if (w < 4 || h < 4) return;
+    const src = ctx.getImageData(x0, y0, w, h);
+    const out = ctx.createImageData(w, h);
+    const a = src.data;
+    const o = out.data;
+    const ox = cx - x0;
+    const oy = cy - y0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const dx = x - ox;
+        const dy = y - oy;
+        const d = Math.sqrt(dx * dx + dy * dy) / R;
+        if (d >= 1) {
+          o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = 255;
+          continue;
+        }
+        const k = 1 - s * (1 - d * d);
+        const sx = Math.min(w - 1.001, Math.max(0, ox + dx * k));
+        const sy = Math.min(h - 1.001, Math.max(0, oy + dy * k));
+        const xi = sx | 0;
+        const yi = sy | 0;
+        const fx = sx - xi;
+        const fy = sy - yi;
+        const j = (yi * w + xi) * 4;
+        const j2 = j + w * 4;
+        for (let c = 0; c < 3; c++) {
+          const top = a[j + c] + (a[j + 4 + c] - a[j + c]) * fx;
+          const bot = a[j2 + c] + (a[j2 + 4 + c] - a[j2 + c]) * fx;
+          o[i + c] = top + (bot - top) * fy;
+        }
+        o[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(out, x0, y0);
   }
 
-  private lipColor(ctx: CanvasRenderingContext2D, p: (i: number) => P, amount: number) {
+  private lipColor(ctx: CanvasRenderingContext2D, p: (i: number) => P, amount: number, color?: string) {
     ctx.save();
     ctx.beginPath();
     path(ctx, LIPS_OUT.map(p));
     path(ctx, LIPS_IN.map(p));
     ctx.clip("evenodd");
-    fillAll(ctx, "soft-light", "#e0306a", 0.6 * amount);
-    fillAll(ctx, "multiply", "#f2b8c8", 0.35 * amount);
+    if (color) {
+      // A full lip color that keeps the lips' own shine and lines.
+      fillAll(ctx, "color", color, 0.75 * amount);
+      fillAll(ctx, "multiply", color, 0.35 * amount);
+      fillAll(ctx, "soft-light", "#ffffff", 0.2 * amount);
+    } else {
+      fillAll(ctx, "soft-light", "#e0306a", 0.6 * amount);
+      fillAll(ctx, "multiply", "#f2b8c8", 0.35 * amount);
+    }
     ctx.restore();
   }
 
@@ -324,6 +368,42 @@ export class BeautyPainter {
     ctx.save();
     ctx.globalAlpha = amount;
     ctx.drawImage(this.hairC, 0, 0);
+    ctx.restore();
+  }
+
+  // New hair color. The hair keeps its own light, shadows and shine (color blend), so it looks dyed, not painted.
+  private tintHair(ctx: CanvasRenderingContext2D, hairMask: HTMLCanvasElement, color: string) {
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
+    const c = this.hairC;
+    size(c, W, H);
+    const hc = c.getContext("2d")!;
+    hc.globalAlpha = 1;
+    hc.globalCompositeOperation = "copy";
+    hc.drawImage(ctx.canvas, 0, 0);
+    // Lift dark hair first so light colors (blonde, lilac) can show.
+    hc.globalCompositeOperation = "screen";
+    hc.globalAlpha = 0.5;
+    hc.fillStyle = color;
+    hc.fillRect(0, 0, W, H);
+    hc.globalCompositeOperation = "color";
+    hc.globalAlpha = 0.8;
+    hc.fillRect(0, 0, W, H);
+    // Bring back the hair's own strands, highlights and shadows.
+    hc.globalCompositeOperation = "overlay";
+    hc.globalAlpha = 0.55;
+    hc.drawImage(ctx.canvas, 0, 0);
+    hc.globalCompositeOperation = "soft-light";
+    hc.globalAlpha = 0.5;
+    hc.drawImage(ctx.canvas, 0, 0);
+    hc.globalCompositeOperation = "destination-in";
+    hc.globalAlpha = 1;
+    hc.imageSmoothingEnabled = true;
+    hc.drawImage(hairMask, 0, 0, W, H);
+    hc.globalCompositeOperation = "source-over";
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(c, 0, 0);
     ctx.restore();
   }
 }
