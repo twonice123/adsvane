@@ -84,11 +84,7 @@ export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps }:
           </li>
         ))}
       </ul>
-      {m.bio ? (
-        <p className="mp-bio">{m.bio}</p>
-      ) : (
-        isOwner && <button type="button" className="mp-addbio" onClick={() => setOpen("edit")}>+ Add bio</button>
-      )}
+      {m.bio && <p className="mp-bio">{m.bio}</p>}
       <div className="mp-btns">
         {isOwner ? (
           <>

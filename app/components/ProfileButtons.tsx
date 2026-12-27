@@ -156,7 +156,7 @@ export default function ProfileButtons({
   return (
     <>
       <div className="pbtns">
-        {isOwner && <button type="button" className="pb" onClick={() => setOpen("edit")}>Edit profile</button>}
+        {isOwner && <button type="button" className="pb pb-main" onClick={() => setOpen("edit")}>Edit profile</button>}
         {!isOwner && saved !== null && <SaveBiz businessId={info.id} saved={saved} />}
         <button type="button" className="pb" onClick={() => { prefetchPic(info.logo_url, info.name); setOpen("share"); }}>{isOwner ? "Share profile" : "Share"}</button>
         <button type="button" className={isOwner ? "pb" : "pb pb-main"} onClick={() => setOpen("contact")}>Contact</button>
