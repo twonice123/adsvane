@@ -8,7 +8,7 @@ import { Logo } from "@/app/components/Logo";
 import MemberTop from "@/app/components/MemberTop";
 import Empty from "@/app/components/MemberEmpty";
 import { exploreFeed } from "@/lib/explore-feed";
-import { TAB_ICONS } from "@/app/components/tabIcons";
+import { TAB_ICONS, LikeHeart } from "@/app/components/tabIcons";
 import { whereText } from "@/lib/data";
 
 export const metadata = { title: "My page", robots: { index: false } };
@@ -75,8 +75,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
         <nav className="mp-tabs" aria-label="My page">
           {TABS.map((x) => (
             <Link key={x.key} href={`/me?tab=${x.key}`} className={x.key === tab ? "on" : ""} aria-current={x.key === tab ? "page" : undefined}>
-              {TAB_ICONS[x.key === "posts" ? "photos" : x.key]}
-              <span>{x.label}</span>
+              {x.key === "likes" ? <LikeHeart /> : TAB_ICONS[x.key === "posts" ? "photos" : x.key]}
+              {x.key === "likes" ? <span className="sr-only">{x.label}</span> : <span>{x.label}</span>}
             </Link>
           ))}
         </nav>
