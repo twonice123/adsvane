@@ -10,6 +10,7 @@ import Link from "next/link";
 import { focusStyle } from "@/lib/data";
 import { Sheet } from "./ProfileButtons";
 import ProfilePicEdit from "./ProfilePicEdit";
+import { TAB_ICONS, LikeHeart } from "./tabIcons";
 
 export type MemberInfo = { id: string; name: string; bio: string | null; avatar_url: string | null; avatar_focus: string | null };
 
@@ -49,7 +50,7 @@ const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "
 
 // A personal account's profile header: centered picture with a colored ring,
 // name, numbers, bio and buttons (for the owner, a profile checklist too).
-export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps }: { m: MemberInfo; isOwner: boolean; profileUrl: string; qr: string; stats: Stat[]; steps?: { done: boolean; label: string; action: "edit" | string }[] }) {
+export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps, tab }: { m: MemberInfo; isOwner: boolean; profileUrl: string; qr: string; stats: Stat[]; tab?: string; steps?: { done: boolean; label: string; action: "edit" | string }[] }) {
   const [open, setOpen] = useState<"" | "edit" | "share">("");
   const [copied, setCopied] = useState(false);
   const close = () => setOpen("");
@@ -85,19 +86,32 @@ export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps }:
         ))}
       </ul>
       {m.bio && <p className="mp-bio">{m.bio}</p>}
+      {isOwner && tab ? (
+        <nav className="mp-row" aria-label="My page">
+          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("edit")}>Edit profile</button>
+          <Link href="/me?tab=posts" className={`mp-r${tab === "posts" ? " on" : ""}`} aria-label="Posts" aria-current={tab === "posts" ? "page" : undefined}>{TAB_ICONS.photos}</Link>
+          <Link href="/me?tab=likes" className={`mp-r${tab === "likes" ? " on" : ""}`} aria-label="Likes" aria-current={tab === "likes" ? "page" : undefined}><LikeHeart /></Link>
+          <Link href="/me?tab=saved" className={`mp-r${tab === "saved" ? " on" : ""}`} aria-label="Saved" aria-current={tab === "saved" ? "page" : undefined}>{TAB_ICONS.saved}</Link>
+          <button type="button" className="mp-r" aria-label="Share profile" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+          </button>
+          <Link href="/me?tab=drafts" className={`mp-r${tab === "drafts" ? " on" : ""}`} aria-label="Drafts" aria-current={tab === "drafts" ? "page" : undefined}>{TAB_ICONS.drafts}</Link>
+        </nav>
+      ) : (
       <div className="mp-btns">
-        {isOwner ? (
-          <>
-            <button type="button" className="mp-b mp-main" onClick={() => setOpen("edit")}>Edit profile</button>
-            <button type="button" className="mp-b" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
-            <Link className="mp-b mp-icon" href="/me?tab=saved" aria-label="Saved">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-            </Link>
-          </>
-        ) : (
-          <button type="button" className="mp-b mp-main" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
-        )}
-      </div>
+          {isOwner ? (
+            <>
+              <button type="button" className="mp-b mp-main" onClick={() => setOpen("edit")}>Edit profile</button>
+              <button type="button" className="mp-b" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
+              <Link className="mp-b mp-icon" href="/me?tab=saved" aria-label="Saved">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+              </Link>
+            </>
+          ) : (
+            <button type="button" className="mp-b mp-main" onClick={() => { prefetchPic(m.avatar_url, m.name); setOpen("share"); }}>Share profile</button>
+          )}
+        </div>
+      )}
 
       {isOwner && steps && done < steps.length && (
         <section className="mp-steps" aria-label="Complete your profile">

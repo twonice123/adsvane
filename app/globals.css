@@ -1884,3 +1884,13 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-tabs a.on .mp-heart path:first-of-type{fill:#fff}
 .mp-tabs a.on .mp-heart path:last-of-type{stroke:#d0468f;stroke-opacity:.35}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Personal page: Edit profile + Posts, Likes, Saved, Share, Drafts in one row */
+.mp-row{display:flex;align-items:center;gap:6px;width:100%;max-width:420px;margin-top:16px}
+.mp-r{flex:0 0 42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#5a48a8;cursor:pointer;text-decoration:none;box-shadow:0 2px 8px rgba(76,58,153,.1)}
+.mp-r svg{width:20px;height:20px}
+.mp-r .mp-heart{width:23px;height:23px;filter:drop-shadow(0 2px 3px rgba(208,70,143,.3))}
+.mp-r.on{background:var(--grad);color:#fff;box-shadow:0 5px 14px rgba(138,63,184,.3)}
+.mp-r.on .mp-heart path:first-of-type{fill:#fff}
+.mp-r.on .mp-heart path:last-of-type{stroke:#d0468f;stroke-opacity:.35}
+.mp-r-edit{flex:1;height:42px;border-radius:999px;background:var(--grad);color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;white-space:nowrap;padding:0 12px;box-shadow:0 5px 14px rgba(138,63,184,.3)}
+.mp + .mp-hint,.dhead + .mp-hint{margin-top:14px}
