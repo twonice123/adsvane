@@ -8,6 +8,7 @@ import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import LocationInput from "./LocationInput";
 import ManualAddress from "./ManualAddress";
 import SaveBiz from "./SaveBiz";
+import { useHashTab, TabIcons, type PTab } from "./ProfileTabs";
 import ProfilePicEdit from "./ProfilePicEdit";
 import { useBackClose } from "@/lib/useBackClose";
 
@@ -138,7 +139,9 @@ export default function ProfileButtons({
   profileUrl,
   qr,
   saved = null,
+  tabs,
 }: {
+  tabs: PTab[];
   info: ProfileInfo;
   isOwner: boolean;
   saved?: boolean | null;
@@ -152,15 +155,22 @@ export default function ProfileButtons({
   const tel = info.phone ? info.phone.replace(/[^\d+]/g, "") : "";
   const where = whereText(info, info.show_address);
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
+  const [on, pick] = useHashTab(tabs.map((t) => t.key));
 
   return (
     <>
-      <div className="pbtns">
-        {isOwner && <button type="button" className="pb pb-main" onClick={() => setOpen("edit")}>Edit profile</button>}
-        {!isOwner && saved !== null && <SaveBiz businessId={info.id} saved={saved} />}
-        <button type="button" className="pb" onClick={() => { prefetchPic(info.logo_url, info.name); setOpen("share"); }}>{isOwner ? "Share profile" : "Share"}</button>
-        <button type="button" className={isOwner ? "pb" : "pb pb-main"} onClick={() => setOpen("contact")}>Contact</button>
-      </div>
+      <nav className="mp-row" role="tablist" aria-label="Business page">
+        {isOwner ? (
+          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("edit")}>Edit profile</button>
+        ) : (
+          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("contact")}>Contact</button>
+        )}
+        <TabIcons tabs={tabs} on={on} pick={pick} />
+        {!isOwner && saved !== null && <SaveBiz businessId={info.id} saved={saved} icon />}
+        <button type="button" className="mp-r" aria-label="Share profile" onClick={() => { prefetchPic(info.logo_url, info.name); setOpen("share"); }}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+        </button>
+      </nav>
 
       {open === "edit" && (
         <Sheet title="Edit profile" onClose={close}>

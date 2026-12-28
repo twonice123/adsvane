@@ -8,8 +8,6 @@ import { AMENITIES, AMENITY_LABEL, DAYS, SOCIAL, STATES, whereText, socialLink, 
 import { ratingsFor, sponsoredIds } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
 import Gallery from "@/app/components/Gallery";
-import ProfileTabs from "@/app/components/ProfileTabs";
-import { profileTabs } from "@/app/components/tabIcons";
 import { toPosts } from "@/lib/posts";
 import { memberPosts } from "@/lib/member";
 import ProfileTop from "@/app/components/ProfileTop";
@@ -53,13 +51,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   const savedBiz = user && !isOwner
     ? !!(await supabase.from("business_saves").select("business_id").eq("user_id", user.id).eq("business_id", biz.id).maybeSingle()).data
     : null;
-  const [{ data: reviews }, { data: photoRows }, ratings, sponsored, reposts, saved] = await Promise.all([
+  const [{ data: reviews }, { data: photoRows }, ratings, sponsored, reposts, saved, liked] = await Promise.all([
     supabase.from("reviews").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(50),
     supabase.from("business_photos").select("id, url, caption, post_text, post_id, position, view_count, poster_url, title, place, link_url, audience, allow_comments, allow_reposts").eq("business_id", biz.id).eq("hidden", false).order("created_at", { ascending: false }).limit(1000),
     ratingsFor(supabase, [biz.id]),
     sponsoredIds(supabase, [biz.id]),
     memberPosts(supabase, biz.owner_id, "reposts", user?.id || null),
     isOwner ? memberPosts(supabase, biz.owner_id, "saved", user!.id) : Promise.resolve([]),
+    isOwner ? memberPosts(supabase, biz.owner_id, "likes", user!.id) : Promise.resolve([]),
   ]);
   const r = ratings.get(biz.id);
   const revs = (reviews as Review[]) || [];
@@ -114,7 +113,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           saved={savedBiz}
           sponsored={sponsored.has(biz.id)}
         />
-        <ProfileTabs tabs={profileTabs(isOwner)} />
       </div>
 
       <div className="grid" id="ptb" data-tab="photos">
@@ -205,6 +203,13 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               empty={<p className="muted" style={{ margin: 0 }}>{isOwner ? "Photos you repost from other businesses show here." : `${biz.name} hasn't reposted anything yet.`}</p>}
             />
           </section>
+
+          {isOwner && (
+            <section className="card tabp" data-p="likes" id="likes">
+              <h2>Likes</h2>
+              <Gallery photos={liked} loginNext={`/b/${biz.slug}`} empty={<p className="muted" style={{ margin: 0 }}>Posts you like show here.</p>} />
+            </section>
+          )}
 
           {isOwner && (
             <section className="card tabp" data-p="saved" id="saved">

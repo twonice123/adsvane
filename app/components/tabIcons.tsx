@@ -13,12 +13,13 @@ export const TAB_ICONS = {
   places: <svg {...s} {...line}><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></svg>,
 };
 
-export function profileTabs(withSaved: boolean) {
+export function profileTabs(isOwner: boolean) {
   return [
-    { key: "photos", label: "Photos", icon: TAB_ICONS.photos },
+    { key: "photos", label: "Posts", icon: TAB_ICONS.photos },
+    ...(isOwner ? [{ key: "likes", label: "Likes", icon: <LikeHeart /> }] : []),
     { key: "reviews", label: "Reviews", icon: TAB_ICONS.reviews },
     { key: "reposts", label: "Reposts", icon: TAB_ICONS.reposts },
-    ...(withSaved ? [{ key: "saved", label: "Saved", icon: TAB_ICONS.saved }] : []),
+    ...(isOwner ? [{ key: "saved", label: "Saved", icon: TAB_ICONS.saved }] : []),
   ];
 }
 

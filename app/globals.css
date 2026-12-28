@@ -1894,3 +1894,7 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-r.on .mp-heart path:last-of-type{stroke:#d0468f;stroke-opacity:.35}
 .mp-r-edit{flex:1;height:42px;border-radius:999px;background:var(--grad);color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;white-space:nowrap;padding:0 12px;box-shadow:0 5px 14px rgba(138,63,184,.3)}
 .mp + .mp-hint,.dhead + .mp-hint{margin-top:14px}
+#ptb[data-tab="likes"] .tabp[data-p="likes"]{display:block}
+.mp-row .mp-r{flex-basis:40px;height:40px}
+.mp-row .mp-r-edit{flex:1 1 auto;min-width:0}
+.mp-biz .mp-row{gap:5px}

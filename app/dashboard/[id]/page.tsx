@@ -15,8 +15,6 @@ import CopyLink from "./CopyLink";
 import ScrollTop from "@/app/components/ScrollTop";
 import ProfileTop from "@/app/components/ProfileTop";
 import { getMe } from "@/lib/auth";
-import ProfileTabs from "@/app/components/ProfileTabs";
-import { profileTabs } from "@/app/components/tabIcons";
 import { memberPosts } from "@/lib/member";
 import { managed, roleName } from "@/lib/access";
 
@@ -38,13 +36,14 @@ export default async function Manage({ params, searchParams }: { params: Promise
   const stories = await loadStories(supabase, id);
   const { data: paused } = await supabase.rpc("is_paused", { p_user: biz.owner_id });
 
-  const [{ data: promos }, { data: reviews }, { data: photoRows }, ratings, reposts, saved] = await Promise.all([
+  const [{ data: promos }, { data: reviews }, { data: photoRows }, ratings, reposts, saved, liked] = await Promise.all([
     supabase.from("promotions").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(5),
     supabase.from("reviews").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(5),
     supabase.from("business_photos").select("*").eq("business_id", id).order("created_at", { ascending: false }),
     ratingsFor(supabase, [id]),
     memberPosts(supabase, user!.id, "reposts", user!.id),
     memberPosts(supabase, user!.id, "saved", user!.id),
+    memberPosts(supabase, user!.id, "likes", user!.id),
   ]);
   const photos = (photoRows as Photo[]) || [];
   const posts = await toPosts(supabase, photos, user!.id, () => ({ name: biz.name, slug: biz.slug, logo_url: biz.logo_url }));
@@ -88,7 +87,6 @@ export default async function Manage({ params, searchParams }: { params: Promise
           </>)}
           <PhotoUpload businessId={id} kind="gallery" label="+" ariaLabel="New post" multiple className="pbar-plus" wrapClass="pbar-up" postTrigger />
         </div>
-        <ProfileTabs tabs={profileTabs(true)} />
       </div>
       {paused && <p className="note" role="status">Your account is paused, so customers can&apos;t find this page. <Link href="/settings/account">Turn it back on in Settings</Link>.</p>}
       {sp.new && <ScrollTop />}
@@ -125,6 +123,11 @@ export default async function Manage({ params, searchParams }: { params: Promise
             <p className="muted" style={{ fontSize: 12 }}>Ask every customer, not just happy ones, and never offer rewards for reviews.</p>
             <CopyLink url={reviewUrl} />
             <p style={{ marginBottom: 0 }}><a className="b ghost" href={`/dashboard/${id}/qr`} target="_blank">Printable QR poster</a></p>
+          </section>
+
+          <section className="card tabp" data-p="likes" id="likes">
+            <h2>Likes</h2>
+            <Gallery photos={liked} loginNext={`/dashboard/${id}`} empty={<p className="muted" style={{ margin: 0 }}>Posts you like show here.</p>} />
           </section>
 
           <section className="card tabp" data-p="reposts" id="reposts">
