@@ -1880,3 +1880,7 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-biz .pb.pb-main{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(138,63,184,.3)}
 .mp-biz .pb.pb-saved{background:var(--grad);color:#fff}
 .mp-tabs a[role=tab]{cursor:pointer}
+.mp-tabs .mp-heart{filter:drop-shadow(0 2px 4px rgba(208,70,143,.3))}
+.mp-tabs a.on .mp-heart path:first-of-type{fill:#fff}
+.mp-tabs a.on .mp-heart path:last-of-type{stroke:#d0468f;stroke-opacity:.35}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

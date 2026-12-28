@@ -21,3 +21,20 @@ export function profileTabs(withSaved: boolean) {
     ...(withSaved ? [{ key: "saved", label: "Saved", icon: TAB_ICONS.saved }] : []),
   ];
 }
+
+// The Likes tab: a filled heart in the brand gradient, no word.
+export function LikeHeart() {
+  return (
+    <svg className="mp-heart" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="mpHeartGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4c3a99" />
+          <stop offset=".55" stopColor="#8a3fb8" />
+          <stop offset="1" stopColor="#d0468f" />
+        </linearGradient>
+      </defs>
+      <path d="M12 21.2c-.3 0-.6-.1-.8-.3C8.6 18.8 2.5 14.6 2.5 9.1 2.5 6 4.9 3.6 7.9 3.6c1.7 0 3.2.8 4.1 2.1.9-1.3 2.4-2.1 4.1-2.1 3 0 5.4 2.4 5.4 5.5 0 5.5-6.1 9.7-8.7 11.8-.2.2-.5.3-.8.3z" fill="url(#mpHeartGrad)" />
+      <path d="M7.4 6.6c-1.3.2-2.3 1.3-2.4 2.6" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
