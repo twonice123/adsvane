@@ -1898,3 +1898,11 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-row .mp-r{flex-basis:40px;height:40px}
 .mp-row .mp-r-edit{flex:1 1 auto;min-width:0}
 .mp-biz .mp-row{gap:5px}
+/* Phones: post grids run to both screen edges (personal + business pages) */
+@media (max-width:699px){
+  .dwrap>.gal{margin-left:-16px;margin-right:-16px;gap:2px}
+  #ptb #likes.card{margin-left:-16px;margin-right:-16px;border:0;padding:0;background:transparent;box-shadow:none}
+  #ptb #photos.card,#ptb #reposts.card,#ptb #saved.card{padding-left:0;padding-right:0}
+  #ptb #likes .gal{gap:2px}
+  #likes .galitem{aspect-ratio:3/4;border-radius:0}
+}
