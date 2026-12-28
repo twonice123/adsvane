@@ -66,22 +66,15 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
         <MemberTop
           m={{ id: user.id, name, ...prof }}
           isOwner
+          tab={tab}
           stats={[
             { n: st.posts, label: st.posts === 1 ? "Post" : "Posts", href: "/me" },
             { n: st.likes, label: st.likes === 1 ? "Like" : "Likes", href: "/me" },
             { n: st.reactions, label: st.reactions === 1 ? "Reaction" : "Reactions", href: "/me" },
           ]}
         />
-        <nav className="mp-tabs" aria-label="My page">
-          {TABS.map((x) => (
-            <Link key={x.key} href={`/me?tab=${x.key}`} className={x.key === tab ? "on" : ""} aria-current={x.key === tab ? "page" : undefined}>
-              {x.key === "likes" ? <LikeHeart /> : TAB_ICONS[x.key === "posts" ? "photos" : x.key]}
-              {x.key === "likes" ? <span className="sr-only">{x.label}</span> : <span>{x.label}</span>}
-            </Link>
-          ))}
-        </nav>
       </div>
-      {hidden && <h2 className="me-sub">{t.label}</h2>}
+      {hidden && tab !== "saved" && <h2 className="me-sub">{t.label}</h2>}
       {drafts ? (
         <Empty icon={TAB_ICONS.drafts} title="No drafts yet" text={t.empty} />
       ) : places ? (
