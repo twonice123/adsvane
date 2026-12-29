@@ -94,11 +94,9 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ tab
         )
       ) : (
         suggested.length ? (
-          <>
-            <p className="mp-hint">{t.empty}</p>
-            <h2 className="mp-sug">Suggested for you</h2>
+          <div className="me-sugrid">
             <Gallery photos={suggested} loginNext={`/me?tab=${tab}`} empty={null} />
-          </>
+          </div>
         ) : (
           <Gallery
             photos={posts}
