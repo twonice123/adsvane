@@ -8,6 +8,7 @@ import {
 } from "./textStyles";
 import { EMOJI_GROUPS, PROMO_GROUPS } from "./stickers";
 import ReportSheet from "@/app/components/ReportSheet";
+import { useBackClose } from "@/lib/useBackClose";
 
 // Instagram-style editor that opens after picking one photo or video:
 // Audio, Text, Voice-over, Captions and Stickers. On "Next" everything is drawn into
@@ -59,7 +60,7 @@ const AlignIcon = ({ a }: { a: Item["align"] }) => (
   </svg>
 );
 
-export default function MediaEditor({ file, businessId, onCancel, onDone }: { file: File; businessId?: string; onCancel: () => void; onDone: (f: File, edited: boolean) => void }) {
+export default function MediaEditor({ file, businessId, hidden = false, onCancel, onDone }: { file: File; businessId?: string; hidden?: boolean; onCancel: () => void; onDone: (f: File, edited: boolean) => void }) {
   const isVideo = file.type.startsWith("video/");
   const [url] = useState(() => URL.createObjectURL(file));
   const [items, setItems] = useState<Item[]>([]);
@@ -345,6 +346,30 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     setSaving(false);
   }
 
+  // While New post is open on top, the editor waits underneath (paused) with all its edits.
+  useEffect(() => {
+    const els = [vid.current, musicEl.current, voiceEl.current];
+    if (hidden) els.forEach((el) => el?.pause());
+    else {
+      setBusy("");
+      if (vid.current) {
+        vid.current.currentTime = 0;
+        vid.current.play().catch(() => {});
+      }
+      for (const a of [musicEl.current, voiceEl.current]) if (a) { a.currentTime = 0; a.play().catch(() => {}); }
+    }
+  }, [hidden]);
+
+  // The phone's Back closes an open tool (text, stickers, audio…) before leaving the editor.
+  useBackClose(!!panel && !hidden, () => {
+    if (live.current.panel === "text") saveDraftRef.current();
+    else {
+      setAdding(null);
+      setPanel("");
+    }
+  });
+  const saveDraftRef = useRef(() => {});
+
   const selected = items.find((i) => i.id === sel) || null;
   const upd = (id: string, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const setD = (p: Partial<Item>) => setDraft((d) => (d ? { ...d, ...p } : d));
@@ -359,6 +384,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     setTab("kbd");
     setPanel("text");
   }
+  saveDraftRef.current = saveDraft;
   function saveDraft() {
     const d = draft;
     setPanel("");
@@ -804,7 +830,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
   };
 
   return (
-    <div className={`ed${typing ? " typing" : ""}`} ref={root} role="dialog" aria-modal="true" aria-label="Edit your post">
+    <div className={`ed${typing ? " typing" : ""}`} ref={root} hidden={hidden} role="dialog" aria-modal="true" aria-label="Edit your post">
       <div className="ed-top">
         {typing ? (
           <button type="button" className="ed-done" onClick={saveDraft}>Done</button>

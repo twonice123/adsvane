@@ -4,7 +4,7 @@ import { saveLastPick } from "@/lib/lastPick";
 import { useEffect, useRef, useState } from "react";
 import { addVideo, uploadPhoto, type PhotoState } from "../../photo-actions";
 import { browserClient } from "@/lib/supabase/client";
-import { useBackClose } from "@/lib/useBackClose";
+import { useBackSteps } from "@/lib/useBackClose";
 import { PHOTO_BUCKET } from "@/lib/data";
 import MediaEditor from "./MediaEditor";
 import CameraCapture from "./CameraCapture";
@@ -96,12 +96,22 @@ export default function PhotoUpload({
   // Drafts saved on this phone; draftId is the one open now (removed once posted).
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [draftId, setDraftId] = useState("");
-  const [showDrafts, setShowDrafts] = useState(false);
+  // The posting screens, in order (camera, drafts, editor, New post). Each one is a step of the
+  // phone's Back button, so Back goes to the screen before, like Instagram and TikTok.
+  type Screen = "cam" | "drafts" | "edit" | "post";
+  const [trail, setTrail] = useState<Screen[]>([]);
+  const top = trail[trail.length - 1] || "";
+  const go = (s: Screen) => setTrail((t) => [...t.filter((x) => x !== s), s]);
+  const back = () => setTrail((t) => t.slice(0, -1));
+  const closeAll = () => setTrail([]);
+  const showDrafts = top === "drafts";
+  const setShowDrafts = (v: boolean) => (v ? go("drafts") : setTrail((t) => (t[t.length - 1] === "drafts" ? t.slice(0, -1) : t)));
   // One photo or video opens the editor first (text, stickers, music, voice, captions).
   const [editing, setEditing] = useState<File | null>(null);
   const edited = useRef(new WeakSet<File>());
   // Posts start at the in-app camera (record or take a photo), with a gallery button.
-  const [cam, setCam] = useState(false);
+  const cam = top === "cam";
+  const setCam = (v: boolean) => (v ? setTrail(["cam"]) : setTrail((t) => (t[t.length - 1] === "cam" ? t.slice(0, -1) : t)));
   const pick = () => input.current?.click();
   const hasCam = () => typeof navigator !== "undefined" && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
   // Posts open straight into the full-screen camera (Upload and Drafts are inside it).
@@ -145,21 +155,25 @@ export default function PhotoUpload({
       setShareTo("");
       setDraftId("");
       setShareNow(null);
-      setCam(false);
-      if (picked.length === 1) return setEditing(picked[0]);
+      if (picked.length === 1) {
+        setEditing(picked[0]);
+        return go("edit");
+      }
+      setTrail((t) => t.filter((x) => x !== "edit"));
       setPending2({ files: picked, urls: picked.map((f) => URL.createObjectURL(f)) });
+      go("post");
       return;
     }
     send(picked, EMPTY_DETAILS);
   }
 
-  // One Back step covers the editor and the caption sheet that follows it.
-  useBackClose(!!pending2 || !!editing || cam || showDrafts, () => {
-    setShowDrafts(false);
-    setCam(false);
-    setEditing(null);
-    cancelPost();
-  });
+  useBackSteps(trail.length, (n) => setTrail((t) => t.slice(0, n)));
+  // A screen that is no longer in the trail lets go of what it held.
+  useEffect(() => {
+    if (!trail.includes("edit") && editing) setEditing(null);
+    if (!trail.includes("post") && pending2) cancelPost();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trail]);
 
   useEffect(() => {
     if (!openRef) return;
@@ -334,38 +348,39 @@ export default function PhotoUpload({
       <button type="button" className={className} disabled={working} onClick={start} aria-label={ariaLabel} aria-busy={working}>
         {working ? (label === "+" ? <span className="spin" aria-hidden="true" /> : kind === "gallery" ? stage || "Posting…" : "Uploading…") : label}
       </button>
-      {cam && !editing && (
+      {cam && (
         <CameraCapture
           onClose={() => setCam(false)}
           onGallery={pick}
           drafts={drafts.length}
-          onDrafts={() => {
-            setCam(false);
-            setShowDrafts(true);
-          }}
+          onDrafts={() => setShowDrafts(true)}
           onShot={(f) => {
             // Videos recorded here are already 15 seconds or less.
             edited.current.add(f);
-            setCam(false);
             setEditing(f);
+            go("edit");
           }}
         />
       )}
-      {editing && (
+      {editing && trail.includes("edit") && (
         <MediaEditor
+          hidden={top !== "edit"}
           key={`${editing.name}-${editing.lastModified}`}
           file={editing}
           businessId={businessId}
-          onCancel={() => setEditing(null)}
+          onCancel={back}
           onDone={(f, wasEdited) => {
             if (wasEdited) edited.current.add(f);
-            setEditing(null);
+            // The editor stays open underneath, so Back from New post returns to it with the edits.
+            pending2?.urls.forEach((u) => URL.revokeObjectURL(u));
             setPending2({ files: [f], urls: [URL.createObjectURL(f)] });
+            go("post");
           }}
         />
       )}
-      {pending2 && (
+      {pending2 && top === "post" && (
         <NewPost
+          onBack={trail.length > 1 && trail[trail.length - 2] !== "cam" ? back : undefined}
           businessId={businessId}
           files={pending2.files}
           urls={pending2.urls}
@@ -386,7 +401,7 @@ export default function PhotoUpload({
               return { files: p.files.filter((_, k) => k !== i), urls: p.urls.filter((_, k) => k !== i) };
             })
           }
-          onDiscard={cancelPost}
+          onDiscard={closeAll}
           onDraft={async () => {
             const files = pending2.files;
             const id = draftId || crypto.randomUUID();
@@ -398,7 +413,7 @@ export default function PhotoUpload({
                 files: files.map((f) => ({ blob: f, name: f.name, type: f.type, edited: edited.current.has(f) })),
                 details,
               });
-              cancelPost();
+              closeAll();
               setState({ ok: "Saved to drafts. Tap + then Drafts to finish it." });
             } catch {
               setState({ error: "Couldn't save the draft on this device. Please try again." });
@@ -409,7 +424,7 @@ export default function PhotoUpload({
             const d = details;
             const share = shareTo;
             const fromDraft = draftId;
-            cancelPost();
+            closeAll();
             send(files, d, share, fromDraft);
           }}
         />
@@ -430,12 +445,12 @@ export default function PhotoUpload({
                   onOpen={() => {
                     const list = draftFiles(dr);
                     list.forEach((x) => x.edited && edited.current.add(x.file));
-                    setShowDrafts(false);
                     setDetails(dr.details);
                     setShareTo("");
                     setDraftId(dr.id);
                     setShareNow(null);
                     setPending2({ files: list.map((x) => x.file), urls: list.map((x) => URL.createObjectURL(x.file)) });
+                    go("post");
                   }}
                   onDelete={async () => {
                     await deleteDraft(dr.id);
