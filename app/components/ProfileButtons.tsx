@@ -159,7 +159,7 @@ export default function ProfileButtons({
 
   return (
     <>
-      <nav className="mp-row" role="tablist" aria-label="Business page">
+      <nav className={`mp-row${tabs.length > 4 ? " mp-row-many" : ""}`} role="tablist" aria-label="Business page">
         {isOwner ? (
           <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("edit")}>Edit profile</button>
         ) : (

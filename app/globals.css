@@ -1919,3 +1919,14 @@ body:has(.bnav-off) main{padding-bottom:0!important}
   .bpage #ptb{margin-top:14px}
   .bpage #ptb #photos.card{margin-top:0}
 }
+/* Long website/address chips wrap inside the screen instead of pushing the page sideways */
+.mp-meta{width:100%;min-width:0}
+.mp-chip{display:inline-block;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35;border-radius:18px;padding:6px 14px;max-width:100%;box-sizing:border-box}
+.mp,.mp-biz{max-width:100%;min-width:0}
+/* One button row always fits the phone: icons shrink a little when there are many */
+.mp-row{min-width:0}
+.mp-row .mp-r{flex:1 1 0;min-width:34px;max-width:42px;height:auto;aspect-ratio:1}
+.mp-row .mp-r svg{width:19px;height:19px}
+.mp-row .mp-r-edit{flex:0 0 auto;max-width:none;aspect-ratio:auto;height:40px;padding:0 14px;font-size:14px}
+.mp-row.mp-row-many{gap:4px}
+.mp-row.mp-row-many .mp-r-edit{padding:0 12px;font-size:13.5px}
