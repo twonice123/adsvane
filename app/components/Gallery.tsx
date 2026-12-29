@@ -183,14 +183,43 @@ export default function Gallery({
     const i = jumpTo.current;
     if (i === null || open === null) return;
     jumpTo.current = null;
-    const el = feedRef.current?.querySelector<HTMLElement>(`[data-i="${i}"]`);
-    const bar = feedRef.current?.querySelector<HTMLElement>(".pf-bar");
-    if (el && feedRef.current) feedRef.current.scrollTop = el.offsetTop - (bar?.offsetHeight || 0);
+    const box = feedRef.current;
+    if (!box) return;
+    const place = () => {
+      const el = box.querySelector<HTMLElement>(`[data-i="${i}"]`);
+      const bar = box.querySelector<HTMLElement>(".pf-bar");
+      if (el) box.scrollTop = el.offsetTop - (bar?.offsetHeight || 0);
+    };
+    place();
+    // Posts take their height from their photo or video, which loads a moment later. Until the
+    // member touches the screen, keep the tapped post in place as the ones above it grow, so the
+    // feed doesn't slide to another post (Dec 29).
+    pinned.current = true;
+    const ro = new ResizeObserver(() => pinned.current && place());
+    box.querySelectorAll("article[data-i]").forEach((a) => ro.observe(a));
+    const release = () => {
+      pinned.current = false;
+      ro.disconnect();
+    };
+    const t = setTimeout(release, 4000);
+    box.addEventListener("pointerdown", release, { once: true });
+    box.addEventListener("wheel", release, { once: true, passive: true });
+    box.addEventListener("touchstart", release, { once: true, passive: true });
+    window.addEventListener("keydown", release, { once: true });
+    return () => {
+      clearTimeout(t);
+      release();
+      box.removeEventListener("pointerdown", release);
+      box.removeEventListener("wheel", release);
+      box.removeEventListener("touchstart", release);
+      window.removeEventListener("keydown", release);
+    };
   }, [open]);
+  const pinned = useRef(false);
   // The post nearest the middle of the screen is the one that plays and counts a view.
   const ticking = useRef(false);
   function onFeedScroll() {
-    if (ticking.current) return;
+    if (ticking.current || pinned.current) return;
     ticking.current = true;
     requestAnimationFrame(() => {
       ticking.current = false;
