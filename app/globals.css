@@ -1706,6 +1706,7 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .gz-up{justify-self:start;width:56px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:0}
 .gz-up svg{width:52px;height:52px;padding:12px;box-sizing:border-box;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:rgba(30,18,60,.35)}
 .gz-up small{font-size:11px;font-weight:600}
+.gz-up-pic{width:52px;height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.9);object-fit:cover;box-sizing:border-box;display:block;background:rgba(30,18,60,.35)}
 .gz-ring{--p:0;position:relative;width:84px;height:84px;border-radius:50%;border:0;padding:6px;cursor:pointer;background:linear-gradient(135deg,#7c5cff,#c04fd0 50%,#ff5f9e);box-shadow:0 6px 24px rgba(180,70,200,.45)}
 .gz-ring span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .15s,border-radius .15s}
 .gz-ring.rec{width:92px;height:92px;padding:7px;background:conic-gradient(#ff5f9e 0deg,#7c5cff calc(var(--p) * 360deg),rgba(255,255,255,.35) 0);box-shadow:none}
