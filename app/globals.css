@@ -1008,7 +1008,9 @@ body:has(.lp) main{padding-bottom:0!important}
 .pf .pv + .pv{border-top:1px solid var(--line)}
 .pf .pv-top{position:static;border-bottom:0;padding:8px 10px 8px 14px}
 .pf .pv-img{container-type:inline-size;background:#fff}
-.pf .pv-img img,.pf .pv-img video{width:100%!important;height:auto;max-height:min(125cqw, calc(100dvh - 210px))!important;object-fit:cover;display:block}
+/* Posts show whole, at their own shape (tall phone videos too), never cut at the top or bottom (Dec 29). */
+.pf .pv-img img,.pf .pv-img video{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain;display:block}
+@media (min-width:700px){.pf .pv-img img,.pf .pv-img video{width:auto!important;max-width:100%!important;max-height:calc(100dvh - 130px)!important;margin:0 auto}}
 .pf .pvid{display:block}
 .ed-part{display:flex;flex-direction:column;gap:8px}
 .ed-part .ed-row{flex-wrap:nowrap}

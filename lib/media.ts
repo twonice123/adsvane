@@ -3,7 +3,7 @@
 
 // Instagram: photos 1080 wide, from 4:5 (tall) to 1.91:1 (wide). Videos 1080 x 1920 at most.
 export const PHOTO_W = 1080;
-export const MIN_RATIO = 4 / 5;
+export const MIN_RATIO = 9 / 16; // tall phone photos stay whole (Dec 29: user wants posts shown in full)
 export const MAX_RATIO = 1.91;
 export const VIDEO_SHORT = 1080;
 export const VIDEO_LONG = 1920;
@@ -13,7 +13,7 @@ export const SOUND_SECONDS = 30;
 
 const jpeg = (c: HTMLCanvasElement, q: number) => new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", q));
 
-// Photos for posts: 1080 wide, cropped to Instagram's shapes (from the middle), compressed.
+// Photos for posts: 1080 wide, kept whole from tall phone shape (9:16) to wide (1.91:1); only shapes beyond that are trimmed from the middle.
 // Profile pictures and covers keep their shape and are only made smaller.
 export async function shrinkPhoto(file: File, kind: "gallery" | "logo" | "cover" | "story"): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
