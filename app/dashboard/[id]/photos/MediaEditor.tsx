@@ -754,6 +754,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     c.width = W;
     c.height = H;
     const ctx = c.getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
     const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VIDEO_BITRATE, audioBitsPerSecond: AUDIO_BITRATE });
     const chunks: Blob[] = [];
