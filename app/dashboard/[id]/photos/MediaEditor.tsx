@@ -101,6 +101,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
   const voiceEl = useRef<HTMLAudioElement>(null);
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean; sx: number; sy: number } | null>(null);
   const editFrom = useRef<{ x: number; y: number } | null>(null);
+  const movedTyping = useRef(false);
   const stopRec = useRef<(() => void) | null>(null);
   const musicInput = useRef<HTMLInputElement>(null);
   const autoText = useRef("");
@@ -128,7 +129,12 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     const vv = window.visualViewport;
     const el = root.current;
     if (!vv || !el) return;
+    let full = 0, wide = 0;
     const fit = () => {
+      // Remember the screen's full height, so the video keeps its size when the keyboard opens.
+      if (window.innerWidth !== wide) { wide = window.innerWidth; full = 0; }
+      full = Math.max(full, window.innerHeight, vv.height);
+      el.style.setProperty("--fullh", `${full}px`);
       el.style.setProperty("--vvh", `${vv.height}px`);
       el.style.setProperty("--vvt", `${vv.offsetTop}px`);
     };
@@ -346,7 +352,8 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
   function openText(it: Item | null) {
     const base = it || newText();
     editFrom.current = { x: base.x, y: base.y };
-    setDraft({ ...base, x: 0.5, y: 0.42 });
+    movedTyping.current = false;
+    setDraft({ ...base, x: 0.5, y: 0.3 });
     setHsv(hexToHsv(base.color));
     setSel(null);
     setTab("kbd");
@@ -358,7 +365,8 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     setDraft(null);
     setPicking(false);
     if (!d) return;
-    const done = { ...d, ...(editFrom.current || {}) };
+    // Text moved while typing stays where it was put; otherwise it goes back to where it was.
+    const done = movedTyping.current ? d : { ...d, ...(editFrom.current || {}) };
     if (!done.text.trim()) setItems((xs) => xs.filter((x) => x.id !== done.id));
     else if (items.some((x) => x.id === done.id)) upd(done.id, done);
     else setItems((xs) => [...xs, done]);
@@ -406,17 +414,30 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
       return px >= b.x - slack && px <= b.x + b.w + slack && py >= b.y - slack && py <= b.y + b.h + slack;
     });
   }
+  // The text being typed can be pinched and moved too.
+  const typingNow = () => panel === "text" && !!draft;
+  const anyItem = (id: string) => (draft && draft.id === id ? draft : items.find((x) => x.id === id));
+  const updAny = (id: string, p: Partial<Item>) => (draft && draft.id === id ? setD(p) : upd(id, p));
   function onDown(e: React.PointerEvent) {
     e.stopPropagation();
     const { nx, ny } = point(e);
     if (picking) return pickColor(nx, ny);
-    if (panel === "text") {
-      if (e.target !== typer.current) setTab("kbd");
-      return;
-    }
-    if (panel) return;
+    if (panel && panel !== "text") return;
     stage.current!.setPointerCapture?.(e.pointerId);
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (typingNow() && draft) {
+      if (fingers.current.size === 2) {
+        const g = twoFingers();
+        drag.current = null;
+        pinched.current = true;
+        movedTyping.current = true;
+        pinch.current = { id: draft.id, d0: Math.max(10, g.d), a0: g.ang, size0: draft.size, rot0: draft.rot || 0, mx: g.mx, my: g.my, x0: draft.x, y0: draft.y };
+      } else if (fingers.current.size === 1) {
+        pinched.current = false;
+        drag.current = { id: draft.id, dx: nx - draft.x, dy: ny - draft.y, moved: false, sx: e.clientX, sy: e.clientY };
+      }
+      return;
+    }
     if (fingers.current.size === 2) {
       const g = twoFingers();
       const c = canvas.current!;
@@ -447,9 +468,9 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     const p = pinch.current;
     if (p && fingers.current.size >= 2) {
       const g = twoFingers();
-      const it = items.find((x) => x.id === p.id);
+      const it = anyItem(p.id);
       const [lo, hi] = it?.kind === "emoji" ? [0.04, 0.6] : [0.02, 0.32];
-      upd(p.id, {
+      updAny(p.id, {
         size: Math.min(hi, Math.max(lo, p.size0 * (g.d / p.d0))),
         rot: p.rot0 + (g.ang - p.a0),
         x: clamp(p.x0 + g.mx - p.mx),
@@ -461,8 +482,9 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
     d.moved = true;
+    if (typingNow()) movedTyping.current = true;
     const { nx, ny } = point(e);
-    upd(d.id, { x: clamp(nx - d.dx), y: clamp(ny - d.dy) });
+    updAny(d.id, { x: clamp(nx - d.dx), y: clamp(ny - d.dy) });
   }
   function onUp(e: React.PointerEvent) {
     fingers.current.delete(e.pointerId);
@@ -472,6 +494,14 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     }
     const d = drag.current;
     drag.current = null;
+    if (typingNow()) {
+      // A tap (not a move) while typing brings the keyboard back.
+      if (!d?.moved && !pinched.current) {
+        setTab("kbd");
+        typer.current?.focus();
+      }
+      return;
+    }
     if (!d || d.moved || pinched.current) return;
     // A tap on text opens it for editing, like Instagram.
     const it = items.find((x) => x.id === d.id);
@@ -757,6 +787,8 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
       width: Math.min(stageW * 3, w),
       height: lines * fs * 1.25,
       top: `calc(${draft.y * 100}% - ${(lines * fs * 1.25) / 2}px)`,
+      left: `${draft.x * 100}%`,
+      transform: `translateX(-50%) rotate(${draft.rot || 0}rad)`,
       textAlign: draft.align,
       caretColor: colorsOf(draft).text,
     };
@@ -785,11 +817,6 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
       </div>
 
       <div className="ed-mid" onPointerDown={() => !panel && setSel(null)}>
-        {typing && (
-          <div className="ed-vsize" onPointerDown={(e) => e.stopPropagation()}>
-            <input type="range" min={0.03} max={0.2} step={0.002} value={draft.size} onChange={(e) => setD({ size: Number(e.target.value) })} aria-label="Text size" />
-          </div>
-        )}
         <div className="ed-stage" ref={stage} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancelPtr} style={{ ["--ar" as string]: ar }}>
           {isVideo ? (
             <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} onLoadedMetadata={(e) => { const v = e.currentTarget; setDur(v.duration); if (v.videoWidth) setAr(v.videoWidth / v.videoHeight); }} />
@@ -818,10 +845,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
 
       {selected && !panel && (
         <div className="ed-selbar" onPointerDown={(e) => e.stopPropagation()}>
-          <label>
-            <span>Size</span>
-            <input type="range" min={selected.kind === "emoji" ? 0.06 : 0.03} max={selected.kind === "emoji" ? 0.6 : 0.32} step={0.002} value={selected.size} onChange={(e) => upd(selected.id, { size: Number(e.target.value) })} />
-          </label>
+          <span className="ed-selhint">Pinch with two fingers to resize or turn</span>
           {selected.kind === "text" && <button type="button" className="ed-chip" onClick={() => openText(selected)}>Edit</button>}
           <button type="button" className="ed-chip bad" onClick={() => { setItems((xs) => xs.filter((x) => x.id !== selected.id)); setSel(null); }}>Delete</button>
           <button type="button" className="ed-chip on" onClick={() => setSel(null)}>Done</button>
