@@ -156,7 +156,8 @@ export default function NewPost({
               )}
             </div>
           ))}
-          {files.length < 10 && (
+          {/* The + to add more shows only when several photos or videos were picked. One stays one. */}
+          {files.length > 1 && files.length < 10 && (
             <button type="button" className="npw-add" aria-label="Add photos or videos" onClick={() => addInput.current?.click()}>
               <span>+</span>
             </button>

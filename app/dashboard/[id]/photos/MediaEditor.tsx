@@ -385,6 +385,27 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
     } catch {}
     setPicking(false);
   }
+  // Fingers on the picture: one finger drags, two fingers pinch to resize and twist to turn.
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ id: string; d0: number; a0: number; size0: number; rot0: number; mx: number; my: number; x0: number; y0: number } | null>(null);
+  const pinched = useRef(false);
+  const twoFingers = () => {
+    const [a, b] = [...fingers.current.values()];
+    const r = stage.current!.getBoundingClientRect();
+    return { d: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: ((a.x + b.x) / 2 - r.left) / r.width, my: ((a.y + b.y) / 2 - r.top) / r.height };
+  };
+  function hitAt(nx: number, ny: number, slack = 10) {
+    const c = canvas.current!;
+    return [...items].reverse().find((it) => {
+      const b = boxes.current.get(it.id);
+      if (!b) return false;
+      // Turn the point back by the item's own turn, so turned text is easy to grab.
+      const cx = it.x * c.width, cy = it.y * c.height, r = -(it.rot || 0);
+      const dx = nx * c.width - cx, dy = ny * c.height - cy;
+      const px = cx + dx * Math.cos(r) - dy * Math.sin(r), py = cy + dx * Math.sin(r) + dy * Math.cos(r);
+      return px >= b.x - slack && px <= b.x + b.w + slack && py >= b.y - slack && py <= b.y + b.h + slack;
+    });
+  }
   function onDown(e: React.PointerEvent) {
     e.stopPropagation();
     const { nx, ny } = point(e);
@@ -394,33 +415,72 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
       return;
     }
     if (panel) return;
-    const c = canvas.current!;
-    const px = nx * c.width, py = ny * c.height;
-    const hit = [...items].reverse().find((it) => {
-      const b = boxes.current.get(it.id);
-      return b && px >= b.x - 10 && px <= b.x + b.w + 10 && py >= b.y - 10 && py <= b.y + b.h + 10;
-    });
-    if (!hit) return setSel(null);
     stage.current!.setPointerCapture?.(e.pointerId);
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size === 2) {
+      const g = twoFingers();
+      const c = canvas.current!;
+      // Pinch the text under the first finger, else the selected one, else the one closest to the fingers.
+      const target =
+        items.find((x) => x.id === drag.current?.id) ||
+        items.find((x) => x.id === sel) ||
+        hitAt(g.mx, g.my, 40) ||
+        [...items].sort((p, q) => Math.hypot((p.x - g.mx) * c.width, (p.y - g.my) * c.height) - Math.hypot((q.x - g.mx) * c.width, (q.y - g.my) * c.height))[0];
+      drag.current = null;
+      if (!target) return;
+      pinched.current = true;
+      pinch.current = { id: target.id, d0: Math.max(10, g.d), a0: g.ang, size0: target.size, rot0: target.rot || 0, mx: g.mx, my: g.my, x0: target.x, y0: target.y };
+      setSel(target.id);
+      return;
+    }
+    if (fingers.current.size > 2) return;
+    pinched.current = false;
+    const hit = hitAt(nx, ny);
+    if (!hit) return setSel(null);
     drag.current = { id: hit.id, dx: nx - hit.x, dy: ny - hit.y, moved: false, sx: e.clientX, sy: e.clientY };
     setSel(hit.id);
   }
   function onMove(e: React.PointerEvent) {
+    if (!fingers.current.has(e.pointerId)) return;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const clamp = (n: number) => Math.min(0.97, Math.max(0.03, n));
+    const p = pinch.current;
+    if (p && fingers.current.size >= 2) {
+      const g = twoFingers();
+      const it = items.find((x) => x.id === p.id);
+      const [lo, hi] = it?.kind === "emoji" ? [0.04, 0.6] : [0.02, 0.32];
+      upd(p.id, {
+        size: Math.min(hi, Math.max(lo, p.size0 * (g.d / p.d0))),
+        rot: p.rot0 + (g.ang - p.a0),
+        x: clamp(p.x0 + g.mx - p.mx),
+        y: clamp(p.y0 + g.my - p.my),
+      });
+      return;
+    }
     const d = drag.current;
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
     d.moved = true;
     const { nx, ny } = point(e);
-    const clamp = (n: number) => Math.min(0.97, Math.max(0.03, n));
     upd(d.id, { x: clamp(nx - d.dx), y: clamp(ny - d.dy) });
   }
-  function onUp() {
+  function onUp(e: React.PointerEvent) {
+    fingers.current.delete(e.pointerId);
+    if (pinch.current) {
+      if (fingers.current.size < 2) pinch.current = null;
+      return;
+    }
     const d = drag.current;
     drag.current = null;
-    if (!d || d.moved) return;
+    if (!d || d.moved || pinched.current) return;
     // A tap on text opens it for editing, like Instagram.
     const it = items.find((x) => x.id === d.id);
     if (it?.kind === "text") openText(it);
+  }
+  function onCancelPtr(e: React.PointerEvent) {
+    fingers.current.delete(e.pointerId);
+    if (fingers.current.size < 2) pinch.current = null;
+    drag.current = null;
   }
 
   function addSticker(text: string, look?: Pick<Item, "color" | "font" | "effect" | "bg">) {
@@ -730,7 +790,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
             <input type="range" min={0.03} max={0.2} step={0.002} value={draft.size} onChange={(e) => setD({ size: Number(e.target.value) })} aria-label="Text size" />
           </div>
         )}
-        <div className="ed-stage" ref={stage} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} style={{ ["--ar" as string]: ar }}>
+        <div className="ed-stage" ref={stage} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancelPtr} style={{ ["--ar" as string]: ar }}>
           {isVideo ? (
             <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} onLoadedMetadata={(e) => { const v = e.currentTarget; setDur(v.duration); if (v.videoWidth) setAr(v.videoWidth / v.videoHeight); }} />
           ) : (
@@ -760,7 +820,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
         <div className="ed-selbar" onPointerDown={(e) => e.stopPropagation()}>
           <label>
             <span>Size</span>
-            <input type="range" min={selected.kind === "emoji" ? 0.06 : 0.03} max={selected.kind === "emoji" ? 0.4 : 0.2} step={0.002} value={selected.size} onChange={(e) => upd(selected.id, { size: Number(e.target.value) })} />
+            <input type="range" min={selected.kind === "emoji" ? 0.06 : 0.03} max={selected.kind === "emoji" ? 0.6 : 0.32} step={0.002} value={selected.size} onChange={(e) => upd(selected.id, { size: Number(e.target.value) })} />
           </label>
           {selected.kind === "text" && <button type="button" className="ed-chip" onClick={() => openText(selected)}>Edit</button>}
           <button type="button" className="ed-chip bad" onClick={() => { setItems((xs) => xs.filter((x) => x.id !== selected.id)); setSel(null); }}>Delete</button>
@@ -772,7 +832,7 @@ export default function MediaEditor({ file, businessId, onCancel, onDone }: { fi
 
       {!panel && !selected && (
         <>
-          <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : rec === "caps" ? "Listening for captions…" : "Tap a tool to edit. Tap text to change it, drag to move it."}</p>
+          {rec && <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : "Listening for captions…"}</p>}
           <div className="ed-tools">
             <button type="button" onClick={() => setPanel("audio")} disabled={!!rec}><span aria-hidden="true">♫</span>Audio</button>
             <button type="button" onClick={() => openText(null)} disabled={!!rec}><span aria-hidden="true">Aa</span>Text</button>
