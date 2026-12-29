@@ -1930,3 +1930,10 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .mp-row .mp-r-edit{flex:0 0 auto;max-width:none;aspect-ratio:auto;height:40px;padding:0 14px;font-size:14px}
 .mp-row.mp-row-many{gap:4px}
 .mp-row.mp-row-many .mp-r-edit{padding:0 12px;font-size:13.5px}
+/* Edit profile = small pencil at the top left of your own page (like popular apps) */
+.mp-pen{position:absolute;top:12px;left:12px;z-index:2;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#4c3a99;cursor:pointer;box-shadow:0 2px 10px rgba(76,58,153,.15)}
+.mp-pen:active{transform:scale(.94)}
+.mp-row.mp-row-icons{justify-content:space-between;gap:6px}
+.mp-row.mp-row-icons .mp-r{max-width:48px;min-width:36px}
+.mp-row.mp-row-icons .mp-r svg{width:21px;height:21px}
+.mp-row.mp-row-icons .mp-r .mp-heart{width:24px;height:24px}

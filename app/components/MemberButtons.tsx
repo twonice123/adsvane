@@ -87,8 +87,8 @@ export default function MemberCard({ m, isOwner, profileUrl, qr, stats, steps, t
       </ul>
       {m.bio && <p className="mp-bio">{m.bio}</p>}
       {isOwner && tab ? (
-        <nav className="mp-row" aria-label="My page">
-          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("edit")}>Edit profile</button>
+        <nav className="mp-row mp-row-icons" aria-label="My page">
+          <button type="button" className="mp-pen" aria-label="Edit profile" onClick={() => setOpen("edit")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></button>
           <Link href="/me?tab=posts" className={`mp-r${tab === "posts" ? " on" : ""}`} aria-label="Posts" aria-current={tab === "posts" ? "page" : undefined}>{TAB_ICONS.photos}</Link>
           <Link href="/me?tab=likes" className={`mp-r${tab === "likes" ? " on" : ""}`} aria-label="Likes" aria-current={tab === "likes" ? "page" : undefined}><LikeHeart /></Link>
           <Link href="/me?tab=saved" className={`mp-r${tab === "saved" ? " on" : ""}`} aria-label="Saved" aria-current={tab === "saved" ? "page" : undefined}>{TAB_ICONS.saved}</Link>

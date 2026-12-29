@@ -159,12 +159,9 @@ export default function ProfileButtons({
 
   return (
     <>
+      {isOwner && <button type="button" className="mp-pen" aria-label="Edit profile" onClick={() => setOpen("edit")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></button>}
       <nav className={`mp-row${tabs.length > 4 ? " mp-row-many" : ""}`} role="tablist" aria-label="Business page">
-        {isOwner ? (
-          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("edit")}>Edit profile</button>
-        ) : (
-          <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("contact")}>Contact</button>
-        )}
+        <button type="button" className="mp-r mp-r-edit" onClick={() => setOpen("contact")}>Contact</button>
         <TabIcons tabs={tabs} on={on} pick={pick} />
         {!isOwner && saved !== null && <SaveBiz businessId={info.id} saved={saved} icon />}
         <button type="button" className="mp-r" aria-label="Share profile" onClick={() => { prefetchPic(info.logo_url, info.name); setOpen("share"); }}>
