@@ -1906,3 +1906,5 @@ body:has(.bnav-off) main{padding-bottom:0!important}
   #ptb #likes .gal{gap:2px}
   #likes .galitem{aspect-ratio:3/4;border-radius:0}
 }
+.me-sugrid{margin-top:14px}
+@media (max-width:699px){.dwrap>.me-sugrid{margin:14px -16px 0}.me-sugrid .gal{gap:2px}}
