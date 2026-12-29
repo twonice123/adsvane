@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import type { PostDetails } from "@/lib/drafts";
+import HashtagSuggest from "./HashtagSuggest";
 
 export type ShareTo = "" | "whatsapp" | "facebook" | "messages" | "copy";
 
@@ -76,7 +77,8 @@ export default function NewPost({
   const d = details;
   const set = (p: Partial<PostDetails>) => onChange({ ...d, ...p });
   const [sheet, setSheet] = useState<Sheet>("");
-  const [biz, setBiz] = useState<{ name: string; city: string | null; state: string | null; country: string | null; website: string | null } | null>(null);
+  const [cur, setCur] = useState<number | null>(null);
+  const [biz, setBiz] = useState<{ name: string; category?: string | null; city: string | null; state: string | null; country: string | null; website: string | null } | null>(null);
   const text = useRef<HTMLTextAreaElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
 
@@ -84,10 +86,10 @@ export default function NewPost({
   useEffect(() => {
     browserClient()
       .from("businesses")
-      .select("name, city, state, country, website")
+      .select("name, category, city, state, country, website")
       .eq("id", businessId)
       .maybeSingle()
-      .then(({ data }: { data: { name: string; city: string | null; state: string | null; country: string | null; website: string | null } | null }) => data && setBiz(data));
+      .then(({ data }: { data: { name: string; category?: string | null; city: string | null; state: string | null; country: string | null; website: string | null } | null }) => data && setBiz(data));
   }, [businessId]);
 
   const recent = useMemo<string[]>(() => {
@@ -123,6 +125,7 @@ export default function NewPost({
       el.focus();
       const pos = Math.min(a + lead.length + s.length, next.length);
       el.setSelectionRange(pos, pos);
+      setCur(pos);
     });
   }
 
@@ -189,12 +192,33 @@ export default function NewPost({
           ref={text}
           className="npw-text"
           value={d.caption}
-          onChange={(e) => set({ caption: e.target.value.slice(0, MAX_TEXT) })}
+          onChange={(e) => { set({ caption: e.target.value.slice(0, MAX_TEXT) }); setCur(e.target.selectionStart); }}
+          onSelect={(e) => setCur(e.currentTarget.selectionStart)}
+          onFocus={(e) => setCur(e.currentTarget.selectionStart)}
+          onBlur={() => setCur(null)}
           placeholder="Describe your post. A detailed description helps more customers find your work."
           aria-label="Description"
           maxLength={MAX_TEXT}
           rows={5}
         />
+        {cur !== null && (
+          <HashtagSuggest
+            text={d.caption}
+            cursor={cur}
+            category={biz?.category}
+            onPick={(start, end, tag) => {
+              const add = `#${tag} `;
+              const next = (d.caption.slice(0, start) + add + d.caption.slice(end).replace(/^[\p{L}\p{N}_]*\s?/u, "")).slice(0, MAX_TEXT);
+              set({ caption: next });
+              const pos = Math.min(start + add.length, next.length);
+              setCur(pos);
+              requestAnimationFrame(() => {
+                text.current?.focus();
+                text.current?.setSelectionRange(pos, pos);
+              });
+            }}
+          />
+        )}
         <div className="npw-tools">
           <button type="button" className="npw-chip sq" aria-label="Add a hashtag" onClick={() => insert("#")}>#</button>
           <button type="button" className="npw-chip sq" aria-label="Mention someone" onClick={() => insert("@")}>@</button>
