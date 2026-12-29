@@ -1963,3 +1963,12 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .ed.typing .ed-tsheet.kbd{background:rgba(22,18,30,.5)}
 .ed-selhint{flex:1;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);line-height:1.3}
 .ed[hidden]{display:none}
+
+/* Hashtag suggestions under the New post description */
+.npw-tags{list-style:none;margin:0 0 6px;padding:4px 0;border-top:1px solid #f1ebf8;max-height:280px;overflow-y:auto}
+.npw-tags button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.npw-tags button:active{background:#f7f3fb}
+.npw-tag-ic{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #e4dcef;display:grid;place-items:center;font:700 18px Inter,system-ui,sans-serif;color:#3b2a86}
+.npw-tag-lbl{display:flex;flex-direction:column;min-width:0}
+.npw-tag-lbl b{font:600 15px Inter,system-ui,sans-serif}
+.npw-tag-lbl small{font-size:12.5px;color:#8e879b;margin-top:1px}
