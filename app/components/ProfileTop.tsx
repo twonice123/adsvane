@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { siteUrl, whereText, type Business } from "@/lib/data";
 import ProfileButtons from "./ProfileButtons";
+import { profileTabs } from "./tabIcons";
 
 // The top of a business profile, centered like the personal page: picture (with
 // stories), name, category, numbers card, bio, website and address, then the buttons.
@@ -72,6 +73,7 @@ export default async function ProfileTop({
         </div>
       )}
       <ProfileButtons
+        tabs={profileTabs(isOwner)}
         isOwner={isOwner}
         saved={saved}
         profileUrl={profileUrl}
