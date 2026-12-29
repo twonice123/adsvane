@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import type { PostDetails } from "@/lib/drafts";
+import { useBackClose } from "@/lib/useBackClose";
 
 export type ShareTo = "" | "whatsapp" | "facebook" | "messages" | "copy";
 
@@ -59,6 +60,7 @@ export default function NewPost({
   onPost,
   onDraft,
   onDiscard,
+  onBack,
 }: {
   businessId: string;
   files: File[];
@@ -72,10 +74,14 @@ export default function NewPost({
   onPost: () => void;
   onDraft: () => void;
   onDiscard: () => void;
+  // Back to the screen before (the editor), keeping everything written here.
+  onBack?: () => void;
 }) {
   const d = details;
   const set = (p: Partial<PostDetails>) => onChange({ ...d, ...p });
   const [sheet, setSheet] = useState<Sheet>("");
+  // The phone's Back closes an open sheet (location, link, preview…) first.
+  useBackClose(!!sheet, () => setSheet(""));
   const [biz, setBiz] = useState<{ name: string; city: string | null; state: string | null; country: string | null; website: string | null } | null>(null);
   const text = useRef<HTMLTextAreaElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
@@ -139,7 +145,7 @@ export default function NewPost({
   return (
     <div className="npw" role="dialog" aria-modal="true" aria-label="New post">
       <header className="npw-top">
-        <button type="button" className="npw-ic" aria-label="Back" onClick={() => (hasContent ? setSheet("leave") : onDiscard())}>{I.back}</button>
+        <button type="button" className="npw-ic" aria-label="Back" onClick={() => (onBack ? onBack() : hasContent ? setSheet("leave") : onDiscard())}>{I.back}</button>
         <h2>New post</h2>
         <button type="button" className="npw-prev" onClick={() => setSheet("preview")}>Preview</button>
       </header>
