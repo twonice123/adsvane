@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { saveLastPick } from "@/lib/lastPick";
 import { useEffect, useRef, useState } from "react";
 import { addVideo, uploadPhoto, type PhotoState } from "../../photo-actions";
 import { browserClient } from "@/lib/supabase/client";
@@ -139,6 +140,7 @@ export default function PhotoUpload({
     }
     // Work photos: write a caption first, like a social post.
     if (kind === "gallery") {
+      saveLastPick(picked[0]);
       setDetails(EMPTY_DETAILS);
       setShareTo("");
       setDraftId("");

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { readLastPick } from "@/lib/lastPick";
 import { VIDEO_BITRATE, recorderType } from "@/lib/media";
 import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine, needs, type Fx, type FxGroup } from "@/lib/camfx";
 
@@ -38,6 +39,9 @@ export default function CameraCapture({
   const [held, setHeld] = useState(false);
   const [err, setErr] = useState("");
   const [blocked, setBlocked] = useState(false);
+  // The last picture picked from the gallery on this phone, shown in the Upload box.
+  const [lastPic, setLastPic] = useState("");
+  useEffect(() => setLastPic(readLastPick()), []);
   const [tries, setTries] = useState(0);
   const [ready, setReady] = useState(false);
   const [secs, setSecs] = useState(-1);
@@ -332,7 +336,7 @@ export default function CameraCapture({
         <div className="gz-shoot">
           {!recording ? (
             <button type="button" className="gz-up" onClick={onGallery} aria-label="Upload from gallery">
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+              {lastPic ? <img className="gz-up-pic" src={lastPic} alt="" /> : <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="9" cy="9" r="2" fill="currentColor" /><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>}
               <small>Upload</small>
             </button>
           ) : (
