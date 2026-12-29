@@ -19,6 +19,7 @@ export type Item = {
   anim: Anim;
   bg: Bg;
   align: Align;
+  rot?: number; // turn in radians, set with two fingers
 };
 export type Box = { x: number; y: number; w: number; h: number };
 
@@ -214,6 +215,7 @@ export function drawItem(ctx: CanvasRenderingContext2D, it: Item, W: number, H: 
   }
 
   ctx.translate(cx + dx, cy + dy);
+  rot += it.rot || 0;
   if (rot) ctx.rotate(rot);
   if (s !== 1) ctx.scale(Math.max(0.01, s), Math.max(0.01, s));
   ctx.globalAlpha = a;
@@ -245,7 +247,9 @@ export function drawItem(ctx: CanvasRenderingContext2D, it: Item, W: number, H: 
     ctx.strokeStyle = "rgba(255,255,255,.9)";
     ctx.lineWidth = Math.max(1.5, W / 300);
     ctx.setLineDash([W / 60, W / 90]);
-    ctx.strokeRect(box.x - fs * 0.15, box.y - fs * 0.1, box.w + fs * 0.3, box.h + fs * 0.2);
+    ctx.translate(cx, cy);
+    if (it.rot) ctx.rotate(it.rot);
+    ctx.strokeRect(box.x - cx - fs * 0.15, box.y - cy - fs * 0.1, box.w + fs * 0.3, box.h + fs * 0.2);
     ctx.restore();
   }
   return box;
