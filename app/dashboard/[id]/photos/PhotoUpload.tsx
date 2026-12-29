@@ -8,6 +8,7 @@ import { PHOTO_BUCKET } from "@/lib/data";
 import MediaEditor from "./MediaEditor";
 import CameraCapture from "./CameraCapture";
 import { compressVideo, shrinkPhoto } from "@/lib/media";
+import { uploadFile } from "@/lib/upload";
 import NewPost, { type ShareTo } from "./NewPost";
 import { EMPTY_DETAILS, deleteDraft, draftFiles, listDrafts, saveDraft, type Draft, type PostDetails } from "@/lib/drafts";
 
@@ -82,6 +83,9 @@ export default function PhotoUpload({
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState("");
+  // Upload progress (0-100) while a post is sending, and the post to send again after a failure.
+  const [pct, setPct] = useState(-1);
+  const [retry, setRetry] = useState<{ files: File[]; d: PostDetails; share: ShareTo; fromDraft: string } | null>(null);
 
   const [pending2, setPending2] = useState<{ files: File[]; urls: string[] } | null>(null);
   const [details, setDetails] = useState<PostDetails>(EMPTY_DETAILS);
@@ -185,9 +189,23 @@ export default function PhotoUpload({
     setPending2(null);
   }
 
+  // Leaving the page while a post is still sending would stop it, so the phone asks first.
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
+
   async function send(picked: File[], d: PostDetails, share: ShareTo = "", fromDraft = "") {
+    const original = picked;
     setBusy(true);
     setState({});
+    setRetry(null);
+    setPct(-1);
     // Make big videos smaller first (Instagram size), starting right away while the tap still counts.
     const out: File[] = [];
     for (const f of picked) {
@@ -274,21 +292,28 @@ export default function PhotoUpload({
       const poster = info.get(f)?.poster;
       const posterPath = poster ? `${businessId}/gallery-${id}.jpg` : "";
       try {
-        const sb = browserClient();
-        const up = await sb.storage.from(PHOTO_BUCKET).upload(path, f, { contentType: f.type, cacheControl: "31536000" });
-        if (up.error) throw up.error;
-        if (poster) await sb.storage.from(PHOTO_BUCKET).upload(posterPath, poster, { contentType: "image/jpeg", cacheControl: "31536000" });
+        setStage("Posting your video…");
+        setPct(0);
+        await uploadFile(PHOTO_BUCKET, path, f, f.type, setPct);
+        if (poster) await uploadFile(PHOTO_BUCKET, posterPath, poster, "image/jpeg").catch(() => {});
+        setPct(-1);
+        setStage("Almost done…");
         const b = base();
         b.set("path", path);
         if (posterPath) b.set("poster", posterPath);
         r = await addVideo(b);
         if (!firstId && r.id) firstId = r.id;
-      } catch {
-        r = { error: "Couldn't upload the video. Please check your connection and try again." };
+      } catch (e) {
+        console.error("video upload", e);
+        r = { error: e instanceof Error && e.message === "signed-out" ? "You were logged out. Please log in again, then post." : "Your video didn't post. Please check your connection and tap Try again." };
       }
+      setPct(-1);
+      setStage("");
       start += 1;
     }
     if (!r.error) await flush();
+    // Keep the post so one tap sends it again.
+    if (r.error && kind === "gallery") setRetry({ files: original, d, share, fromDraft });
     setState(r.error ? r : kind === "gallery" ? { ok: d.audience === "only_me" ? "Posted. Only you can see it." : picked.length > 1 ? `Posted ${picked.length} as one post.` : "Posted." } : r);
     setBusy(false);
     if (!r.error && fromDraft) deleteDraft(fromDraft);
@@ -448,9 +473,28 @@ export default function PhotoUpload({
           <button type="button" className="sh-x" aria-label="Dismiss" onClick={() => setShareNow(null)}>✕</button>
         </div>
       )}
-      {working && stage && <p className="okline" role="status">{stage}</p>}
-      {state.error && !working && <p className="err" role="alert">{state.error}</p>}
-      {state.ok && !working && <p className="okline" role="status">{state.ok}</p>}
+      {kind === "gallery" && working ? (
+        <div className="upl-toast" role="status">
+          <span className="spin" aria-hidden="true" />
+          <div className="upl-toast-main">
+            <b>{stage || "Posting…"}{pct >= 0 ? ` ${pct}%` : ""}</b>
+            <small>Keep this screen open until it's posted.</small>
+            {pct >= 0 && <i className="upl-bar"><i style={{ width: `${pct}%` }} /></i>}
+          </div>
+        </div>
+      ) : kind === "gallery" && state.error ? (
+        <div className="upl-toast upl-toast-err" role="alert">
+          <div className="upl-toast-main"><b>{state.error}</b></div>
+          {retry && (
+            <button type="button" className="b" onClick={() => send(retry.files, retry.d, retry.share, retry.fromDraft)}>Try again</button>
+          )}
+          <button type="button" className="sh-x" aria-label="Dismiss" onClick={() => { setState({}); setRetry(null); }}>✕</button>
+        </div>
+      ) : (
+        working && stage && <p className="okline" role="status">{stage}</p>
+      )}
+      {state.error && !working && kind !== "gallery" && <p className="err" role="alert">{state.error}</p>}
+      {state.ok && !working && (kind === "gallery" ? <div key={state.ok + String(Date.now())} className="upl-toast upl-toast-ok" role="status"><div className="upl-toast-main"><b>{state.ok}</b></div></div> : <p className="okline" role="status">{state.ok}</p>)}
     </div>
   );
 }
