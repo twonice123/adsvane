@@ -25,7 +25,7 @@ export const GIFTS: Gift[] = [
   { id: "rainbow", name: "Rainbow", icon: "🌈", coins: 700, motion: "pop" },
   { id: "cat", name: "Cat", icon: "🐱", coins: 800, motion: "walk" },
   { id: "puppy", name: "Puppy", icon: "🐶", coins: 900, motion: "walk" },
-  { id: "money", name: "Money packet", icon: "💰", img: "/gifts/money.svg", coins: 1000, fx: "spray" },
+  { id: "money", name: "Money bouquet", icon: "💰", img: "/gifts/money-bouquet.png", coins: 1000, fx: "spray" },
   { id: "gem", name: "Gem", icon: "💎", coins: 1000, motion: "pop" },
   { id: "butterfly", name: "Butterfly", icon: "🦋", coins: 1200, motion: "fly" },
   { id: "trophy", name: "Trophy", icon: "🏆", coins: 1500, motion: "pop" },

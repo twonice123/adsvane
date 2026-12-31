@@ -2288,31 +2288,34 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 /* spray: bills fly from a hand onto the host */
 .fx-hand{position:absolute;left:50%;bottom:12%;font-size:110px;transform:translateX(-50%);animation:fxHand 3.6s ease-in-out forwards}
 @keyframes fxHand{0%{transform:translate(-50%,60%);opacity:0}12%{transform:translate(-50%,0);opacity:1}20%,70%{transform:translate(-50%,0) rotate(-12deg)}25%,35%,45%,55%,65%{transform:translate(-50%,0) rotate(10deg)}30%,40%,50%,60%{transform:translate(-50%,0) rotate(-12deg)}100%{transform:translate(-50%,60%);opacity:0}}
-.fx-bill{position:absolute;left:calc(50% - 30px);bottom:24%;width:60px;opacity:0;animation:fxBill 2.4s cubic-bezier(.2,.7,.4,1) forwards}
+.fx-bill{position:absolute;left:calc(50% - 36px);bottom:24%;width:72px;opacity:0;animation:fxBill 2.4s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes fxBill{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1}55%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:1}100%{transform:translate(calc(var(--x) * 1.1),calc(var(--y) + 40vh)) rotate(calc(var(--r) * 1.6)) scale(1);opacity:0}}
-/* mansion: house appears, doors swing open onto the living room */
-.fx-house{position:absolute;left:50%;top:42%;font-size:200px;transform:translate(-50%,-50%);animation:fxHouse 1.6s ease-out forwards}
-@keyframes fxHouse{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{transform:translate(-50%,-50%) scale(1.6);opacity:1}100%{transform:translate(-50%,-50%) scale(3);opacity:0}}
-.fx-room{position:absolute;left:6%;right:6%;top:18%;height:52%;border-radius:22px;overflow:hidden;perspective:900px;opacity:0;box-shadow:0 20px 50px rgba(0,0,0,.5);border:4px solid #e8c35a;animation:fxRoom 5.2s ease forwards}
-.fx-room img{width:100%;height:100%;object-fit:cover;display:block;animation:fxZoom 4s ease-out 1.6s forwards}
-.fx-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#6b3f1f,#8a5730 50%,#6b3f1f);box-shadow:inset 0 0 0 10px #5a3317,inset 0 0 0 14px #c9a24a}
-.fx-door::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#f3d27a}
-.fx-door.l{left:0;transform-origin:left center;animation:fxDoorL 1.4s ease-in-out 1.7s forwards}
-.fx-door.l::after{right:16px}
-.fx-door.r{right:0;transform-origin:right center;animation:fxDoorR 1.4s ease-in-out 1.7s forwards}
-.fx-door.r::after{left:16px}
-.fx-wow{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:italic 800 26px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);opacity:0;animation:fxWow 1.5s ease-out 2.8s forwards}
-@keyframes fxRoom{0%,25%{opacity:0;transform:scale(.9)}32%{opacity:1;transform:scale(1)}90%{opacity:1}100%{opacity:0}}
-@keyframes fxDoorL{to{transform:rotateY(-105deg)}}
-@keyframes fxDoorR{to{transform:rotateY(105deg)}}
-@keyframes fxZoom{from{transform:scale(1.15)}to{transform:scale(1)}}
-@keyframes fxWow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* mansion: house grows, big doors fill the screen and swing open, we walk into the living room */
+.fx-house{position:absolute;left:50%;top:45%;font-size:210px;transform:translate(-50%,-50%);animation:fxHouse 1.7s ease-in forwards}
+@keyframes fxHouse{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}60%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.fx-room{position:absolute;inset:0;overflow:hidden;perspective:1200px;opacity:0;animation:fxRoom 7s ease forwards}
+.fx-room img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.5);animation:fxWalk 4.6s cubic-bezier(.25,.6,.3,1) 2.2s forwards}
+.fx-shine{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,240,190,.75),transparent 60%);opacity:0;animation:fxShine 1.6s ease-out 2.2s forwards}
+.fx-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#4a2a14,#7a4a26 40%,#8f5a2f 60%,#4a2a14);box-shadow:inset 0 0 0 14px #3a2010,inset 0 0 0 18px #d4a73c,inset 0 -320px 0 -296px #d4a73c}
+.fx-door::before{content:"";position:absolute;left:22%;right:22%;top:12%;height:30%;border:3px solid #d4a73c;border-radius:6px}
+.fx-door::after{content:"";position:absolute;top:52%;width:14px;height:44px;border-radius:7px;background:linear-gradient(#ffe9a6,#c9952c)}
+.fx-door.l{left:0;transform-origin:left center;animation:fxDoorL 1.6s cubic-bezier(.6,0,.3,1) 2s forwards}
+.fx-door.l::after{right:18px}
+.fx-door.r{right:0;transform-origin:right center;animation:fxDoorR 1.6s cubic-bezier(.6,0,.3,1) 2s forwards}
+.fx-door.r::after{left:18px}
+.fx-wow{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;padding:8px 22px;border-radius:30px;background:linear-gradient(90deg,rgba(90,60,10,.55),rgba(140,100,30,.7),rgba(90,60,10,.55));border:1.5px solid #e8c35a;text-align:center;font:italic 800 34px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.55),0 0 24px rgba(212,167,60,.8);opacity:0;animation:fxWow 1.4s ease-out 3.6s forwards}
+@keyframes fxRoom{0%,18%{opacity:0}24%{opacity:1}92%{opacity:1}100%{opacity:0}}
+@keyframes fxDoorL{to{transform:rotateY(-110deg)}}
+@keyframes fxDoorR{to{transform:rotateY(110deg)}}
+@keyframes fxWalk{from{transform:scale(1.5)}to{transform:scale(1.04)}}
+@keyframes fxShine{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes fxWow{from{opacity:0;transform:translate(-50%,14px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 /* bouquet: flowers rise, open, and a heart bursts out */
 .fx-flowers{position:absolute;left:50%;top:50%;font-size:170px;animation:fxFlowers 2s ease-in-out forwards}
 @keyframes fxFlowers{0%{transform:translate(-50%,40vh) scale(.6);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}60%{transform:translate(-50%,-50%) scale(1.12) rotate(-6deg)}75%{transform:translate(-50%,-50%) scale(1.15) rotate(6deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
 .fx-bigheart{position:absolute;left:50%;top:50%;width:200px;height:200px;opacity:0;animation:fxHeart 2.2s cubic-bezier(.3,1.6,.5,1) 1.5s forwards;filter:drop-shadow(0 10px 24px rgba(224,22,47,.6))}
 .fx-bigheart svg{width:100%;height:100%}
 @keyframes fxHeart{0%{transform:translate(-50%,-50%) scale(0);opacity:1}35%{transform:translate(-50%,-50%) scale(1.1)}50%{transform:translate(-50%,-50%) scale(.95)}65%{transform:translate(-50%,-50%) scale(1.05);opacity:1}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
-.fx-petal{position:absolute;left:50%;top:50%;font-style:normal;font-size:34px;opacity:0;animation:fxPetal 1.6s ease-out 1.6s forwards}
-@keyframes fxPetal{0%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(0);opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-160px) rotate(180deg);opacity:0}}
+.fx-rose{position:absolute;left:calc(50% - 22px);top:calc(50% - 36px);width:44px;opacity:0;animation:fxRose 2.2s cubic-bezier(.2,.8,.3,1) forwards;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+@keyframes fxRose{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}60%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 30vh)) rotate(calc(var(--r) * 1.3)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx{display:none}}

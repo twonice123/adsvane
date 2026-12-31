@@ -43,6 +43,12 @@ export function giftSound(gift: Gift) {
   }
 }
 
+// Where each thrown rose lands (x, y from the middle) and how much it spins.
+const ROSES = [
+  ["-38vw", "-20vh", "-260deg"], ["36vw", "-24vh", "300deg"], ["-30vw", "6vh", "-200deg"], ["32vw", "4vh", "220deg"],
+  ["-12vw", "-30vh", "-320deg"], ["14vw", "-32vh", "280deg"], ["-40vw", "-4vh", "-180deg"], ["40vw", "-10vh", "240deg"],
+  ["-20vw", "14vh", "-300deg"], ["22vw", "16vh", "260deg"], ["0vw", "-36vh", "360deg"], ["-6vw", "10vh", "-220deg"],
+];
 const BILLS = Array.from({ length: 26 }, (_, i) => i);
 
 // The big effect for a sent gift. Plays once; the parent removes it after `fxLength`.
@@ -96,6 +102,7 @@ export default function GiftFx({ gift, sound }: { gift: Gift; sound?: boolean })
         </div>
         <div className="fx-room">
           <img src="/gifts/mansion-inside.svg" alt="" />
+          <span className="fx-shine" />
           <span className="fx-door l" />
           <span className="fx-door r" />
           <b className="fx-wow">Welcome home</b>
@@ -120,10 +127,14 @@ export default function GiftFx({ gift, sound }: { gift: Gift; sound?: boolean })
             <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="url(#fxh)" />
           </svg>
         </div>
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <i key={i} className="fx-petal" style={{ "--a": `${i * 45}deg` } as React.CSSProperties}>
-            🌹
-          </i>
+        {ROSES.map((r, i) => (
+          <img
+            key={i}
+            src="/gifts/rose.svg"
+            alt=""
+            className="fx-rose"
+            style={{ "--x": r[0], "--y": r[1], "--r": r[2], animationDelay: `${1.3 + i * 0.09}s` } as React.CSSProperties}
+          />
         ))}
       </div>
     );
@@ -132,4 +143,4 @@ export default function GiftFx({ gift, sound }: { gift: Gift; sound?: boolean })
 }
 
 // How long each effect stays on screen, in ms.
-export const fxLength = (g: Gift) => (g.fx === "mansion" ? 5200 : g.fx ? 3800 : 3400);
+export const fxLength = (g: Gift) => (g.fx === "mansion" ? 7000 : g.fx ? 4200 : 3400);
