@@ -2480,3 +2480,8 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
   .mp-biz .mp-rev{margin-top:5px}
   .mp-biz .hl-item{gap:3px}
 }
+/* Dec 31: highlight row runs to the screen edges; when it overflows it starts centered so both ends are cut the same */
+@media (max-width:699px){
+  .mp-biz .hl{width:auto;align-self:stretch;margin-left:-14px;margin-right:-14px;max-width:none}
+  .mp-biz .hl-row{padding:2px 14px 4px;scroll-padding:0 14px}
+}

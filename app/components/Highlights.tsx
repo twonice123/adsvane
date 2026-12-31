@@ -40,11 +40,30 @@ export default function Highlights({
   const [making, setMaking] = useState<null | { addTo?: Highlight }>(null);
   const [renaming, setRenaming] = useState<Highlight | null>(null);
   const [err, setErr] = useState("");
+  const row = useRef<HTMLDivElement>(null);
+
+  // When there are more circles than fit, customers start in the middle so the first
+  // and the last circle on screen are cut by the same amount (they slide to see the rest).
+  // The owner starts at the left so the "New" circle is always in view.
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const center = () => {
+      el.classList.remove("hl-more");
+      const over = el.scrollWidth > el.clientWidth;
+      el.classList.toggle("hl-more", over);
+      const extra = el.scrollWidth - el.clientWidth;
+      el.scrollLeft = over && !isOwner ? extra / 2 : 0;
+    };
+    center();
+    window.addEventListener("resize", center);
+    return () => window.removeEventListener("resize", center);
+  }, [highlights.length, isOwner]);
 
   if (!isOwner && highlights.length === 0) return null;
   return (
     <div className="hl">
-      <div className="hl-row" role="list" aria-label="Highlights">
+      <div className="hl-row" ref={row} role="list" aria-label="Highlights">
         {isOwner && (
           <button type="button" className="hl-item" role="listitem" onClick={() => setMaking({})}>
             <span className="hl-circle hl-new" aria-hidden="true">
