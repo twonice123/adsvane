@@ -138,7 +138,7 @@ export default function AccountBar() {
             <Link href="/me?tab=places">{I.store} Saved places</Link>
             <Link href="/me?tab=reposts">{I.clips} Reposts</Link>
             {s?.signedIn && <Link href="/settings">{I.gear} Settings and privacy</Link>}
-            {s?.signedIn && <Link href="/support">{I.help} Help &amp; support</Link>}
+            {s?.signedIn && <Link href="/help">{I.help} Help center</Link>}
             <hr />
             {s?.signedIn ? (
               <form action="/auth/signout" method="post">

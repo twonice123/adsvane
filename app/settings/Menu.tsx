@@ -29,7 +29,7 @@ export default function SettingsMenu({ biz, email, phone, lang, ds }: { biz: boo
       </div>
       <p className="sp-head">Support and about</p>
       <div className="sp-list">
-        <Row href="/support" icon="help" title="Help center" />
+        <Row href="/help" icon="help" title="Help center" />
         <Row href="/settings/privacy-center" icon="lock" title="Privacy center" />
         <Row href="/settings/terms" icon="info" title="Terms and policies" />
       </div>

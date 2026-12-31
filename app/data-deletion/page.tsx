@@ -11,7 +11,7 @@ export default function DataDeletion() {
       <p className="muted">Last updated {UPDATED}</p>
 
       <h2>Remove Facebook and Instagram access (right away)</h2>
-      <p>If you connected a Facebook Page or Instagram account to Goozio, you can remove it in any of these ways. Each one stops Goozio from posting for you.</p>
+      <p>Connecting Facebook and Instagram is not available yet. Once it is, if you connected a Facebook Page or Instagram account to Goozio, you can remove it in any of these ways. Each one stops Goozio from posting for you.</p>
       <ol>
         <li><b>In Goozio:</b> log in, open <Link href="/settings">Settings</Link>, and tap <b>Disconnect</b> next to Facebook or Instagram. We delete the stored access token and account details immediately.</li>
         <li><b>In Facebook:</b> go to Settings &amp; privacy → Settings → Apps and websites, find Goozio, and tap Remove.</li>
@@ -19,7 +19,15 @@ export default function DataDeletion() {
       </ol>
       <p>When you remove Goozio in Facebook or Instagram, the access token stops working, and we delete the remaining connection details within 30 days or as soon as we are notified.</p>
 
-      <h2>Delete your whole Goozio account</h2>
+      <h2>Delete your whole Goozio account in the app</h2>
+      <ol>
+        <li>Log in and tap the <b>☰ Menu</b>, then <b>Settings and privacy</b>.</li>
+        <li>Tap <b>Security and privacy</b>, then <b>Deactivate or delete account</b>.</li>
+        <li>Tap <b>Delete my account</b>, confirm, and enter your email and password.</li>
+      </ol>
+      <p>This removes your profile, business pages, photos and videos, stories, saves, likes, reposts and comments. If you only want a break, choose <b>Pause my account</b> instead.</p>
+
+      <h2>Or ask us to delete it</h2>
       <ol>
         <li>Contact {COMPANY} <ContactLine subject="Delete my account" /> from the email address you use to log in to Goozio.</li>
         <li>Write &ldquo;Delete my account&rdquo;. If you have more than one business page, tell us whether to delete all of them.</li>
