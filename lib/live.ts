@@ -23,7 +23,7 @@ export type LiveRow = {
 export const COMMENT_MAX = 150;
 export const TITLE_MAX = 80;
 
-function waitIce(pc: RTCPeerConnection, ms = 2500) {
+function waitIce(pc: RTCPeerConnection, ms = 1500) {
   if (pc.iceGatheringState === "complete") return Promise.resolve();
   return new Promise<void>((done) => {
     const t = setTimeout(done, ms);

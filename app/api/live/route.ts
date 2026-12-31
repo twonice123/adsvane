@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import { LIVE_ON } from "@/lib/flags";
@@ -19,11 +19,6 @@ export async function POST(req: Request) {
   console.log("live: start", JSON.stringify(body.cam ?? null).slice(0, 400));
   const title = String(body.title || "").trim().slice(0, TITLE_MAX);
 
-  // Old video inputs from this host's earlier lives are no longer needed.
-  const old = await fetch(svc.base, { headers: svc.headers }).then((r) => r.json()).catch(() => null);
-  for (const x of (old?.result || []) as { uid: string; meta?: { name?: string } }[]) {
-    if (x.meta?.name === `goozio-${me.id}`) await fetch(`${svc.base}/${x.uid}`, { method: "DELETE", headers: svc.headers }).catch(() => {});
-  }
 
   const made = await fetch(svc.base, {
     method: "POST",
@@ -49,6 +44,14 @@ export async function POST(req: Request) {
     await fetch(`${svc.base}/${input.uid}`, { method: "DELETE", headers: svc.headers }).catch(() => {});
     return NextResponse.json({ error: "We couldn't start your live. Try again in a minute." }, { status: 500 });
   }
+  // Old video inputs from this host's earlier lives are no longer needed. Cleared after the
+  // answer is sent, so going live isn't slowed down.
+  after(async () => {
+    const old = await fetch(svc.base, { headers: svc.headers }).then((r) => r.json()).catch(() => null);
+    for (const x of (old?.result || []) as { uid: string; meta?: { name?: string } }[]) {
+      if (x.uid !== input.uid && x.meta?.name === `goozio-${me.id}`) await fetch(`${svc.base}/${x.uid}`, { method: "DELETE", headers: svc.headers }).catch(() => {});
+    }
+  });
   return NextResponse.json({ id, publish: input.webRTC.url });
 }
 
