@@ -64,12 +64,12 @@ export default async function ProfileTop({
       {(site || address) && (
         <div className="mp-meta">
           {site && (
-            <a className="mp-chip" href={biz.website!} target="_blank" rel="noopener nofollow">
+            <a className="mp-chip mp-site" href={biz.website!} target="_blank" rel="noopener nofollow">
               <span aria-hidden="true">🔗</span> {site}
             </a>
           )}
           {address && (
-            <a className="mp-chip" href={mapsUrl} target="_blank" rel="noopener">
+            <a className="mp-chip mp-addr" href={mapsUrl} target="_blank" rel="noopener">
               <span aria-hidden="true">📍</span> {address}
               {!street && biz.service_area ? ` · Serves ${biz.service_area}` : ""}
             </a>
