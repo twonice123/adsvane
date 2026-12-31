@@ -31,8 +31,10 @@ export function Setup({
   onPost,
   mic,
   onFx,
+  goLabel = "Go LIVE",
 }: {
   onFx: () => void;
+  goLabel?: string;
   video: ReactNode;
   mic: MediaStream | null;
   name: string;
@@ -85,7 +87,7 @@ export function Setup({
         )}
         {err && <p className="lv-err">{err}</p>}
         <button type="button" className="lv-go" onClick={onGo} disabled={busy || (askAgree && !agreed)}>
-          {busy ? "Starting…" : "Go LIVE"}
+          {busy ? "Starting…" : goLabel}
         </button>
         <Modes on="live" onCamera={onPost} />
       </div>
@@ -119,7 +121,7 @@ function Countdown({ n }: { n: number }) {
 
 type Phase = "setup" | "count" | "live" | "ended";
 
-export default function GoLive({ me, name, pic, businessId, back }: { me: string; name: string; pic: string | null; businessId: string | null; back: string }) {
+export default function GoLive({ me, name, pic, businessId, back, resume = null }: { me: string; name: string; pic: string | null; businessId: string | null; back: string; resume?: string | null }) {
   const router = useRouter();
   const stream = useRef<MediaStream | null>(null);
   // The camera plays into a hidden video; each frame is drawn with the chosen effect onto a
@@ -133,6 +135,10 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
   const [fxOpen, setFxOpen] = useState(false);
   const [fxState, setFxState] = useState<"" | "loading" | "failed">("");
   const link = useRef<VideoLink | null>(null);
+  // Where the video is sent, kept so the phone can send again after a call or another app.
+  const pubUrl = useRef<string | null>(null);
+  // Coming back to a live that is still on (from the LIVE circle in Explore).
+  const [back4, setBack4] = useState<{ startedAt: number } | null>(null);
   const [facing, setFacing] = useState<"user" | "environment">("user");
   facingRef.current = facing;
   const [phase, setPhase] = useState<Phase>("setup");
@@ -292,6 +298,57 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     return { w: st?.width, h: st?.height, zoom: st?.zoom, out: r ? `${r.width}x${r.height}` : null, screen: `${window.innerWidth}x${window.innerHeight}`, ua: navigator.userAgent.slice(0, 160) };
   }
 
+  useEffect(() => {
+    if (!resume) return;
+    browserClient()
+      .rpc("live_resume", { p_live: resume })
+      .then(({ data }: { data: unknown }) => {
+        const row = (data as { publish_url: string; title: string; started_at: string; comments_on: boolean; viewer_count: number; peak_viewers: number; heart_count: number }[] | null)?.[0];
+        if (!row) return router.replace("/live/go");
+        pubUrl.current = row.publish_url;
+        setTitle(row.title);
+        setCommentsOn(row.comments_on);
+        setViewers(row.viewer_count);
+        setPeak(row.peak_viewers);
+        setHearts(row.heart_count);
+        setLiveId(resume);
+        setBack4({ startedAt: row.started_at ? new Date(row.started_at).getTime() : Date.now() });
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resume]);
+
+  // Send the camera (with its effect) and the mic to the video service.
+  async function sendVideo(url: string) {
+    const s0 = stream.current!;
+    const a = s0.getAudioTracks()[0];
+    const send = out.current ? new MediaStream(a ? [out.current, a] : [out.current]) : s0;
+    link.current = await publish(send, url, (s) => {
+      if (s === "disconnected" || s === "failed") setNote("Weak connection. Trying to reconnect…");
+      if (s === "connected") setNote(null);
+    });
+  }
+
+  // Back to a paused live: send video again to the same live, with its comments.
+  async function goBack() {
+    if (!stream.current) return setErr("Your camera isn't ready yet.");
+    if (!liveId || !pubUrl.current || !back4) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await sendVideo(pubUrl.current);
+    } catch {
+      setBusy(false);
+      return setErr("We couldn't send your video. Check your connection and try again.");
+    }
+    const sb = browserClient();
+    await sb.rpc("live_pause", { p_live: liveId, p_on: false });
+    const { data } = await sb.from("live_comments").select("id, user_id, name, pic, body, created_at").eq("live_id", liveId).order("id", { ascending: false }).limit(30);
+    if (data) setComments((data as LiveComment[]).reverse());
+    setBusy(false);
+    setStartAt(back4.startedAt);
+    setPhase("live");
+  }
+
   async function go() {
     if (!stream.current) return setErr("Your camera isn't ready yet.");
     setBusy(true);
@@ -304,13 +361,9 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
       setBusy(false);
       return setErr(r?.error || "We couldn't start your live. Try again.");
     }
+    pubUrl.current = r.publish;
     try {
-      const a = stream.current.getAudioTracks()[0];
-      const send = out.current ? new MediaStream(a ? [out.current, a] : [out.current]) : stream.current;
-      link.current = await publish(send, r.publish, (s) => {
-        if (s === "disconnected" || s === "failed") setNote("Weak connection. Trying to reconnect…");
-        if (s === "connected") setNote(null);
-      });
+      await sendVideo(r.publish);
     } catch {
       await fetch(`/api/live?id=${r.id}`, { method: "DELETE" }).catch(() => {});
       setBusy(false);
@@ -333,14 +386,15 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     if (phase !== "live" || !liveId) return;
     const sb = browserClient();
     const tick = setInterval(() => setSecs((Date.now() - startAt) / 1000), 1000);
-    const ping = setInterval(() => sb.rpc("live_ping", { p_live: liveId }), 20000);
+    // .then() is what actually sends the call.
+    const ping = setInterval(() => sb.rpc("live_ping", { p_live: liveId }).then(() => {}), 20000);
     const ch = sb
       .channel(`live-host-${liveId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_comments", filter: `live_id=eq.${liveId}` }, (p: { new: unknown }) => {
         const c = p.new as LiveComment & { hidden: boolean };
         if (c.hidden) return;
-        setComments((l) => [...l.slice(-60), c]);
-        setTotal((n) => n + 1);
+        setComments((l) => (l.some((x) => x.id === c.id) ? l : [...l.slice(-60), c]));
+        if (c.user_id !== me) setTotal((n) => n + 1);
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "live_comments", filter: `live_id=eq.${liveId}` }, (p: { new: unknown }) => {
         const c = p.new as LiveComment & { hidden: boolean };
@@ -362,12 +416,42 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, liveId, startAt]);
 
-  // Leaving the page ends the live too.
+  // Leaving for a moment (a call, another app, the screen turns off) pauses the live, and
+  // coming back carries on. Viewers see "be right back". After 5 minutes away it ends by itself.
   useEffect(() => {
-    if (!liveId || phase === "ended") return;
-    const bye = () => navigator.sendBeacon?.(`/api/live/end?id=${liveId}`);
-    window.addEventListener("pagehide", bye);
-    return () => window.removeEventListener("pagehide", bye);
+    if (phase !== "live" || !liveId) return;
+    const sb = browserClient();
+    const away = () => navigator.sendBeacon?.(`/api/live/pause?id=${liveId}`);
+    const onVis = async () => {
+      if (document.visibilityState === "hidden") return void sb.rpc("live_pause", { p_live: liveId, p_on: true }).then(() => {});
+      sb.rpc("live_pause", { p_live: liveId, p_on: false }).then(() => {});
+      // The phone may have turned the camera off or dropped the video link while away.
+      const cam0 = stream.current?.getVideoTracks()[0];
+      if (!cam0 || cam0.readyState === "ended" || cam0.muted) setTries((n) => n + 1);
+      const st = link.current?.pc.connectionState;
+      if (pubUrl.current && (!st || st === "failed" || st === "closed" || st === "disconnected")) {
+        setNote("Reconnecting…");
+        link.current?.stop();
+        link.current = null;
+        await new Promise((ok) => setTimeout(ok, 800));
+        await sendVideo(pubUrl.current).catch(() => setNote("Weak connection. Trying to reconnect…"));
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", away);
+    // The phone's Back button asks "End your live?" instead of leaving by accident.
+    history.pushState({ live: liveId }, "");
+    const onBack = () => {
+      history.pushState({ live: liveId }, "");
+      setEnding(true);
+    };
+    window.addEventListener("popstate", onBack);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", away);
+      window.removeEventListener("popstate", onBack);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveId, phase]);
 
   const finish = useCallback(
@@ -417,10 +501,11 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
           setTitle={setTitle}
           agreed={agreed}
           setAgreed={setAgreed}
-          askAgree={askAgree}
+          askAgree={askAgree && !back4}
           busy={busy || phase === "count"}
           err={err}
-          onGo={go}
+          onGo={back4 ? goBack : go}
+          goLabel={back4 ? "Continue LIVE" : "Go LIVE"}
           mic={mic}
           onFx={() => setFxOpen(true)}
           onClose={() => router.replace(back)}
@@ -449,7 +534,14 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
       note={note}
       onEnd={() => setEnding(true)}
       onSend={async (body) => {
-        if (liveId) await browserClient().from("live_comments").insert({ live_id: liveId, user_id: me, body });
+        if (!liveId) return;
+        const { data, error } = await browserClient().from("live_comments").insert({ live_id: liveId, user_id: me, body }).select("id, user_id, name, pic, body, created_at").single();
+        if (error || !data) {
+          setNote("Your comment couldn't be sent. Try again.");
+          return void setTimeout(() => setNote(null), 2500);
+        }
+        const c = data as LiveComment;
+        setComments((l) => (l.some((x) => x.id === c.id) ? l : [...l.slice(-60), c]));
       }}
       onShare={share}
       onFlip={() => setFacing(facing === "user" ? "environment" : "user")}
