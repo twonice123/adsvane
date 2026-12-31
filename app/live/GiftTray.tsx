@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { GIFTS, type Gift } from "@/lib/gifts";
+import { GIFTS, balanceText, money, type Gift } from "@/lib/gifts";
 import { Sheet } from "./LiveStage";
 
 export const Coin = ({ size = 18 }: { size?: number }) => (
@@ -16,8 +16,8 @@ export const Coin = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
-// The gift tray: pick a gift and send it with coins. Coins can't be bought yet (needs Stripe),
-// so for now the tray shows the gifts and says coins are coming soon.
+// The gift tray: pick a gift and send it from your Goozio balance. Money can't be added yet
+// (needs Stripe), so for now the tray shows the gifts and says gifts are coming soon.
 export default function GiftTray({ balance, onSend, onClose, open = true }: { balance: number; onSend?: (g: Gift) => void; onClose: () => void; open?: boolean }) {
   const [sel, setSel] = useState<Gift | null>(GIFTS[0]);
   const [note, setNote] = useState<string | null>(null);
@@ -26,8 +26,8 @@ export default function GiftTray({ balance, onSend, onClose, open = true }: { ba
     <Sheet onClose={onClose}>
       <div className="lv-tray-top">
         <h3>Send a gift</h3>
-        <button type="button" className="lv-coins" onClick={() => setNote("Coins are coming soon.")}>
-          <Coin /> {balance} <span>Get coins</span>
+        <button type="button" className="lv-coins" onClick={() => setNote("Gifts are coming soon.")}>
+          {balanceText(balance)} <span>Add money</span>
         </button>
       </div>
       <div className="lv-tray">
@@ -35,7 +35,7 @@ export default function GiftTray({ balance, onSend, onClose, open = true }: { ba
           <button type="button" key={g.id} className={sel?.id === g.id ? "on" : ""} onClick={() => setSel(g)} aria-pressed={sel?.id === g.id}>
             <i>{g.icon}</i>
             <b>{g.name}</b>
-            <small><Coin size={12} />{g.coins}</small>
+            <small>{money(g.usd)}</small>
           </button>
         ))}
       </div>
@@ -46,13 +46,13 @@ export default function GiftTray({ balance, onSend, onClose, open = true }: { ba
         disabled={!sel}
         onClick={() => {
           if (!sel) return;
-          if (!onSend || balance < sel.coins) return setNote(onSend ? "You need more coins for this gift." : "Coins are coming soon.");
+          if (!onSend || balance < sel.usd) return setNote(onSend ? "Add money to send this gift." : "Gifts are coming soon.");
           onSend(sel);
         }}
       >
-        {sel ? <>Send {sel.name} · <Coin size={15} /> {sel.coins}</> : "Pick a gift"}
+        {sel ? `Send ${sel.name} · ${money(sel.usd)}` : "Pick a gift"}
       </button>
-      <p className="lv-tray-fine">Hosts earn from the gifts they receive. Coins have no cash value.</p>
+      <p className="lv-tray-fine">Hosts earn from the gifts they receive. Your balance can only be used for gifts on Goozio.</p>
     </Sheet>
   );
 }

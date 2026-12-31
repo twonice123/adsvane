@@ -2231,3 +2231,5 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-modes button.on{background:none;color:#fff;position:relative}
 .lv-modes button.on::after{content:"";position:absolute;left:50%;bottom:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff}
 .gz-bottom .lv-modes{padding:4px 0 0}
+.lv-tray small{font-size:13px;color:#4c3a99;font-weight:700}
+.lv-coins{padding-left:12px}

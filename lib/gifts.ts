@@ -1,27 +1,28 @@
-// Gifts viewers can send during a live, paid with coins. Goozio's own names and art (emoji for now).
-// Coins aren't on sale yet: buying needs the Stripe account. Prices are in coins.
-export type Gift = { id: string; name: string; icon: string; coins: number };
+// Gifts viewers can send during a live, each with its own price in US dollars.
+// Viewers add money to their Goozio balance first (one card charge), then send gifts from it,
+// so small gifts don't lose a third to card fees. Not on sale yet: needs the Stripe account.
+export type Gift = { id: string; name: string; icon: string; usd: number };
 
 export const GIFTS: Gift[] = [
-  { id: "heart", name: "Heart", icon: "💜", coins: 1 },
-  { id: "clap", name: "Applause", icon: "👏", coins: 5 },
-  { id: "coffee", name: "Coffee", icon: "☕", coins: 10 },
-  { id: "sparkle", name: "Sparkle", icon: "✨", coins: 25 },
-  { id: "bouquet", name: "Bouquet", icon: "💐", coins: 50 },
-  { id: "star", name: "Superstar", icon: "🌟", coins: 99 },
-  { id: "rainbow", name: "Rainbow", icon: "🌈", coins: 199 },
-  { id: "diamond", name: "Gem", icon: "💎", coins: 299 },
-  { id: "trophy", name: "Trophy", icon: "🏆", coins: 499 },
-  { id: "crown", name: "Crown", icon: "👑", coins: 999 },
-  { id: "rocket", name: "Rocket", icon: "🚀", coins: 1999 },
-  { id: "castle", name: "Castle", icon: "🏰", coins: 4999 },
+  { id: "hat", name: "Top Hat", icon: "🎩", usd: 1 },
+  { id: "coffee", name: "Coffee", icon: "☕", usd: 2 },
+  { id: "bouquet", name: "Bouquet", icon: "💐", usd: 3 },
+  { id: "sparkle", name: "Sparkle", icon: "✨", usd: 4 },
+  { id: "crown", name: "Crown", icon: "👑", usd: 5 },
+  { id: "trophy", name: "Trophy", icon: "🏆", usd: 10 },
+  { id: "rocket", name: "Rocket", icon: "🚀", usd: 20 },
+  { id: "castle", name: "Castle", icon: "🏰", usd: 50 },
 ];
 
-// Coin packs (price in US dollars). Smallest pack is about $5 so card fees don't eat it.
-export const PACKS = [
-  { coins: 350, usd: 4.99 },
-  { coins: 700, usd: 9.99 },
-  { coins: 1400, usd: 19.99 },
-  { coins: 3500, usd: 49.99 },
-  { coins: 7000, usd: 99.99 },
-];
+// Amounts a viewer can add to their balance with one card payment.
+export const TOP_UPS = [5, 10, 20, 50, 100];
+
+export const money = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
+
+// A balance always shows cents: $0.00, $7.50.
+export const balanceText = (n: number) => `$${n.toFixed(2)}`;
+
+// How a gift is split. Change this one number to change what hosts earn (0.7 = host 70%, Goozio 30%).
+// Card fees come out of Goozio's share. Owner hasn't picked yet (options in the plan: 70/30 or 80/20).
+export const HOST_SHARE = 0.7;
+export const hostEarns = (usd: number) => Math.round(usd * HOST_SHARE * 100) / 100;
