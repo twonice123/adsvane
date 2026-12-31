@@ -219,7 +219,6 @@ export default function LiveStage({
       </div>
       <div className="lv-sub">
         <span className="lv-tag">LIVE{host && secs !== undefined ? <em>{clock(secs)}</em> : null}</span>
-        {title && <span className="lv-title-chip">{title}</span>}
       </div>
 
       {host && onMic && (
@@ -259,6 +258,8 @@ export default function LiveStage({
         ))}
       </div>
 
+      <div className="lv-low">
+      {title && <div className="lv-title-low">{title}</div>}
       <div className="lv-feed" ref={list} aria-live="polite">
         <p className="lv-welcome">Welcome to the live! Be kind and follow the Community Guidelines.</p>
         {comments.map((c) => (
@@ -271,6 +272,7 @@ export default function LiveStage({
           </button>
         ))}
         {!commentsOn && <p className="lv-off">Comments are turned off</p>}
+      </div>
       </div>
 
       <Hearts burst={burst} />
