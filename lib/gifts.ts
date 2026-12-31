@@ -4,14 +4,18 @@
 export type Gift = { id: string; name: string; icon: string; usd: number };
 
 export const GIFTS: Gift[] = [
-  { id: "hat", name: "Top Hat", icon: "🎩", usd: 1 },
-  { id: "coffee", name: "Coffee", icon: "☕", usd: 2 },
-  { id: "bouquet", name: "Bouquet", icon: "💐", usd: 3 },
+  { id: "heart", name: "Heart", icon: "💜", usd: 1 },
+  { id: "clap", name: "Applause", icon: "👏", usd: 2 },
+  { id: "coffee", name: "Coffee", icon: "☕", usd: 3 },
   { id: "sparkle", name: "Sparkle", icon: "✨", usd: 4 },
-  { id: "crown", name: "Crown", icon: "👑", usd: 5 },
-  { id: "trophy", name: "Trophy", icon: "🏆", usd: 10 },
-  { id: "rocket", name: "Rocket", icon: "🚀", usd: 20 },
-  { id: "castle", name: "Castle", icon: "🏰", usd: 50 },
+  { id: "bouquet", name: "Bouquet", icon: "💐", usd: 5 },
+  { id: "star", name: "Superstar", icon: "🌟", usd: 6 },
+  { id: "rainbow", name: "Rainbow", icon: "🌈", usd: 7 },
+  { id: "gem", name: "Gem", icon: "💎", usd: 10 },
+  { id: "trophy", name: "Trophy", icon: "🏆", usd: 15 },
+  { id: "crown", name: "Crown", icon: "👑", usd: 20 },
+  { id: "rocket", name: "Rocket", icon: "🚀", usd: 50 },
+  { id: "castle", name: "Castle", icon: "🏰", usd: 100 },
 ];
 
 // Amounts a viewer can add to their balance with one card payment.
