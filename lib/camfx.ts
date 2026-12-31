@@ -4,10 +4,11 @@
 // filter needs it. All artwork here is drawn in code (no third-party images).
 import type { FaceLandmarker, ImageSegmenter, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { BEAUTY, BeautyPainter } from "./beauty";
+import { HIDE_IDS, drawHide } from "./hideface";
 
 export type FxKind = "look" | "face" | "bg" | "beauty";
 // Groups shown as chips above the filter cards (and as tabs in Effects).
-export type FxGroup = "business" | "beauty" | "color" | "fun" | "hair" | "bg";
+export type FxGroup = "business" | "beauty" | "color" | "fun" | "hair" | "bg" | "hide";
 export type Fx = { id: string; name: string; kind: FxKind; group: FxGroup };
 
 export const GROUPS: { id: FxGroup | "all"; name: string }[] = [
@@ -18,6 +19,7 @@ export const GROUPS: { id: FxGroup | "all"; name: string }[] = [
   { id: "fun", name: "Fun" },
   { id: "hair", name: "Hair color" },
   { id: "bg", name: "Backgrounds" },
+  { id: "hide", name: "Hide face" },
 ];
 
 // Order of the swipe row. Face beauty (smooth skin) comes first, then business looks.
@@ -68,6 +70,10 @@ export const FILTERS: Fx[] = [
   { id: "snow", name: "Snow", kind: "bg", group: "bg" },
   { id: "ocean", name: "Ocean", kind: "bg", group: "bg" },
   { id: "neon", name: "Neon", kind: "bg", group: "bg" },
+  { id: "bear", name: "Bear mask", kind: "face", group: "hide" },
+  { id: "robot", name: "Robot", kind: "face", group: "hide" },
+  { id: "pixel", name: "Pixel face", kind: "face", group: "hide" },
+  { id: "blurface", name: "Blur face", kind: "face", group: "hide" },
 ];
 
 // Preview picture for each filter: the filter drawn on one of Goozio's 4 model photos
@@ -79,6 +85,7 @@ export const PREVIEW_MODEL: Record<string, number> = {
   vintage: 2, drama: 4, blush: 1, shades: 4, crown: 2, hearts: 1, bunny: 3, santa: 2,
   puppy: 3, flowers: 1, kitty: 2, butterflies: 1, sparkle: 1, freckles: 2, frames: 3, cartoon: 4,
   "hair-rose": 1, "hair-honey": 2, "hair-copper": 1, "hair-lilac": 2, lips: 1,
+  bear: 2, robot: 3, pixel: 1, blurface: 4,
   blur: 1, studio: 2, sunset: 3, city: 4, snow: 1, ocean: 2, neon: 3,
 };
 export const fxPreview = (id: string) => `/cam/fx/${id}.jpg?v=3`;
@@ -153,6 +160,9 @@ export class FxRenderer {
   beautyP = new BeautyPainter();
   hairMask = mk(180, 320);
   lastTs = 0;
+  /** Live: a sideways (landscape) camera picture is shown whole over a soft blurred copy,
+   *  instead of being cut down to the middle, which made faces look huge. */
+  fit = false;
   constructor(w = 1080, h = 1920) {
     this.out = mk(w, h);
     this.ctx = this.out.getContext("2d")!;
@@ -174,7 +184,21 @@ export class FxRenderer {
     const W = out.width;
     const H = out.height;
     if (!(v instanceof HTMLVideoElement ? v.videoWidth : v.width)) return;
-    drawCover(ctx, v, W, H, mirror, true);
+    const vw = v instanceof HTMLVideoElement ? v.videoWidth : v.width;
+    const vh = v instanceof HTMLVideoElement ? v.videoHeight : v.height;
+    if (this.fit && vw > vh && H > W) {
+      drawCover(ctx, v, W, H, mirror, false);
+      blurInto(ctx, out, this.tiny, W, H);
+      fill(ctx, "source-over", "#000", W, H, 0.25);
+      const s = W / vw;
+      ctx.save();
+      if (mirror) {
+        ctx.translate(W, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(v, 0, (H - vh * s) / 2, W, vh * s);
+      ctx.restore();
+    } else drawCover(ctx, v, W, H, mirror, true);
 
     const ts = Math.max(this.lastTs + 1, Math.round(t));
     this.lastTs = ts;
@@ -457,6 +481,7 @@ export function applyLook(ctx: CanvasRenderingContext2D, id: string, W: number, 
 // ---------- face effects ----------
 type P = { x: number; y: number };
 function drawFace(ctx: CanvasRenderingContext2D, id: string, lm: NormalizedLandmark[], W: number, H: number, t: number) {
+  if (HIDE_IDS.includes(id)) return drawHide(ctx, id, lm, W, H, t);
   const p = (i: number): P => ({ x: lm[i].x * W, y: lm[i].y * H });
   let a = p(234);
   let b = p(454);
