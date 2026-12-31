@@ -1,4 +1,5 @@
 "use client";
+import { FxI } from "./LiveEffects";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Coin from "./Coin";
 import GiftIcon from "./GiftIcon";
@@ -98,6 +99,7 @@ export default function LiveStage({
   onShare,
   onReport,
   onFlip,
+  onEffects,
   onToggleComments,
   onCommentTap,
   onGift,
@@ -123,6 +125,7 @@ export default function LiveStage({
   onShare?: () => void;
   onReport?: () => void;
   onFlip?: () => void;
+  onEffects?: () => void;
   onToggleComments?: () => void;
   onCommentTap?: (c: LiveComment) => void;
   onGift?: () => void;
@@ -248,6 +251,7 @@ export default function LiveStage({
           {host ? (
             <>
               <button type="button" className="lv-ib" onClick={onFlip} aria-label="Flip camera"><FlipI /></button>
+              {onEffects && <button type="button" className="lv-ib" onClick={onEffects} aria-label="Effects"><FxI /></button>}
               <button type="button" className="lv-ib" onClick={onToggleComments} aria-label={commentsOn ? "Turn comments off" : "Turn comments on"} aria-pressed={!commentsOn}><Bubble off={!commentsOn} /></button>
               <button type="button" className="lv-ib" onClick={onShare} aria-label="Share"><ShareI /></button>
             </>

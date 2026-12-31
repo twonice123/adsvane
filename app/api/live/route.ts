@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) return NextResponse.json({ error: "Log in to go live." }, { status: 401 });
-  const body = (await req.json().catch(() => ({}))) as { title?: string; businessId?: string | null; lat?: number; lng?: number };
+  const body = (await req.json().catch(() => ({}))) as { title?: string; businessId?: string | null; lat?: number; lng?: number; cam?: unknown };
+  console.log("live: start", JSON.stringify(body.cam ?? null).slice(0, 400));
   const title = String(body.title || "").trim().slice(0, TITLE_MAX);
 
   const made = await fetch(svc.base, {

@@ -8,6 +8,8 @@ import MicLevel from "./MicLevel";
 import { publish, swapCamera, clock, short, TITLE_MAX, type Link as VideoLink, type LiveComment } from "@/lib/live";
 import LiveStage, { FlipI, Heart, Pic, Sheet } from "./LiveStage";
 import Modes from "./Modes";
+import LiveEffects, { FxI } from "./LiveEffects";
+import { FxRenderer, engineReady, fxById, loadEngine, needs, type Fx } from "@/lib/camfx";
 
 const OK_KEY = "gz_live_ok";
 
@@ -28,7 +30,9 @@ export function Setup({
   onFlip,
   onPost,
   mic,
+  onFx,
 }: {
+  onFx: () => void;
   video: ReactNode;
   mic: MediaStream | null;
   name: string;
@@ -68,6 +72,7 @@ export function Setup({
 
       <div className="lv-rail">
         <button type="button" onClick={onFlip}><FlipI />Flip</button>
+        <button type="button" onClick={onFx}><FxI />Effects</button>
         <MicLevel stream={mic} />
       </div>
 
@@ -116,10 +121,20 @@ type Phase = "setup" | "count" | "live" | "ended";
 
 export default function GoLive({ me, name, pic, businessId, back }: { me: string; name: string; pic: string | null; businessId: string | null; back: string }) {
   const router = useRouter();
-  const view = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
+  // The camera plays into a hidden video; each frame is drawn with the chosen effect onto a
+  // tall canvas, and that canvas (plus the mic) is what viewers get.
+  const cam = useRef<HTMLVideoElement | null>(null);
+  const rend = useRef<FxRenderer | null>(null);
+  const out = useRef<MediaStreamTrack | null>(null);
+  const fx = useRef<Fx>(fxById("normal"));
+  const facingRef = useRef<"user" | "environment">("user");
+  const [fxId, setFxId] = useState("normal");
+  const [fxOpen, setFxOpen] = useState(false);
+  const [fxState, setFxState] = useState<"" | "loading" | "failed">("");
   const link = useRef<VideoLink | null>(null);
   const [facing, setFacing] = useState<"user" | "environment">("user");
+  facingRef.current = facing;
   const [phase, setPhase] = useState<Phase>("setup");
   const [title, setTitle] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -154,14 +169,35 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     if (gate !== "ok") return;
     let stop = false;
     navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } })
+      // Take the camera's own full picture (no forced shape). Asking for an exact 720 x 1280
+      // made the browser cut a small piece out of the middle, so faces looked huge and soft.
+      // The effect canvas then fits it to the tall screen.
+      ?.getUserMedia({
+        video: { facingMode: facing, resizeMode: "none", width: { ideal: 1280 }, frameRate: { ideal: 30 } } as MediaTrackConstraints,
+        audio: { echoCancellation: true, noiseSuppression: true },
+      })
       .then(async (s) => {
         if (stop) return s.getTracks().forEach((t) => t.stop());
+        // No zoom, steady focus and light, where the phone allows it.
+        const vt = s.getVideoTracks()[0];
+        const caps = (vt?.getCapabilities?.() || {}) as Record<string, unknown>;
+        const want: Record<string, unknown>[] = [];
+        const z = caps.zoom as { min?: number } | undefined;
+        if (z && typeof z.min === "number") want.push({ zoom: z.min });
+        for (const k of ["focusMode", "exposureMode", "whiteBalanceMode"]) {
+          if (Array.isArray(caps[k]) && (caps[k] as string[]).includes("continuous")) want.push({ [k]: "continuous" });
+        }
+        if (want.length) await vt.applyConstraints({ advanced: want as MediaTrackConstraintSet[] }).catch(() => {});
         const old = stream.current;
         stream.current = s;
         setMic(s);
-        if (view.current) view.current.srcObject = s;
-        if (link.current) await swapCamera(link.current, s).catch(() => {});
+        const v = cam.current;
+        if (v) {
+          v.srcObject = s;
+          await v.play().catch(() => {});
+        }
+        const a = s.getAudioTracks()[0];
+        if (link.current && out.current) await swapCamera(link.current, new MediaStream(a ? [out.current, a] : [out.current])).catch(() => {});
         old?.getTracks().forEach((t) => t.stop());
         setBlocked(false);
         setErr(null);
@@ -176,20 +212,92 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     };
   }, [facing, tries, gate]);
 
+  // The hidden camera video and the effect canvas, made once.
+  function ensure() {
+    if (rend.current && cam.current) return rend.current;
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.className = "lv-cam-src";
+    cam.current = v;
+    const r = new FxRenderer(720, 1280);
+    r.fit = true;
+    r.out.className = "lv-canvas";
+    rend.current = r;
+    const cs = (r.out as HTMLCanvasElement & { captureStream?: (fps: number) => MediaStream }).captureStream?.(30);
+    out.current = cs?.getVideoTracks()[0] || null;
+    return r;
+  }
+
+  // Drawing loop: camera, then the effect, onto the tall canvas (720 x 1280, or 540 x 960
+  // on a slow phone so the live stays smooth).
+  useEffect(() => {
+    const r = ensure();
+    let raf = 0;
+    let slow = 0;
+    const loop = (t: number) => {
+      const v = cam.current;
+      if (v && v.readyState >= 2) {
+        const t0 = performance.now();
+        r.draw(v, fx.current, facingRef.current === "user", t);
+        const ms = performance.now() - t0;
+        if (r.out.width > 540) {
+          slow = ms > 30 ? slow + 1 : Math.max(0, slow - 1);
+          if (slow > 45) r.resize(540, 960);
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Where the picture shows (the setup screen and the live screen each have one).
+  const holder = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const r = ensure();
+    el.appendChild(cam.current!);
+    el.appendChild(r.out);
+    cam.current!.play().catch(() => {});
+  }, []);
+
+  function pickFx(id: string) {
+    const f = fxById(id);
+    fx.current = f;
+    setFxId(f.id);
+    const n = needs(f);
+    if (n.length && !engineReady(f)) {
+      setFxState("loading");
+      Promise.all(n.map(loadEngine)).then(
+        () => fx.current === f && setFxState(""),
+        () => fx.current === f && setFxState("failed"),
+      );
+    } else setFxState("");
+  }
+
   useEffect(
     () => () => {
       link.current?.stop();
       stream.current?.getTracks().forEach((t) => t.stop());
+      out.current?.stop();
     },
     []
   );
+
+  // What the camera really gives (size, zoom), logged on the server to fix phone problems.
+  function camInfo() {
+    const st = stream.current?.getVideoTracks()[0]?.getSettings?.() as (MediaTrackSettings & { zoom?: number }) | undefined;
+    const r = rend.current?.out;
+    return { w: st?.width, h: st?.height, zoom: st?.zoom, out: r ? `${r.width}x${r.height}` : null, screen: `${window.innerWidth}x${window.innerHeight}`, ua: navigator.userAgent.slice(0, 160) };
+  }
 
   async function go() {
     if (!stream.current) return setErr("Your camera isn't ready yet.");
     setBusy(true);
     setErr(null);
     localStorage.setItem(OK_KEY, "1");
-    const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, businessId }) })
+    const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, businessId, cam: camInfo() }) })
       .then((x) => x.json())
       .catch(() => ({ error: "No connection. Check your internet and try again." }));
     if (!r?.id) {
@@ -197,7 +305,9 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
       return setErr(r?.error || "We couldn't start your live. Try again.");
     }
     try {
-      link.current = await publish(stream.current, r.publish, (s) => {
+      const a = stream.current.getAudioTracks()[0];
+      const send = out.current ? new MediaStream(a ? [out.current, a] : [out.current]) : stream.current;
+      link.current = await publish(send, r.publish, (s) => {
         if (s === "disconnected" || s === "failed") setNote("Weak connection. Trying to reconnect…");
         if (s === "connected") setNote(null);
       });
@@ -292,7 +402,8 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     await browserClient().rpc("live_comments_set", { p_live: liveId, p_on: on });
   }
 
-  const vid = <video ref={view} className={`lv-video${facing === "user" ? " mirror" : ""}`} playsInline muted autoPlay />;
+  const vid = <div ref={holder} className="lv-video lv-holder" />;
+  const fxSheet = fxOpen && <LiveEffects sel={fxId} state={fxState} onPick={pickFx} onClose={() => setFxOpen(false)} />;
 
   if (phase === "ended") return <Summary secs={secs} peak={peak} hearts={hearts} comments={total} onDone={() => router.replace(back)} />;
   if (phase === "setup" || phase === "count")
@@ -311,10 +422,12 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
           err={err}
           onGo={go}
           mic={mic}
+          onFx={() => setFxOpen(true)}
           onClose={() => router.replace(back)}
           onFlip={() => setFacing(facing === "user" ? "environment" : "user")}
           onPost={() => (history.length > 1 ? router.back() : router.replace(back))}
         />
+        {fxSheet}
         {phase === "count" && <Countdown n={count} />}
         {gate === "ask" && <CamAsk live onAllow={allow} onClose={() => router.replace(back)} />}
         {blocked && <Blocked onRetry={() => setTries(tries + 1)} onClose={() => router.replace(back)} />}
@@ -342,7 +455,9 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
       onFlip={() => setFacing(facing === "user" ? "environment" : "user")}
       onToggleComments={toggleComments}
       onCommentTap={setPicked}
+      onEffects={() => setFxOpen(true)}
     >
+      {fxSheet}
       {ending && (
         <Sheet onClose={() => setEnding(false)}>
           <h3>End your live?</h3>

@@ -2344,3 +2344,12 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .camask-card p{margin:0 0 16px;font-size:14.5px;color:#5d567a;line-height:1.45}
 .camask-yes{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(90deg,#7c5cff,#c64fd0 55%,#ff5f9e);color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
 .camask-no{width:100%;height:44px;margin-top:4px;border:0;background:none;color:#6b6290;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+
+/* Live: camera drawn on a canvas with effects (app/live/GoLive.tsx) */
+.lv-holder{overflow:hidden}
+.lv-holder .lv-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lv-holder .lv-cam-src{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+.lv-fx-back{position:fixed;z-index:97}
+.lv-fx-back .gz-sheet{max-height:62%}
+.lv-fx-note{margin:0 0 10px;font:500 13px Inter,system-ui,sans-serif;color:#6b5f86}
+.lv-fx-off{border:0;background:#f3eefa;color:#4c3a99;border-radius:14px;height:32px;padding:0 14px;font:600 13px Inter,system-ui,sans-serif;margin:0 0 10px;cursor:pointer}
