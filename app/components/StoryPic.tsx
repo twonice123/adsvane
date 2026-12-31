@@ -2,54 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
-import { PHOTO_BUCKET } from "@/lib/data";
-import { compressVideo, shrinkPhoto } from "@/lib/media";
+import { uploadStoryFile } from "@/lib/storyUpload";
 import { ago } from "@/lib/time";
 import { useBackClose } from "@/lib/useBackClose";
 import type { Story } from "@/lib/stories";
 import { addStory, deleteStory } from "@/app/dashboard/story-actions";
 
 const PHOTO_MS = 5000;
-const MAX_SECONDS = 30;
-const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
-
-// How long a video is, and a still picture from its first moment.
-function inspect(file: File): Promise<{ seconds: number; poster: Blob | null }> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const v = document.createElement("video");
-    v.muted = true;
-    v.playsInline = true;
-    v.preload = "auto";
-    let seconds = NaN;
-    let finished = false;
-    const done = (poster: Blob | null) => {
-      if (finished) return;
-      finished = true;
-      URL.revokeObjectURL(url);
-      resolve({ seconds, poster });
-    };
-    v.onloadedmetadata = () => {
-      seconds = v.duration;
-      v.currentTime = Math.min(0.1, (v.duration || 1) / 2);
-    };
-    v.onseeked = () => {
-      try {
-        const s = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight));
-        const c = document.createElement("canvas");
-        c.width = Math.round(v.videoWidth * s);
-        c.height = Math.round(v.videoHeight * s);
-        c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
-        c.toBlob((b) => done(b), "image/jpeg", 0.82);
-      } catch {
-        done(null);
-      }
-    };
-    v.onerror = () => done(null);
-    setTimeout(() => done(null), 15000);
-    v.src = url;
-  });
-}
 
 const seenKey = (id: string) => `av_story_${id}`;
 
@@ -105,44 +64,14 @@ export default function StoryPic({
     e.target.value = "";
     if (!f) return;
     setErr("");
-    const isVideo = f.type.startsWith("video/");
-    if (isVideo && !VIDEO_EXT[f.type]) return setErr("Please use an MP4 or MOV video.");
     setBusy("Adding your story…");
     try {
-      const sb = browserClient();
-      const id = crypto.randomUUID();
-      let path = "";
-      let poster = "";
-      if (isVideo) {
-        const i = await inspect(f);
-        if (!(i.seconds <= MAX_SECONDS + 0.5)) {
-          setBusy("");
-          return setErr(Number.isFinite(i.seconds) ? `Stories can be up to ${MAX_SECONDS} seconds. That video is ${Math.round(i.seconds)} seconds.` : "We couldn't read that video. Please try an MP4 or MOV video.");
-        }
-        let file = f;
-        if (f.size > 6 * 1024 * 1024) {
-          setBusy("Making the video smaller…");
-          file = (await compressVideo(f, undefined, MAX_SECONDS)).file;
-          setBusy("Adding your story…");
-        }
-        path = `${businessId}/story-${id}.${VIDEO_EXT[file.type] || VIDEO_EXT[f.type] || "mp4"}`;
-        const up = await sb.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type || f.type, cacheControl: "31536000" });
-        if (up.error) throw up.error;
-        if (i.poster) {
-          poster = `${businessId}/story-${id}.jpg`;
-          const pu = await sb.storage.from(PHOTO_BUCKET).upload(poster, i.poster, { contentType: "image/jpeg", cacheControl: "31536000" });
-          if (pu.error) poster = "";
-        }
-      } else {
-        const pic = await shrinkPhoto(f, "story");
-        if (pic.type !== "image/jpeg") {
-          setBusy("");
-          return setErr("Please pick a photo (JPG or PNG) or a video.");
-        }
-        path = `${businessId}/story-${id}.jpg`;
-        const up = await sb.storage.from(PHOTO_BUCKET).upload(path, pic, { contentType: "image/jpeg", cacheControl: "31536000" });
-        if (up.error) throw up.error;
+      const up = await uploadStoryFile(businessId, f, "story", (m) => setBusy(m || "Adding your story…"));
+      if ("error" in up) {
+        setBusy("");
+        return setErr(up.error);
       }
+      const { path, poster } = up;
       const r = await addStory(businessId, path, poster);
       if (r.error) setErr(r.error);
       router.refresh();
@@ -201,7 +130,8 @@ export default function StoryPic({
   );
 }
 
-function Viewer({
+// Full-screen player for stories (and highlights, which pass a title and their own menu).
+export function Viewer({
   stories,
   start,
   name,
@@ -209,6 +139,10 @@ function Viewer({
   isOwner,
   onClose,
   onDelete,
+  title,
+  deleteText = "Delete this story?",
+  deleteBtn = "Delete",
+  extra,
 }: {
   stories: Story[];
   start: number;
@@ -217,6 +151,10 @@ function Viewer({
   isOwner: boolean;
   onClose: () => void;
   onDelete: (s: Story) => void;
+  title?: string;
+  deleteText?: string;
+  deleteBtn?: string;
+  extra?: (s: Story, close: () => void) => React.ReactNode;
 }) {
   const [i, setI] = useState(start);
   const [pct, setPct] = useState(0);
@@ -295,10 +233,10 @@ function Viewer({
         </div>
         <div className="sv-top">
           {logo ? <img className="sv-av" src={logo} alt="" /> : <span className="sv-av">{name.slice(0, 1).toUpperCase()}</span>}
-          <b>{name}</b>
-          <small>{ago(s.created_at)}</small>
+          <b>{title || name}</b>
+          <small>{title ? name : ago(s.created_at)}</small>
           {isOwner && (
-            <button type="button" className="sv-btn" onClick={() => setAsk(true)} aria-label="Delete this story">
+            <button type="button" className="sv-btn" onClick={() => setAsk(true)} aria-label={title ? "Highlight options" : "Delete this story"}>
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           )}
@@ -341,8 +279,9 @@ function Viewer({
         {ask && (
           <div className="pv-sheet-back" onClick={(e) => e.target === e.currentTarget && setAsk(false)}>
             <div className="pv-sheet" role="dialog" aria-modal="true">
-              <h3>Delete this story?</h3>
-              <button type="button" className="bad" onClick={() => onDelete(s)}>Delete</button>
+              <h3>{deleteText}</h3>
+              <button type="button" className="bad" onClick={() => onDelete(s)}>{deleteBtn}</button>
+              {extra?.(s, () => setAsk(false))}
               <button type="button" className="muted" onClick={() => setAsk(false)}>Cancel</button>
             </div>
           </div>

@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import StoryPic from "@/app/components/StoryPic";
 import { loadStories } from "@/lib/stories";
+import { loadHighlights } from "@/lib/highlights";
+import Highlights from "@/app/components/Highlights";
 import { AMENITIES, AMENITY_LABEL, DAYS, SOCIAL, STATES, whereText, socialLink, socialText, starText, type Business, type Photo, type Review } from "@/lib/data";
 import { ratingsFor, sponsoredIds } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
@@ -74,7 +76,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     ...workPhotos,
     ...(biz.logo_url && /\/storage\/v1\/object\/public\//.test(biz.logo_url) ? [{ id: "logo", url: biz.logo_url, caption: "Profile picture" }] : []),
   ];
-  const stories = await loadStories(supabase, biz.id);
+  const [stories, highlights] = await Promise.all([loadStories(supabase, biz.id), loadHighlights(supabase, biz.id)]);
   const posts = await toPosts(supabase, photos, user?.id || null, () => ({ name: biz.name, slug: biz.slug, logo_url: biz.logo_url }));
   const tel = biz.phone ? biz.phone.replace(/[^\d+]/g, "") : "";
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
@@ -112,6 +114,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           isOwner={isOwner}
           saved={savedBiz}
           sponsored={sponsored.has(biz.id)}
+          highlights={<Highlights businessId={biz.id} name={biz.name} logo={biz.logo_url} isOwner={isOwner} highlights={highlights} />}
         />
       </div>
 

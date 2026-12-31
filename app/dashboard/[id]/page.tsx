@@ -5,6 +5,8 @@ import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import StoryPic from "@/app/components/StoryPic";
 import { loadStories } from "@/lib/stories";
+import { loadHighlights } from "@/lib/highlights";
+import Highlights from "@/app/components/Highlights";
 import { siteUrl, starText, isRunning, type Business, type Photo, type Promotion, type Review } from "@/lib/data";
 import { ratingsFor } from "@/lib/queries";
 import { Logo } from "@/app/components/Logo";
@@ -33,7 +35,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
   if (biz.personal) redirect("/me");
   // Someone the owner shared access with (Settings > Shared access).
   const { data: myAccess } = data._helper ? await supabase.from("account_access").select("role").eq("business_id", id).eq("member_id", user!.id).eq("status", "active").maybeSingle() : { data: null };
-  const stories = await loadStories(supabase, id);
+  const [stories, highlights] = await Promise.all([loadStories(supabase, id), loadHighlights(supabase, id)]);
   const { data: paused } = await supabase.rpc("is_paused", { p_user: biz.owner_id });
 
   const [{ data: promos }, { data: reviews }, { data: photoRows }, ratings, reposts, saved, liked] = await Promise.all([
@@ -68,6 +70,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
           rating={r ? Number(r.rating) : null}
           reviewCount={r ? r.review_count : 0}
           sponsored={PROMOTIONS_ON && !!running}
+          highlights={<Highlights businessId={biz.id} name={biz.name} logo={biz.logo_url} isOwner highlights={highlights} />}
           picture={
             <StoryPic businessId={biz.id} name={biz.name} logo={biz.logo_url} isOwner stories={stories}>
               <Logo name={biz.name} url={biz.logo_url} size="xl" focus={biz.logo_focus} />
