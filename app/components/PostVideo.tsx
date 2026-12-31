@@ -103,9 +103,16 @@ export default function PostVideo({ src, poster, label, active = true, onTap }: 
         }}
       >
         {muted ? (
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z" fill="currentColor" /></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 9.2v5.6c0 .4.3.7.7.7h3l4.4 3.7c.4.3 1 0 1-.5V5.3c0-.5-.6-.8-1-.5L7.2 8.5h-3c-.4 0-.7.3-.7.7z" fill="currentColor" stroke="none" />
+            <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+          </svg>
         ) : (
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor" /></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 9.2v5.6c0 .4.3.7.7.7h3l4.4 3.7c.4.3 1 0 1-.5V5.3c0-.5-.6-.8-1-.5L7.2 8.5h-3c-.4 0-.7.3-.7.7z" fill="currentColor" stroke="none" />
+            <path d="M15.6 9.2a4 4 0 0 1 0 5.6" />
+            <path d="M18.4 6.4a8 8 0 0 1 0 11.2" />
+          </svg>
         )}
       </button>
     </div>
