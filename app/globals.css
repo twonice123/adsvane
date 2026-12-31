@@ -2577,3 +2577,19 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-say.typing>.lv-ib{display:none}
 .lv-say.typing .lv-box{flex:1}
 .lv-setup.counting .lv-setup-bottom,.lv-setup.counting .lv-rail{opacity:0;pointer-events:none;transition:opacity .2s}
+
+/* Live: mic mute on the right; earnings after the live */
+.lv-live-rail{top:calc(150px + env(safe-area-inset-top))}
+.lv-live-rail button.off{color:#ffd1da}
+.lv-muted-tag{position:absolute;left:50%;transform:translateX(-50%);top:calc(150px + env(safe-area-inset-top));z-index:2;background:rgba(20,10,40,.6);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:14px}
+.lv-earn{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.lv-earn div{background:#f6f1ff;border-radius:16px;padding:12px;text-align:left}
+.lv-earn small{display:block;font:600 12px Inter,system-ui,sans-serif;color:#7a6c98;margin-bottom:4px}
+.lv-earn b{display:flex;align-items:center;gap:6px;font:800 20px Inter,system-ui,sans-serif;color:#2d2342}
+.lv-setup-card[hidden]{display:none}
+.lv-title-pill{display:flex;align-items:center;gap:8px;max-width:100%;margin:0 auto 12px;height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(30,18,60,.5);color:#fff;font:600 14px Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
+.lv-title-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-low{position:absolute;left:12px;right:72px;bottom:calc(74px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:2;display:flex;flex-direction:column;gap:8px;transition:bottom .12s ease-out}
+.lv .lv-low .lv-feed{position:static}
+.lv-title-low{font:700 15px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-setup .lv-top .lv-x{margin-left:auto}

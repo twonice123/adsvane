@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import MicLevel from "./MicLevel";
+import { coinText, hostEarns, money } from "@/lib/gifts";
+import Coin from "./Coin";
 import { publish, swapCamera, clock, short, TITLE_MAX, type Link as VideoLink, type LiveComment } from "@/lib/live";
 import LiveStage, { FlipI, Heart, Pic, Sheet } from "./LiveStage";
 import Modes from "./Modes";
@@ -53,6 +55,14 @@ export function Setup({
   onFlip: () => void;
   onPost: () => void;
 }) {
+  // Once a title is added, the card at the top steps away and the title sits above Go LIVE
+  // (tap it to change it).
+  const [editing, setEditing] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (editing) box.current?.focus();
+  }, [editing]);
+  const showCard = editing || !title.trim();
   return (
     <div className={`lv lv-setup${counting ? " counting" : ""}`} role="dialog" aria-modal="true" aria-label="Go live">
       {video}
@@ -60,12 +70,23 @@ export function Setup({
       <div className="lv-shade tall" />
 
       <div className="lv-top">
-        <div className="lv-setup-card">
+        <div className="lv-setup-card" hidden={!showCard}>
           <span className="lv-cover">
             <Pic src={pic} name={name} size={64} />
           </span>
           <label className="lv-title">
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} placeholder="Add a title" aria-label="Live title" />
+            <input
+              ref={box}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onFocus={() => setEditing(true)}
+              onBlur={() => setEditing(false)}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              enterKeyHint="done"
+              maxLength={TITLE_MAX}
+              placeholder="Add a title"
+              aria-label="Live title"
+            />
             <small>{name} · Public</small>
           </label>
         </div>
@@ -81,6 +102,12 @@ export function Setup({
       </div>
 
       <div className="lv-setup-bottom">
+        {!showCard && (
+          <button type="button" className="lv-title-pill" onClick={() => setEditing(true)} aria-label="Change title">
+            <span>{title}</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+          </button>
+        )}
         {askAgree && (
           <label className="lv-agree">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
@@ -98,18 +125,23 @@ export function Setup({
 }
 
 // After the live: how it went.
-export function Summary({ secs, peak, hearts, comments, onDone }: { secs: number; peak: number; hearts: number; comments: number; onDone: () => void }) {
+export function Summary({ secs, peak, comments, gifts = 0, coins = 0, onDone }: { secs: number; peak: number; comments: number; gifts?: number; coins?: number; onDone: () => void }) {
+  const earn = hostEarns(coins);
   return (
     <div className="lv lv-done" role="dialog" aria-modal="true" aria-label="Live ended">
       <div className="lv-done-card">
-        <span className="lv-done-badge"><Heart size={30} /></span>
+        <span className="lv-done-badge"><Coin size={34} /></span>
         <h2>LIVE ended</h2>
         <p className="muted">Thanks for going live. Here&apos;s how it went.</p>
         <div className="lv-stats">
           <div><b>{clock(secs)}</b><small>Length</small></div>
           <div><b>{short(peak)}</b><small>Viewers</small></div>
-          <div><b>{short(hearts)}</b><small>Hearts</small></div>
+          <div><b>{short(gifts)}</b><small>Gifts</small></div>
           <div><b>{short(comments)}</b><small>Comments</small></div>
+        </div>
+        <div className="lv-earn">
+          <div><small>Coins received</small><b><Coin size={18} /> {coinText(coins)}</b></div>
+          <div><small>Your earnings (70%)</small><b>{money(earn)}</b></div>
         </div>
         <button type="button" className="lv-go" onClick={onDone}>Done</button>
       </div>
@@ -169,6 +201,10 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
   const [ending, setEnding] = useState(false);
   const [picked, setPicked] = useState<LiveComment | null>(null);
   const [mic, setMic] = useState<MediaStream | null>(null);
+  // Mute: the mic keeps running but sends silence until you tap it again.
+  const [micOff, setMicOff] = useState(false);
+  const micOffRef = useRef(false);
+  micOffRef.current = micOff;
 
   useEffect(() => {
     setAskAgree(localStorage.getItem(OK_KEY) !== "1");
@@ -202,6 +238,7 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
         if (want.length) await vt.applyConstraints({ advanced: want as MediaTrackConstraintSet[] }).catch(() => {});
         const old = stream.current;
         stream.current = s;
+        s.getAudioTracks().forEach((t) => (t.enabled = !micOffRef.current));
         setMic(s);
         const v = cam.current;
         if (v) {
@@ -431,7 +468,7 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
   const vid = <div ref={holder} className="lv-video lv-holder" />;
   const fxSheet = fxOpen && <LiveEffects sel={fxId} state={fxState} onPick={pickFx} onClose={() => setFxOpen(false)} />;
 
-  if (phase === "ended") return <Summary secs={secs} peak={peak} hearts={hearts} comments={total} onDone={() => router.replace(back)} />;
+  if (phase === "ended") return <Summary secs={secs} peak={peak} comments={total} onDone={() => router.replace(back)} />;
   if (phase === "setup" || phase === "count")
     return (
       <>
@@ -491,6 +528,12 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
       onToggleComments={toggleComments}
       onCommentTap={setPicked}
       onEffects={() => setFxOpen(true)}
+      micOff={micOff}
+      onMic={() => {
+        const off = !micOff;
+        stream.current?.getAudioTracks().forEach((t) => (t.enabled = !off));
+        setMicOff(off);
+      }}
     >
       {fxSheet}
       {ending && (
