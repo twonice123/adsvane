@@ -11,7 +11,7 @@ export default function Privacy() {
       <h1>Privacy Policy</h1>
       <p className="muted">Last updated {UPDATED}</p>
       <p>
-        This Privacy Policy explains how {COMPANY} (&ldquo;Goozio&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares, keeps and deletes information when you use the Goozio website at adsvane.vercel.app and any Goozio app (together, the &ldquo;Service&rdquo;). By using the Service you agree to this policy.
+        This Privacy Policy explains how {COMPANY} (&ldquo;Goozio&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares, keeps and deletes information when you use the Goozio website at goozio.com and any Goozio app (together, the &ldquo;Service&rdquo;). It applies to everyone who uses the Service, wherever they are. You can also manage your choices in the <Link href="/settings/privacy-center">Privacy center</Link>.
       </p>
       <nav className="legal-toc" aria-label="On this page">
         <a href="#collect">What we collect</a>
@@ -25,27 +25,31 @@ export default function Privacy() {
       </nav>
 
       <h2>About the Service</h2>
-      <p>Goozio is a local business directory. Customers create a free account to search for local businesses, save their favorites and leave reviews. Business owners create a free profile, post photos and short videos of their work{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}. Business owners can also connect their own Facebook Page and Instagram professional account so that posts they choose to publish on Goozio are also published to those accounts.</p>
+      <p>Goozio helps people discover local businesses and creators. Anyone can create a free personal account to like, save, repost and comment, and to share their own posts and stories. Business accounts also get a business profile with their service type, contact options and address{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}.</p>
 
       <h2 id="collect">1. Information we collect</h2>
       <h3>Information you give us</h3>
       <ul>
-        <li><b>Account information:</b> your email address and password. Passwords are stored only as a secure, one-way hash by our authentication provider; we cannot see them.</li>
-        <li><b>Customer profile:</b> your first name and, if you choose, your ZIP code.</li>
-        <li><b>Business profile:</b> business name, category, address, phone number, website, social media links, description, hours, services, profile picture, cover photo, and the photos, videos and captions you post. Business profiles are public.</li>
-        <li><b>Your activity:</b> businesses you save, posts you like, save or repost, comments and reviews you write.</li>
-        {PROMOTIONS_ON && <li><b>Promotions:</b> the settings of any promotion a business chooses to run.</li>}
-        <li><b>Security settings:</b> if you turn on two-step login, a secret used to check the codes from your authenticator app.</li>
+        <li><b>Account information:</b> your email address, first and last name, profile name, password and account type (personal or business). Passwords are stored only as a secure, one-way hash by our authentication provider; we cannot see them. If you add one, your phone number.</li>
+        <li><b>Profile:</b> your profile picture and bio. Profiles are public.</li>
+        <li><b>Business profile:</b> business name, service type, address or service area, phone number, website, social media links, description and other details you add. Business profiles are public.</li>
+        <li><b>Content:</b> the photos, videos, stories, captions, hashtags, text, stickers, sounds and voice recordings you add to posts, and the comments and reviews you write.</li>
+        <li><b>Support and reports:</b> messages you send to Goozio support, files you attach such as screenshots or a photo of your ID when we need to confirm an account is yours, and the details in copyright, trademark or other reports you submit.</li>
+        <li><b>Security and account settings:</b> two-step verification settings (including a secret used to check codes from your authenticator app), trusted contacts, a legacy contact, people you give delegated access to, and your privacy choices.</li>
+        <li><b>Contacts, if you choose to sync them:</b> email addresses and phone numbers from the contacts you pick, converted on your device into secure one-way codes (hashes) before they reach us. We use them only to suggest accounts you may know, and you can remove them at any time.</li>
       </ul>
-      <h3>Information collected automatically</h3>
+      <h3>Information collected when you use the Service</h3>
       <ul>
-        <li><b>Approximate location:</b> your approximate area, based on your device&apos;s location if you allow it or on your internet address, so we can show you businesses and posts near you, and show businesses&apos; posts to people near them. We do not keep a history of your locations.</li>
-        <li><b>Basic technical data:</b> browser type, device type, pages viewed and error logs, used to run and secure the Service.</li>
-        <li><b>Cookies:</b> we use only the cookies needed to keep you signed in and to remember simple preferences. We do not use advertising or tracking cookies.</li>
+        <li><b>Activity:</b> posts you like, save or repost, businesses you save, comments, the posts you open and view counts, and the service types you browse. We use this to run features like Explore and Clips.</li>
+        <li><b>Location:</b> if you allow it, your device&apos;s location, used to show businesses and posts near you and to show businesses&apos; posts to people near them. It is kept on your device for about a day and is not stored as a history on our servers. Without permission, we use an approximate area based on your internet address.</li>
+        <li><b>Devices and sign-ins:</b> device and browser type, internet address and approximate location for each sign-in, active sessions and security events, so we can protect your account and show you security alerts.</li>
+        <li><b>Camera and microphone:</b> used only while you use the camera or record audio in the app. Camera filters and effects, including those that follow your face, run entirely on your device. We do not receive face data or create face recognition templates.</li>
+        <li><b>Technical data:</b> pages viewed, error logs and performance data, used to run, fix and secure the Service.</li>
+        <li><b>Cookies and local storage:</b> used to keep you signed in and to remember preferences such as language, accessibility, data saver, recent searches and drafts. We do not use advertising or cross-site tracking cookies.</li>
       </ul>
 
       <h2 id="meta">2. Data we receive from Facebook and Instagram (Meta)</h2>
-      <p>This section applies only to business owners who choose to connect a Facebook Page or Instagram professional account in Goozio Settings. Customers never need to connect anything.</p>
+      <p>Connecting Facebook and Instagram is not available yet. When it is, this section will apply only to business owners who choose to connect a Facebook Page or Instagram professional account in Goozio Settings. No one needs to connect anything to use Goozio.</p>
       <ul>
         <li><b>What we receive:</b> when you tap Connect and approve access on Facebook or Instagram&apos;s own login screen, we receive the name and ID of the Facebook Pages you choose, the username and ID of the linked Instagram professional account, and an access token that lets Goozio publish on those accounts on your behalf.</li>
         <li><b>What we use it for:</b> only to show you which accounts are connected and to publish the photos, videos and captions <i>you</i> choose to share from Goozio to your own Facebook Page and Instagram account. We never post anything without your action.</li>
@@ -58,44 +62,50 @@ export default function Privacy() {
 
       <h2 id="use">3. How we use information</h2>
       <ul>
-        <li>To create and run your account, keep it secure, and let you log in.</li>
-        <li>To show business profiles, posts and reviews, and to show businesses near you in search.</li>
-        <li>To let you save, like, repost and comment, and to notify business owners about activity on their posts.</li>
-        <li>To publish posts to connected Facebook and Instagram accounts when you ask us to.</li>
+        <li>To create and run your account, let you log in, and keep your account secure, including security alerts and two-step verification.</li>
+        <li>To show profiles, posts, stories, clips and reviews, and to let you like, save, repost and comment.</li>
+        <li>To personalize what you see in Explore, Clips and Search, for example showing businesses near you first and showing more of the service types you open. Posts you have already seen are shown further down.</li>
+        <li>To publish posts to connected Facebook and Instagram accounts when you ask us to, once that feature is available.</li>
         {PROMOTIONS_ON && <li>To show sponsored listings. Paid placements are always labeled &ldquo;Sponsored&rdquo;.</li>}
-        <li>To send service emails, such as sign-in links, password resets and email-change confirmations.</li>
-        <li>To prevent fraud, spam and abuse, and to fix problems.</li>
+        <li>To send service messages, such as password reset links, login codes and important account notices.</li>
+        <li>To answer support requests, review reports and appeals, and enforce our <Link href="/terms">Terms</Link> and <Link href="/guidelines">Community Guidelines</Link>.</li>
+        <li>To prevent fraud, spam and abuse, to fix problems, and to improve the Service.</li>
+        <li>To meet legal obligations.</li>
       </ul>
       <p>We do not sell your personal information, and we do not use it for third-party advertising.</p>
 
       <h2 id="share">4. Who we share information with</h2>
       <ul>
-        <li><b>The public:</b> business profiles, business posts, public reviews (with the reviewer&apos;s first name) and reposts are visible to people using Goozio.</li>
-        <li><b>Service providers</b> who host and run the Service for us under contract: Vercel (website hosting) and Supabase (database, file storage and sign-in).</li>
-        <li><b>Meta</b> (Facebook and Instagram), only the posts a business owner chooses to publish to their own connected accounts.</li>
-        <li><b>Legal reasons:</b> if required by law, or to protect the rights and safety of our users or the public.</li>
-        <li><b>Business transfers:</b> if Goozio is merged or sold, information may transfer under this same policy.</li>
+        <li><b>The public:</b> profiles, posts, stories, clips, reposts, comments and reviews, and business pages, are visible to people using Goozio and may appear when a link is shared.</li>
+        <li><b>People you choose:</b> people you give delegated access to can see and manage the parts of your account their role allows. Trusted and legacy contacts are only contacted for account recovery or legacy requests.</li>
+        <li><b>Service providers</b> who run the Service for us under contract and only on our instructions: Vercel (website hosting), Supabase (database, file storage and sign-in), and email delivery providers. If you choose a language other than English, the text on the screen is sent to Google&apos;s translation service to translate it.</li>
+        <li><b>Meta</b> (Facebook and Instagram), only the posts a business owner chooses to publish to their own connected accounts, once that feature is available.</li>
+        <li><b>Legal reasons:</b> when we believe in good faith that the law requires it, or to protect the rights, property and safety of our users, the public or Goozio. Reports of child exploitation are sent to the authorities as the law requires.</li>
+        <li><b>Business transfers:</b> if Goozio is merged, acquired or sold, information may transfer under this same policy.</li>
       </ul>
+      <p>Our providers may process information in the United States and other countries. When information moves between countries, we use safeguards required by law.</p>
 
       <h2 id="keep">5. How long we keep information</h2>
-      <p>We keep account and profile information while your account is open. When you delete your account, we delete your personal information within 30 days, except where we must keep limited records by law. Copies in routine backups are overwritten within 30 more days. Facebook and Instagram connection data is deleted as described in section 2.</p>
+      <p>We keep account and profile information while your account is open. Stories disappear from view after 24 hours. Security records such as sign-in history are kept for a limited time. Support messages, reports and ID photos are kept only as long as needed to resolve the request and meet legal duties. When you delete your account, we delete your personal information within 30 days, except where we must keep limited records by law. Copies in routine backups are overwritten within 30 more days. Facebook and Instagram connection data is deleted as described in section 2.</p>
 
       <h2>6. Security</h2>
-      <p>We use encrypted connections (HTTPS), hashed passwords, optional two-step login, and database rules that let each person see and change only their own private information. No method of storage or transfer is completely secure, but we work to protect your information.</p>
+      <p>We use encrypted connections (HTTPS), hashed passwords, optional two-step verification, sign-in alerts, private storage for support files, and database rules that let each person see and change only their own private information. No method of storage or transfer is completely secure, but we work to protect your information.</p>
 
       <h2>7. Children</h2>
-      <p>The Service is not meant for children under 13, and we do not knowingly collect information from them. If you believe a child has given us information, contact us and we will delete it.</p>
+      <p>The Service is not meant for children under 13 (or the higher minimum age in their country), and we do not knowingly collect information from them. If you believe a child has given us information, contact us and we will delete it.</p>
 
       <h2 id="delete">8. Deleting your data</h2>
-      <p>You can delete your data at any time. Full steps are on our <Link href="/data-deletion">data deletion page</Link>. In short: contact us <ContactLine subject="Delete my account" /> from the email address on your account, and we will delete your account and everything linked to it within 30 days and confirm when it is done. Disconnecting Facebook or Instagram in Settings deletes that connection right away.</p>
+      <p>You can delete your account yourself at any time in <b>Settings and privacy</b> &gt; <b>Security and privacy</b> &gt; <b>Deactivate or delete account</b>. Deactivating hides your page without deleting anything. Deleting removes your profile, business pages, posts, stories, likes, saves, reposts and comments. You can also contact us <ContactLine subject="Delete my account" /> from the email address on your account. More details are on our <Link href="/data-deletion">data deletion page</Link>.</p>
 
       <h2 id="rights">9. Your rights and choices</h2>
       <ul>
-        <li>See and update your information, change your email or password, and turn on two-step login in <Link href="/settings">Settings</Link>.</li>
-        <li>Ask for a copy of your information, or ask us to correct or delete it.</li>
-        <li>California and other US state residents may have extra rights, including to know what we collect and to request deletion. We do not sell or &ldquo;share&rdquo; personal information for cross-context advertising. We will not treat you differently for using your rights.</li>
+        <li>See and update your information, change your email, phone number or password, and turn on two-step verification in <Link href="/settings">Settings and privacy</Link>.</li>
+        <li>Download a copy of your information in <b>Settings and privacy</b> &gt; <b>Account</b> &gt; <b>Download your data</b>.</li>
+        <li>Turn location and contact syncing on or off, and remove synced contacts, in <b>Contacts and location</b>.</li>
+        <li>Ask us to correct or delete your information, or object to or limit how we use it.</li>
+        <li>Depending on where you live (for example the European Economic Area, the United Kingdom, California or other US states), you may have extra rights, such as to know what we collect, to data portability, and to complain to your local data protection authority. Where the law requires a legal basis, we rely on our contract with you, our legitimate interests in running a safe service, your consent (for example location and contacts), and legal obligations. We do not sell or &ldquo;share&rdquo; personal information for cross-context advertising, and we will not treat you differently for using your rights.</li>
       </ul>
-      <p>To use any of these rights, contact us <ContactLine subject="Privacy request" />.</p>
+      <p>To use any of these rights, contact us <ContactLine subject="Privacy request" /> or through <Link href="/help">Help Center</Link> &gt; Chat with us.</p>
 
       <h2>10. Changes to this policy</h2>
       <p>We may update this policy. We will change the &ldquo;Last updated&rdquo; date, and for important changes we will let you know on the Service or by email.</p>

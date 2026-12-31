@@ -37,7 +37,8 @@ export default function PrivacyCenter() {
       <p className="sp-head">Learn more</p>
       <div className="sp-list">
         <Row href="/privacy" icon="info" title="Privacy Policy" />
-        <Row href="/support" icon="help" title="Contact us about privacy" />
+        <Row href="/help/privacy-basics" icon="help" title="Privacy help" />
+        <Row href="/support" icon="mail" title="Contact us about privacy" />
       </div>
       <div style={{ height: 40 }} />
     </div>
