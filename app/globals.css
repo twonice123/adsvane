@@ -2565,3 +2565,12 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .pc-row{margin-top:6px}
 .pc-btn{height:28px;font-size:12.5px;padding:0 14px}.pc-ic{width:28px;height:28px}
 .pc-hls{margin-top:6px;gap:10px}.pc-hl i{width:36px;height:36px}
+
+/* Live: lift the comment box above the phone keyboard; paused screen */
+.lv-bottom{bottom:var(--kb,0px);transition:bottom .12s ease-out}
+.lv .lv-feed{bottom:calc(74px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .12s ease-out}
+.lv-paused{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(18,10,36,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:center;padding:0 30px}
+.lv-paused b{font:700 19px Inter,system-ui,sans-serif;color:#fff}
+.lv-paused small{font:500 13.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.75)}
+.lv-say.typing>.lv-ib{display:none}
+.lv-say.typing .lv-box{flex:1}

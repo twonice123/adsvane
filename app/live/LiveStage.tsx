@@ -100,6 +100,7 @@ export default function LiveStage({
   onReport,
   onFlip,
   onEffects,
+  paused,
   onToggleComments,
   onCommentTap,
   onGift,
@@ -126,6 +127,8 @@ export default function LiveStage({
   onReport?: () => void;
   onFlip?: () => void;
   onEffects?: () => void;
+  /** The host left for a moment (a call, another app). */
+  paused?: boolean;
   onToggleComments?: () => void;
   onCommentTap?: (c: LiveComment) => void;
   onGift?: () => void;
@@ -134,7 +137,30 @@ export default function LiveStage({
   children?: ReactNode;
 }) {
   const [text, setText] = useState("");
+  // While typing, the box gets the whole row (the buttons step aside), like Instagram.
+  const [typing, setTyping] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  // Android and iPhone keyboards cover the bottom of the screen without moving it. Lift the
+  // comment box and the comments above the keyboard, like Instagram does.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      root.current?.style.setProperty("--kb", `${kb > 80 ? kb : 0}px`);
+      const el = list.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    };
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    fit();
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, []);
   useEffect(() => {
     const el = list.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -151,8 +177,15 @@ export default function LiveStage({
   const faces = [...new Map(comments.filter((c) => c.pic).map((c) => [c.user_id, c.pic as string])).values()].slice(-3).reverse();
 
   return (
-    <div className="lv" role="dialog" aria-modal="true" aria-label={`${hostName} live`}>
+    <div ref={root} className="lv" role="dialog" aria-modal="true" aria-label={`${hostName} live`}>
       {video}
+      {paused && (
+        <div className="lv-paused" aria-live="polite">
+          <Pic src={hostPic} name={hostName} size={84} />
+          <b>{host ? "Your live is paused" : `${hostName} will be right back`}</b>
+          <small>{host ? "Viewers see this screen until you come back." : "The live is paused for a moment."}</small>
+        </div>
+      )}
       {/* Viewers tap anywhere on the video to send hearts. */}
       {!host && onHeart && <button type="button" className="lv-tap" onClick={onHeart} aria-label="Send a heart" />}
       <div className="lv-shade-top" />
@@ -229,7 +262,7 @@ export default function LiveStage({
       <Hearts burst={burst} />
 
       <div className="lv-bottom">
-        <div className="lv-say">
+        <div className={`lv-say${typing ? " typing" : ""}`}>
           <form
             className="lv-box"
             onSubmit={(e) => {
@@ -244,9 +277,17 @@ export default function LiveStage({
               disabled={!commentsOn || !onSend}
               maxLength={COMMENT_MAX}
               enterKeyHint="send"
+              autoComplete="off"
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
               aria-label="Add comment"
             />
-            {text.trim() && <button type="submit" className="lv-send">Send</button>}
+            {text.trim() && (
+              // Keeps the keyboard open after sending, so the next comment is one tap away.
+              <button type="submit" className="lv-send" onMouseDown={(e) => e.preventDefault()} onTouchStart={(e) => e.preventDefault()} onTouchEnd={(e) => { e.preventDefault(); send(); }}>
+                Send
+              </button>
+            )}
           </form>
           {host ? (
             <>

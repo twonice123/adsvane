@@ -16,6 +16,8 @@ export type LiveRow = {
   peak_viewers: number;
   play_url: string | null;
   started_at: string | null;
+  paused?: boolean;
+  host_seen_at?: string;
 };
 
 export const COMMENT_MAX = 150;

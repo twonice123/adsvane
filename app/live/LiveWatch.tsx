@@ -40,6 +40,12 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
   const [viewers, setViewers] = useState(live.viewer_count);
   const [hearts, setHearts] = useState(live.heart_count);
   const [commentsOn, setCommentsOn] = useState(live.comments_on);
+  // The host stepped away (a call, another app): show "be right back" and reconnect when they return.
+  const away0 = !!live.paused || (live.host_seen_at ? Date.now() - new Date(live.host_seen_at).getTime() > 45_000 : false);
+  const [paused, setPaused] = useState(away0);
+  const [tries, setTries] = useState(0);
+  const seen = useRef(live.host_seen_at ? new Date(live.host_seen_at).getTime() : 0);
+  const pausedFlag = useRef(!!live.paused);
   const [comments, setComments] = useState<LiveComment[]>([]);
   const [note, setNote] = useState<string | null>("Connecting…");
   const [muted, setMuted] = useState(true);
@@ -61,7 +67,7 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
       gone = true;
       link.current?.stop();
     };
-  }, [live.play_url]);
+  }, [live.play_url, tries]);
 
   // Comments so far, then everything as it happens.
   useEffect(() => {
@@ -75,11 +81,16 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
     const here = () => sb.rpc("live_here", { p_live: live.id }).then(({ data }: { data: unknown }) => typeof data === "number" && setViewers(data));
     here();
     const t = setInterval(here, 20000);
+    // The host's phone stops checking in when it loses signal or the browser closes without a goodbye.
+    const watch = setInterval(() => {
+      const gone = seen.current > 0 && Date.now() - seen.current > 50_000;
+      setPaused(pausedFlag.current || gone);
+    }, 10000);
     const flush = setInterval(() => {
       if (!pending.current) return;
       const n = pending.current;
       pending.current = 0;
-      sb.rpc("live_hearts", { p_live: live.id, p_n: n });
+      sb.rpc("live_hearts", { p_live: live.id, p_n: n }).then(() => {});
     }, 1500);
     const ch = sb
       .channel(`live-${live.id}`)
@@ -96,11 +107,20 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
         setViewers(l.viewer_count);
         setHearts((h) => Math.max(h, l.heart_count));
         setCommentsOn(l.comments_on);
+        if (l.host_seen_at) seen.current = new Date(l.host_seen_at).getTime();
+        pausedFlag.current = !!l.paused;
+        setPaused((was) => {
+          const now = !!l.paused;
+          // Back from a pause: the host's video starts again, so connect to it again.
+          if (was && !now) setTimeout(() => setTries((n) => n + 1), 1500);
+          return now;
+        });
         if (l.status === "ended") setStatus("ended");
       })
       .subscribe();
     return () => {
       clearInterval(t);
+      clearInterval(watch);
       clearInterval(flush);
       sb.removeChannel(ch);
     };
@@ -113,7 +133,11 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
   if (status === "ended") return <Ended name={live.host_name} pic={live.host_pic} link={live.host_link} />;
 
   async function send(text: string) {
-    const { error } = await browserClient().from("live_comments").insert({ live_id: live.id, user_id: me, body: text });
+    const { data, error } = await browserClient().from("live_comments").insert({ live_id: live.id, user_id: me, body: text }).select("id, user_id, name, pic, body, created_at").single();
+    if (data) {
+      const c = data as LiveComment;
+      setComments((l) => (l.some((x) => x.id === c.id) ? l : [...l.slice(-60), c]));
+    }
     if (error) {
       setNote("Your comment couldn't be sent.");
       setTimeout(() => setNote(null), 2500);
@@ -157,6 +181,7 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
       note={note}
       onClose={() => (history.length > 1 ? router.back() : router.replace("/explore"))}
       onSend={send}
+      paused={paused}
       onHeart={() => {
         pending.current += 1;
         setHearts((h) => h + 1);

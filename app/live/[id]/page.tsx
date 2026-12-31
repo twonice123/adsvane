@@ -21,11 +21,11 @@ export default async function WatchLive({ params }: { params: Promise<{ id: stri
   if (!me) redirect(`/login?next=${encodeURIComponent(`/live/${id}`)}`);
   const { data } = await supabase
     .from("lives")
-    .select("id, host_id, title, host_name, host_pic, host_link, status, comments_on, heart_count, viewer_count, peak_viewers, play_url, started_at")
+    .select("id, host_id, title, host_name, host_pic, host_link, status, comments_on, heart_count, viewer_count, peak_viewers, play_url, started_at, paused, host_seen_at")
     .eq("id", id)
     .maybeSingle();
   const live = data as LiveRow | null;
   if (!live || live.status !== "live") return <Ended name={live?.host_name || "This host"} pic={live?.host_pic || null} link={live?.host_link || "/explore"} />;
-  if (live.host_id === me.id) redirect(live.host_link || "/me");
+  if (live.host_id === me.id) redirect(`/live/go?resume=${live.id}`);
   return <LiveWatch live={live} me={me.id} />;
 }
