@@ -4,6 +4,7 @@ import CamAsk, { useCamAsk } from "@/app/components/CamAsk";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { browserClient } from "@/lib/supabase/client";
+import MicLevel from "./MicLevel";
 import { publish, swapCamera, clock, short, TITLE_MAX, type Link as VideoLink, type LiveComment } from "@/lib/live";
 import LiveStage, { FlipI, Heart, Pic, Sheet } from "./LiveStage";
 import Modes from "./Modes";
@@ -26,8 +27,10 @@ export function Setup({
   onClose,
   onFlip,
   onPost,
+  mic,
 }: {
   video: ReactNode;
+  mic: MediaStream | null;
   name: string;
   pic: string | null;
   title: string;
@@ -65,6 +68,7 @@ export function Setup({
 
       <div className="lv-rail">
         <button type="button" onClick={onFlip}><FlipI />Flip</button>
+        <MicLevel stream={mic} />
       </div>
 
       <div className="lv-setup-bottom">
@@ -137,6 +141,7 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
   const [note, setNote] = useState<string | null>(null);
   const [ending, setEnding] = useState(false);
   const [picked, setPicked] = useState<LiveComment | null>(null);
+  const [mic, setMic] = useState<MediaStream | null>(null);
 
   useEffect(() => {
     setAskAgree(localStorage.getItem(OK_KEY) !== "1");
@@ -154,6 +159,7 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
         if (stop) return s.getTracks().forEach((t) => t.stop());
         const old = stream.current;
         stream.current = s;
+        setMic(s);
         if (view.current) view.current.srcObject = s;
         if (link.current) await swapCamera(link.current, s).catch(() => {});
         old?.getTracks().forEach((t) => t.stop());
@@ -304,6 +310,7 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
           busy={busy || phase === "count"}
           err={err}
           onGo={go}
+          mic={mic}
           onClose={() => router.replace(back)}
           onFlip={() => setFacing(facing === "user" ? "environment" : "user")}
           onPost={() => (history.length > 1 ? router.back() : router.replace(back))}
