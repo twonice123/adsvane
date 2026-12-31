@@ -177,6 +177,14 @@ export default function LiveStage({
 
       {note && <div className="lv-note">{note}</div>}
 
+      {gifts.slice(-1).map((g) =>
+        g.gift.motion ? (
+          <div key={"m" + g.key} className={"lv-motion lv-" + g.gift.motion} aria-hidden="true">
+            <i>{g.gift.icon}</i>
+          </div>
+        ) : null,
+      )}
+
       <div className="lv-gifts" aria-live="polite">
         {gifts.slice(-2).map((g) => (
           <div key={g.key} className="lv-gift">

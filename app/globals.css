@@ -2233,3 +2233,14 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .gz-bottom .lv-modes{padding:4px 0 0}
 .lv-tray small{font-size:13px;color:#4c3a99;font-weight:700}
 .lv-coins{padding-left:12px}
+
+/* Gifts that move across the live screen (lib/gifts.ts motion) */
+.lv-motion{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lv-motion i{position:absolute;font-style:normal;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));opacity:0}
+.lv-fly i{font-size:110px;top:28%;left:0;animation:lvFly 3s ease-in-out forwards}
+.lv-walk i{font-size:120px;bottom:36%;left:0;animation:lvWalk 3.4s ease-in-out forwards}
+.lv-pop i{font-size:150px;top:50%;left:50%;animation:lvPop 2.6s ease-out forwards}
+@keyframes lvFly{0%{transform:translate(-130px,80px) rotate(-8deg);opacity:1}50%{transform:translate(45vw,-30px) rotate(4deg);opacity:1}100%{transform:translate(110vw,-120px) rotate(-6deg);opacity:1}}
+@keyframes lvWalk{0%{transform:translateX(-140px);opacity:1}15%,20%{transform:translateX(-140px) translateY(0)}45%{transform:translateX(30vw) translateY(-14px)}55%{transform:translateX(36vw) translateY(0)}75%{transform:translateX(36vw) scale(1.12)}100%{transform:translateX(110vw);opacity:1}}
+@keyframes lvPop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}35%,75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lv-motion{display:none}}
