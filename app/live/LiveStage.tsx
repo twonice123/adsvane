@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Coin from "./Coin";
+import GiftIcon from "./GiftIcon";
+import { coinText } from "@/lib/gifts";
 import { COMMENT_MAX, clock, short, type LiveComment } from "@/lib/live";
 import type { Gift } from "@/lib/gifts";
 
@@ -180,7 +183,7 @@ export default function LiveStage({
       {gifts.slice(-1).map((g) =>
         g.gift.motion ? (
           <div key={"m" + g.key} className={"lv-motion lv-" + g.gift.motion} aria-hidden="true">
-            <i>{g.gift.icon}</i>
+            <GiftIcon gift={g.gift} />
           </div>
         ) : null,
       )}
@@ -191,9 +194,11 @@ export default function LiveStage({
             <Pic src={g.pic} name={g.name} size={34} />
             <span>
               <b>{g.name}</b>
-              sent {g.gift.name}
+              <span className="lv-gift-c">
+                sent {g.gift.name} · <Coin size={12} /> {coinText(g.gift.coins)}
+              </span>
             </span>
-            <i>{g.gift.icon}</i>
+            <GiftIcon gift={g.gift} />
             {g.times && g.times > 1 ? <em>x{g.times}</em> : null}
           </div>
         ))}

@@ -1,44 +1,59 @@
-// Gifts viewers can send during a live, each with its own price in US dollars.
-// Viewers add money to their Goozio balance first (one card charge), then send gifts from it,
-// so small gifts don't lose a third to card fees. Not on sale yet: needs the Stripe account.
+// Gifts viewers can send during a live. Each gift costs coins; viewers buy coins in packs
+// (one card charge, see COIN_PACKS) and send gifts from their coin balance, so small gifts
+// don't lose a third to card fees. Not on sale yet: needs the Stripe account.
+// 100 coins = $1 (COIN_USD).
 // motion: how a gift moves across the live screen when it's sent.
 // "fly" crosses the screen, "walk" walks in from the side, "pop" grows big in the middle.
 // Gifts without one only show in the small banner.
 export type Motion = "fly" | "walk" | "pop";
-export type Gift = { id: string; name: string; icon: string; usd: number; motion?: Motion };
+export type Gift = { id: string; name: string; icon: string; coins: number; motion?: Motion; img?: string }
+// img: our own drawing in /public/gifts, used instead of the emoji.;
 
 export const GIFTS: Gift[] = [
-  { id: "heart", name: "Heart", icon: "💜", usd: 1 },
-  { id: "clap", name: "Applause", icon: "👏", usd: 2 },
-  { id: "coffee", name: "Coffee", icon: "☕", usd: 3 },
-  { id: "sparkle", name: "Sparkle", icon: "✨", usd: 4 },
-  { id: "bouquet", name: "Bouquet", icon: "💐", usd: 5, motion: "pop" },
-  { id: "star", name: "Superstar", icon: "🌟", usd: 6, motion: "pop" },
-  { id: "rainbow", name: "Rainbow", icon: "🌈", usd: 7, motion: "pop" },
-  { id: "cat", name: "Cat", icon: "🐱", usd: 8, motion: "walk" },
-  { id: "puppy", name: "Puppy", icon: "🐶", usd: 9, motion: "walk" },
-  { id: "gem", name: "Gem", icon: "💎", usd: 10, motion: "pop" },
-  { id: "butterfly", name: "Butterfly", icon: "🦋", usd: 12, motion: "fly" },
-  { id: "trophy", name: "Trophy", icon: "🏆", usd: 15, motion: "pop" },
-  { id: "crown", name: "Crown", icon: "👑", usd: 20, motion: "pop" },
-  { id: "lion", name: "Lion", icon: "🦁", usd: 25, motion: "walk" },
-  { id: "unicorn", name: "Unicorn", icon: "🦄", usd: 30, motion: "walk" },
-  { id: "plane", name: "Airplane", icon: "✈️", usd: 40, motion: "fly" },
-  { id: "rocket", name: "Rocket", icon: "🚀", usd: 50, motion: "fly" },
-  { id: "car", name: "Sports car", icon: "🏎️", usd: 60, motion: "walk" },
-  { id: "dragon", name: "Dragon", icon: "🐉", usd: 75, motion: "fly" },
-  { id: "castle", name: "Castle", icon: "🏰", usd: 100, motion: "pop" },
+  { id: "thumbs", name: "Thumbs up", icon: "👍", coins: 10 },
+  { id: "rose", name: "Rose", icon: "🌹", coins: 50 },
+  { id: "heart", name: "Heart", icon: "💜", coins: 100 },
+  { id: "clap", name: "Applause", icon: "👏", coins: 200 },
+  { id: "coffee", name: "Coffee", icon: "☕", coins: 300 },
+  { id: "sparkle", name: "Sparkle", icon: "✨", coins: 400 },
+  { id: "bouquet", name: "Bouquet", icon: "💐", img: "/gifts/bouquet.svg", coins: 500, motion: "pop" },
+  { id: "star", name: "Superstar", icon: "🌟", coins: 600, motion: "pop" },
+  { id: "rainbow", name: "Rainbow", icon: "🌈", coins: 700, motion: "pop" },
+  { id: "cat", name: "Cat", icon: "🐱", coins: 800, motion: "walk" },
+  { id: "puppy", name: "Puppy", icon: "🐶", coins: 900, motion: "walk" },
+  { id: "money", name: "Money packet", icon: "💰", img: "/gifts/money.svg", coins: 1000, motion: "pop" },
+  { id: "gem", name: "Gem", icon: "💎", coins: 1000, motion: "pop" },
+  { id: "butterfly", name: "Butterfly", icon: "🦋", coins: 1200, motion: "fly" },
+  { id: "trophy", name: "Trophy", icon: "🏆", coins: 1500, motion: "pop" },
+  { id: "crown", name: "Crown", icon: "👑", coins: 2000, motion: "pop" },
+  { id: "watch", name: "Luxury watch", icon: "⌚", coins: 2200, motion: "pop" },
+  { id: "lion", name: "Lion", icon: "🦁", coins: 2500, motion: "walk" },
+  { id: "unicorn", name: "Unicorn", icon: "🦄", coins: 3000, motion: "walk" },
+  { id: "plane", name: "Airplane", icon: "✈️", coins: 4000, motion: "fly" },
+  { id: "rocket", name: "Rocket", icon: "🚀", coins: 5000, motion: "fly" },
+  { id: "car", name: "Sports car", icon: "🏎️", coins: 6000, motion: "walk" },
+  { id: "supercar", name: "Supercar", icon: "🚗", img: "/gifts/supercar.svg", coins: 8000, motion: "walk" },
+  { id: "dragon", name: "Dragon", icon: "🐉", coins: 7500, motion: "fly" },
+  { id: "castle", name: "Castle", icon: "🏰", coins: 10000, motion: "pop" },
+  { id: "yacht", name: "Yacht", icon: "🛥️", coins: 15000, motion: "walk" },
+  { id: "mansion", name: "Mansion", icon: "🏠", img: "/gifts/mansion.svg", coins: 20000, motion: "pop" },
 ];
 
-// Amounts a viewer can add to their balance with one card payment.
-export const TOP_UPS = [5, 10, 20, 50, 100];
+// What one coin is worth in US dollars.
+export const COIN_USD = 0.01;
 
-export const money = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
+// Coin packs a viewer can buy with one card payment. "Custom" lets them type a bigger amount.
+export const COIN_PACKS = [100, 500, 1000, 2000, 5000, 10000];
+export const CUSTOM_MAX = 100000;
 
-// A balance always shows cents: $0.00, $7.50.
-export const balanceText = (n: number) => `$${n.toFixed(2)}`;
+export const usd = (coins: number) => coins * COIN_USD;
+export const money = (n: number) => `$${n.toFixed(2)}`;
+export const coinText = (n: number) => n.toLocaleString("en-US");
+
+// The smallest pack that covers what's missing for a gift (the pack we highlight).
+export const packFor = (need: number) => COIN_PACKS.find((p) => p >= need) ?? COIN_PACKS[COIN_PACKS.length - 1];
 
 // How a gift is split. Change this one number to change what hosts earn (0.7 = host 70%, Goozio 30%).
-// Card fees come out of Goozio's share. Owner hasn't picked yet (options in the plan: 70/30 or 80/20).
+// Card fees come out of Goozio's share.
 export const HOST_SHARE = 0.7;
-export const hostEarns = (usd: number) => Math.round(usd * HOST_SHARE * 100) / 100;
+export const hostEarns = (coins: number) => Math.round(usd(coins) * HOST_SHARE * 100) / 100;
