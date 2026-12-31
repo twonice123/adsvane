@@ -25,13 +25,12 @@ language sql security definer set search_path = '' as $$
 $$;
 grant execute on function public.live_resume(uuid) to authenticated;
 
--- Ends lives whose host has been gone 5 minutes. Called when Explore loads and when a live starts
--- (lives that old are already hidden from viewers by lives_read, so this only tidies up).
+-- A live whose host has been gone 5 minutes counts as over: viewers can't see it (lives_read),
+-- Explore leaves it out, it can't be resumed, and live_begin closes it when the host goes live again.
 create or replace function public.live_sweep() returns void
 language sql security definer set search_path = '' as $$
   update public.lives set status = 'ended', ended_at = now(), ended_by = 'timeout', viewer_count = 0, paused = false
   where status <> 'ended' and host_seen_at < now() - interval '5 minutes';
 $$;
-revoke execute on function public.live_sweep() from public, anon;
-grant execute on function public.live_sweep() to authenticated;
+revoke execute on function public.live_sweep() from public, anon, authenticated;
 select public.live_sweep();

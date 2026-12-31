@@ -7,7 +7,6 @@ export default async function LiveNow() {
   if (!LIVE_ON) return null;
   const supabase = await createClient();
   const me = await getMe(supabase);
-  if (me) await supabase.rpc("live_sweep");
   // A live whose host has been gone 5 minutes is over (the database also ends it every minute).
   const since = new Date(Date.now() - 5 * 60_000).toISOString();
   const { data } = await supabase
