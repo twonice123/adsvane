@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { COIN_PACKS, GIFTS, coinText, money, packFor, usd, type Gift } from "@/lib/gifts";
+import { COIN_PACKS, GIFTS, coinText, money, packFor, packPrice, type Gift } from "@/lib/gifts";
 import Coin from "./Coin";
 import GiftIcon from "./GiftIcon";
 
@@ -78,7 +78,7 @@ export function Recharge({ pick, onClose }: { pick: number; onClose: () => void 
                 <Coin size={20} />
                 {coinText(p)}
               </b>
-              <small>{money(usd(p))}</small>
+              <small>{money(packPrice(p))}</small>
             </button>
           ))}
           <button type="button" className={on === "custom" ? "on" : ""} onClick={() => setOn("custom")} aria-pressed={on === "custom"}>
@@ -89,7 +89,7 @@ export function Recharge({ pick, onClose }: { pick: number; onClose: () => void 
         <p className="lv-tray-fine">Coins can only be used for gifts on Goozio. Hosts earn from the gifts they receive.</p>
         {note && <p className="lv-tray-note">{note}</p>}
         <button type="button" className="lv-go" onClick={() => setNote("Buying coins is coming soon.")}>
-          Recharge{on !== "custom" ? ` · ${money(usd(on))}` : ""}
+          Recharge{on !== "custom" ? ` · ${money(packPrice(on))}` : ""}
         </button>
       </div>
     </div>

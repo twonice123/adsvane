@@ -47,7 +47,17 @@ export const GIFTS: Gift[] = [
 export const COIN_USD = 0.01;
 
 // Coin packs a viewer can buy with one card payment. "Custom" lets them type a bigger amount.
-export const COIN_PACKS = [100, 500, 1000, 2000, 5000, 10000];
+// Each pack has its own price, so a pack can cost a little less than 100 coins = $1.
+export const PACKS: { coins: number; usd: number }[] = [
+  { coins: 100, usd: 1 },
+  { coins: 500, usd: 5 },
+  { coins: 1000, usd: 10 },
+  { coins: 2000, usd: 20 },
+  { coins: 5000, usd: 50 },
+  { coins: 10000, usd: 99 },
+];
+export const COIN_PACKS = PACKS.map((p) => p.coins);
+export const packPrice = (coins: number) => PACKS.find((p) => p.coins === coins)?.usd ?? usd(coins);
 export const CUSTOM_MAX = 100000;
 
 export const usd = (coins: number) => coins * COIN_USD;
