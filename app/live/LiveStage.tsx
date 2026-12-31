@@ -101,6 +101,8 @@ export default function LiveStage({
   onFlip,
   onEffects,
   paused,
+  micOff,
+  onMic,
   onToggleComments,
   onCommentTap,
   onGift,
@@ -129,6 +131,9 @@ export default function LiveStage({
   onEffects?: () => void;
   /** The host left for a moment (a call, another app). */
   paused?: boolean;
+  /** Host: the mic is muted; tap the Mic button on the right to switch. */
+  micOff?: boolean;
+  onMic?: () => void;
   onToggleComments?: () => void;
   onCommentTap?: (c: LiveComment) => void;
   onGift?: () => void;
@@ -217,6 +222,15 @@ export default function LiveStage({
         {title && <span className="lv-title-chip">{title}</span>}
       </div>
 
+      {host && onMic && (
+        <div className="lv-rail lv-live-rail">
+          <button type="button" onClick={onMic} aria-pressed={!!micOff} aria-label={micOff ? "Unmute mic" : "Mute mic"} className={micOff ? "off" : ""}>
+            <MicI off={!!micOff} />
+            {micOff ? "Muted" : "Mic"}
+          </button>
+        </div>
+      )}
+      {micOff && host && <div className="lv-muted-tag">Your mic is off</div>}
       {note && <div className="lv-note">{note}</div>}
 
       {gifts.slice(-1).map((g) =>
@@ -321,3 +335,11 @@ export function Sheet({ children, onClose }: { children: ReactNode; onClose: () 
     </div>
   );
 }
+
+export const MicI = ({ off }: { off: boolean }) => (
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+    <path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+    {off && <path d="M4 4l16 16" stroke="#ff4d6d" strokeWidth="2.6" strokeLinecap="round" />}
+  </svg>
+);
