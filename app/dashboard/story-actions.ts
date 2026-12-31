@@ -38,6 +38,13 @@ export async function deleteStory(businessId: string, storyId: string): Promise<
   const { data: s } = await supabase.from("stories").select("path, poster_url").eq("id", storyId).eq("business_id", biz.id).maybeSingle();
   if (!s) return { error: "Couldn't delete it." };
   await supabase.from("stories").delete().eq("id", storyId).eq("business_id", biz.id);
+  // A highlight still shows this story: keep its file.
+  const { count: kept } = await supabase.from("highlight_items").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("path", s.path);
+  if (kept) {
+    revalidatePath(`/dashboard/${biz.id}`);
+    revalidatePath(`/b/${biz.slug}`);
+    return {};
+  }
   const poster = s.poster_url ? decodeURIComponent(s.poster_url.split(`/${PHOTO_BUCKET}/`)[1] || "") : "";
   await supabase.storage.from(PHOTO_BUCKET).remove([s.path, ...(poster ? [poster] : [])]);
   revalidatePath(`/dashboard/${biz.id}`);

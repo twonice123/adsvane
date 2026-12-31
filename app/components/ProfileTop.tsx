@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { siteUrl, whereText, type Business } from "@/lib/data";
 import ProfileButtons from "./ProfileButtons";
+import BioMore from "./BioMore";
 import { profileTabs } from "./tabIcons";
 
 // The top of a business profile, centered like the personal page: picture (with
@@ -14,6 +15,7 @@ export default async function ProfileTop({
   isOwner,
   sponsored = false,
   saved = null,
+  highlights = null,
 }: {
   biz: Business;
   picture: React.ReactNode;
@@ -23,6 +25,8 @@ export default async function ProfileTop({
   isOwner: boolean;
   sponsored?: boolean;
   saved?: boolean | null;
+  /** the highlights row, shown under the buttons */
+  highlights?: React.ReactNode;
 }) {
   const profileUrl = `${siteUrl()}/b/${biz.slug}`;
   const qr = await QRCode.toString(profileUrl, { type: "svg", margin: 1, color: { dark: "#0d0b12", light: "#ffffff" } });
@@ -53,7 +57,7 @@ export default async function ProfileTop({
         <li><a href="#reviews"><b>{rating ? <>{rating.toFixed(1)}<i className="igp-star">★</i></> : "–"}</b><span>Rating</span></a></li>
       </ul>
       {biz.description ? (
-        <p className="mp-bio">{biz.description}</p>
+        <BioMore text={biz.description} />
       ) : (
         isOwner && <p className="mp-bio muted">Add a bio so customers know what you do. Tap Edit profile.</p>
       )}
@@ -113,6 +117,7 @@ export default async function ProfileTop({
           cover_focus: biz.cover_focus,
         }}
       />
+      {highlights}
     </div>
   );
 }

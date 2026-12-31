@@ -2380,3 +2380,67 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .rv-thx .b{width:100%;justify-content:center}
 /* Dec 31: Rate page row hugs its content (words and stars side by side, centered) */
 .mp-rev{width:auto;justify-content:center;gap:10px;padding:4px 8px 4px 16px}
+/* Dec 31: Highlights row (app/components/Highlights.tsx) */
+.hl{width:100%;max-width:620px;margin-top:14px}
+.hl-row{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;justify-content:flex-start}
+.hl-row::-webkit-scrollbar{display:none}
+.hl-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.hl-circle{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1.5px #ddd3ee,0 3px 10px rgba(76,58,153,.10)}
+.hl-circle img{width:100%;height:100%;object-fit:cover;display:block}
+.hl-circle i{font:700 22px/1 Georgia,serif;font-style:normal;color:#5a48a8}
+.hl-new{color:#4c3a99;background:#fbf9fe;border:1.5px dashed #c9bde8;box-shadow:none}
+.hl-t{max-width:70px;font:600 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-help{margin:0 0 12px;color:var(--ink-3);font-size:14px;line-height:1.45}
+.hl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -4px}
+.hl-tile{position:relative;aspect-ratio:3/4;border:0;padding:0;background:#efedf3;overflow:hidden;cursor:pointer;border-radius:6px}
+.hl-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.hl-tile.on img{opacity:.75}
+.hl-gal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#f3eefa;color:#4c3a99;font:600 13px Inter,system-ui,sans-serif}
+.hl-check{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.2);color:#fff;font:700 12px/18px Inter,system-ui,sans-serif;text-align:center}
+.hl-tile.on .hl-check{background:var(--grad)}
+.hl-vid{position:absolute;left:6px;bottom:6px;color:#fff;font-size:12px;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hl-next{display:flex;justify-content:center;width:100%;margin-top:14px}
+.hl-name{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px}
+.hl-big{width:96px;height:96px;margin-bottom:6px}
+.hl-lbl{align-self:flex-start;font-weight:600;font-size:14px;color:var(--ink-2)}
+.hl-name input{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border:1.5px solid #ddd3ee;border-radius:14px;background:#fbf9fe;font:500 16px Inter,system-ui,sans-serif;color:var(--ink);outline:none}
+.hl-name input:focus{border-color:#8a3fb8;background:#fff}
+.sh-box>.hl-next{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 16px #fff,0 6px 16px rgba(138,63,184,.3)}
+/* Bio "more" */
+.mp-biowrap{display:flex;flex-direction:column;align-items:center}
+.mp-more{border:0;background:none;padding:2px 6px;color:var(--ink-3);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+/* Dec 31: compact profile top on phones, so the highlights and the first row of posts show without scrolling.
+   The picture stays centered at the top (user's ask: keep the logo straight, not to the side). */
+@media (max-width:699px){
+  .mp.mp-biz{padding:6px 14px 0}
+  .mp-biz .mp-glow{height:110px}
+  .mp-biz .mp-pic .lg.xl{width:74px;height:74px;border-width:3px;font-size:30px}
+  .mp-biz .mp-pic .sp{padding:3px}
+  .mp-biz .sp-add{width:24px;height:24px;border-width:2px;right:-2px;bottom:0}
+  .mp-biz .sp-add svg{width:12px;height:12px}
+  .mp-biz .mp-name{margin-top:4px;font-size:18px}
+  .mp-biz .mp-tag{margin-top:2px;padding:1px 9px;font-size:12px}
+  .mp-biz .mp-stats{margin-top:6px;padding:4px;border-radius:14px}
+  .mp-biz .mp-stats b{font-size:15px;line-height:1.15}
+  .mp-biz .mp-stats span{font-size:11.5px;line-height:1.2}
+  .mp-biz .mp-bio{margin-top:6px;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .mp-biz .mp-biowrap.open .mp-bio{display:block;-webkit-line-clamp:unset}
+  .mp-biz .mp-more{font-size:12.5px;line-height:1.2;padding:0 6px}
+  .mp-biz .mp-meta{flex-wrap:nowrap;justify-content:center;gap:6px;margin-top:5px}
+  .mp-biz .mp-chip{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:3px 10px;line-height:1.3}
+  .mp-biz .mp-rev{margin-top:6px;padding:0 6px 0 14px}
+  .mp-biz .mp-rev-t{font-size:13px}
+  .mp-biz .mp-rev-stars a{width:26px;height:26px}
+  .mp-biz .mp-rev-stars svg{width:18px;height:18px}
+  .mp-biz .mp-row{margin-top:8px}
+  .mp-biz .mp-row .mp-r:not(.mp-r-edit){max-width:36px;min-width:30px}
+  .mp-biz .mp-row .mp-r-edit{height:34px;font-size:13.5px}
+  .mp-biz .mp-row .mp-r svg{width:17px;height:17px}
+  .mp-biz .hl{margin-top:8px}
+  .mp-biz .hl-row{gap:10px}
+  .mp-biz .hl-item{width:58px;gap:3px}
+  .mp-biz .hl-circle{width:52px;height:52px}
+  .mp-biz .hl-t{font-size:11px;max-width:58px}
+  .bpage #ptb{margin-top:6px}
+  .dwrap #ptb{margin-top:6px!important}
+}
