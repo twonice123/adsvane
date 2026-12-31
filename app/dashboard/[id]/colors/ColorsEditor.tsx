@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { GOOZIO, PRESETS, SWATCHES, THEME_PARTS, fill, hardToRead, inkOn, type Theme } from "@/lib/theme";
 import { saveTheme } from "./actions";
@@ -10,6 +10,61 @@ type Info = { name: string; category: string; bio: string; logo: string | null; 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
+
+
+function toHsl(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l * 100];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s * 100, l * 100];
+}
+function toHex(h: number, s: number, l: number) {
+  const S = s / 100, L = l / 100, k = (n: number) => (n + h / 30) % 12, a = S * Math.min(L, 1 - L);
+  const f = (n: number) => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return "#" + [f(0), f(8), f(4)].map((c) => c.toString(16).padStart(2, "0")).join("");
+}
+
+// Two bars to drag with a finger: the rainbow picks the color, the second makes it darker or lighter.
+function Sliders({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const [hsl, setHsl] = useState(() => toHsl(value));
+  const last = useRef(value);
+  useEffect(() => {
+    if (value !== last.current) {
+      last.current = value;
+      setHsl(toHsl(value));
+    }
+  }, [value]);
+  const put = (h: number, s: number, l: number) => {
+    setHsl([h, s, l]);
+    const c = toHex(h, s, l);
+    last.current = c;
+    onChange(c);
+  };
+  const [h, s, l] = hsl;
+  return (
+    <div className="pc-sl">
+      <label>
+        <span>Color</span>
+        <input
+          type="range" min={0} max={360} step={1} value={Math.round(h)} aria-label="Color"
+          className="pc-hue"
+          onChange={(e) => put(Number(e.target.value), s < 25 ? 85 : s, l < 8 || l > 92 ? 50 : l)}
+        />
+      </label>
+      <label>
+        <span>Dark / light</span>
+        <input
+          type="range" min={0} max={100} step={1} value={Math.round(l)} aria-label="Dark or light"
+          style={{ background: `linear-gradient(90deg,#000,${toHex(h, s, 50)},#fff)` }}
+          onChange={(e) => put(h, s, Number(e.target.value))}
+        />
+      </label>
+    </div>
+  );
+}
 
 // Live picture of the top of the page with the colors being picked.
 function Preview({ t, biz }: { t: Theme; biz: Info }) {
@@ -99,10 +154,7 @@ function Part({ part, t, set, open, toggle }: { part: (typeof THEME_PARTS)[numbe
               <button key={c} type="button" className={c === cur ? "on" : undefined} style={{ background: c }} onClick={() => put(c)} aria-label={c} />
             ))}
           </div>
-          <label className="pc-any">
-            <input type="color" value={cur} onChange={(e) => put(e.target.value.toLowerCase())} />
-            Any color
-          </label>
+          <Sliders value={cur} onChange={put} />
           {warn && <p className="pc-warn">This color is hard to read here. Try a darker or lighter one.</p>}
         </div>
       )}
