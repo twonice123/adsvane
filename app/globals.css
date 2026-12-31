@@ -2364,3 +2364,9 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .mp-rev-stars svg{fill:none;stroke:#f5a623;stroke-width:1.9;stroke-linejoin:round}
 .mp-rev-stars:hover a svg,.mp-rev-stars a:active svg{fill:#f5b73b}
 .mp-rev-stars a:hover~a svg{fill:none}
+/* Dec 31: rating stars are gold everywhere (review form, review list, Rate page row) */
+.starpick button{color:#e3dcef}
+.starpick button.on{color:#f5b301}
+.stars{color:#f5b301}
+.mp-rev-stars svg{stroke:#f5b301}
+.mp-rev-stars:hover a svg,.mp-rev-stars a:active svg{fill:#f5b301}
