@@ -3,7 +3,7 @@ import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { useActionState, useEffect, useState } from "react";
 import { keepFields } from "@/lib/keepFields";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, whereText } from "@/lib/data";
+import { BIO_MAX, CATEGORIES, bioLen, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import LocationInput from "./LocationInput";
 import ManualAddress from "./ManualAddress";
@@ -94,7 +94,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
         </select>
       </label>
       <label className="ff">
-        <span>Bio <em>{bio.length}/2000</em></span>
+        <span>Bio <em className={bioLen(bio) > BIO_MAX ? "over" : undefined}>{bioLen(bio)}/{BIO_MAX}</em></span>
         <textarea name="description" maxLength={2000} rows={4} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What you do, your prices or deposit, how to book." />
       </label>
       <label className="ff">

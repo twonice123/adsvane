@@ -2452,3 +2452,6 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
   .mp-biz .mp-chip.mp-site{flex:0 0 auto;max-width:100%;overflow:visible;text-overflow:clip;white-space:nowrap}
   .mp-biz .mp-chip.mp-addr{flex:1 1 140px;max-width:max-content}
 }
+/* Dec 31: bios (≤150 characters) show in full; only older long bios get "more" */
+@media (max-width:699px){.mp-biz .mp-bio.full{display:block;-webkit-line-clamp:unset;overflow:visible}}
+.ff em.over{color:var(--bad);font-weight:700}
