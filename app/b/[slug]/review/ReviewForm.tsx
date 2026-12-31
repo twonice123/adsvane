@@ -13,6 +13,7 @@ export default function ReviewForm({ slug, name, start = 0 }: { slug: string; na
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<null | { optIn: boolean; email: string }>(null);
+  const [thanks, setThanks] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,6 +31,7 @@ export default function ReviewForm({ slug, name, start = 0 }: { slug: string; na
     setBusy(false);
     if (res.error) return setErr(res.error);
     setDone({ optIn, email: email.trim() });
+    setThanks(true);
   }
 
   if (done)
@@ -42,6 +44,18 @@ export default function ReviewForm({ slug, name, start = 0 }: { slug: string; na
             : "You won't get any promotional emails."}
         </p>
         <Link className="b ghost" href={`/b/${slug}#reviews`}>See your review</Link>
+        {thanks && (
+          <div className="rv-thx-back" role="dialog" aria-modal="true" aria-labelledby="rvThx" onClick={(e) => e.target === e.currentTarget && setThanks(false)}>
+            <div className="rv-thx">
+              <div className="rv-thx-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></svg>
+              </div>
+              <h2 id="rvThx">Thank you for your review</h2>
+              <p>Your feedback helps {name} improve and helps others choose with confidence.</p>
+              <button type="button" className="b" onClick={() => setThanks(false)}>Done</button>
+            </div>
+          </div>
+        )}
       </div>
     );
 
