@@ -88,7 +88,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
           <PhotoUpload businessId={id} kind="gallery" label="+" ariaLabel="New post" multiple className="pbar-plus" wrapClass="pbar-up" postTrigger />
         </div>
       </div>
-      {paused && <p className="note" role="status">Your account is paused, so customers can&apos;t find this page. <Link href="/settings/account">Turn it back on in Settings</Link>.</p>}
+      {paused && <p className="note" role="status">Your account is paused, so customers can&apos;t find this page. <Link href="/settings/account/delete">Turn it back on in Settings</Link>.</p>}
       {sp.new && <ScrollTop />}
       {PROMOTIONS_ON && sp.promo === "started" && <p className="ok">Your promotion is running. Your profile now shows as Sponsored.</p>}
       {PROMOTIONS_ON && sp.promo === "stopped" && <p className="note">Promotion stopped. Your free listing still shows in search.</p>}

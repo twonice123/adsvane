@@ -43,7 +43,7 @@ export default async function SecurityHub() {
       </div>
       <p className="sp-head">Account management</p>
       <div className="sp-list">
-        <Row href="/settings/account" icon="warn" title="Deactivate or delete account" note="Temporarily deactivate or permanently delete your account" />
+        <Row href="/settings/account/delete" icon="warn" title="Deactivate or delete account" note="Temporarily deactivate or permanently delete your account" />
       </div>
       <div style={{ height: 40 }} />
     </div>

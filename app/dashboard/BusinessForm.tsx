@@ -42,7 +42,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
           <div className="fld"><label htmlFor="website">Website</label><input id="website" name="website" type="text" inputMode="url" autoComplete="url" defaultValue={biz?.website || ""} placeholder="yourbusiness.com" /></div>
         </div>
         <div className="fld"><label htmlFor="contact_email">Email for customers (optional)</label><input id="contact_email" name="contact_email" type="email" defaultValue={biz?.contact_email || ""} placeholder="Shown on your page so customers can email you" /></div>
-        <div className="fld"><label htmlFor="loc">Your full address</label><LocationInput id="loc" defaultValue={biz ? whereText(biz, true) : ""} start={biz ?? undefined} /><small className="muted">Anywhere in the world. Type it, then pick it from the list.</small></div>
+        <div className="fld" id="address"><label htmlFor="loc">Your full address</label><LocationInput id="loc" defaultValue={biz ? whereText(biz, true) : ""} start={biz ?? undefined} /><small className="muted">Anywhere in the world. Type it, then pick it from the list.</small></div>
         <label className="check"><input type="checkbox" name="show_address" defaultChecked={biz ? biz.show_address : true} /><span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span></label>
         <div className="fld"><label htmlFor="service_area">Area you serve (if you go to customers)</label><input id="service_area" name="service_area" type="text" defaultValue={biz?.service_area || ""} placeholder="e.g. Houston and 20 miles around" /></div>
       </section>
