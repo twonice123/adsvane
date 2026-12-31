@@ -2319,3 +2319,25 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .fx-rose{position:absolute;left:calc(50% - 22px);top:calc(50% - 36px);width:44px;opacity:0;animation:fxRose 2.2s cubic-bezier(.2,.8,.3,1) forwards;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 @keyframes fxRose{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}60%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.1);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 30vh)) rotate(calc(var(--r) * 1.3)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fx{display:none}}
+
+/* Go LIVE: camera or microphone blocked */
+.lv-blocked{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,25,.7)}
+.lv-blocked-card{width:100%;max-width:380px;box-sizing:border-box;padding:24px 20px 16px;border-radius:24px;background:#fff;color:#241b4d}
+.lv-blocked-card h2{margin:0 0 8px;font-size:20px;text-align:center}
+.lv-blocked-card p{margin:0 0 12px;font-size:14.5px;color:#5d567a;text-align:center}
+.lv-blocked-card ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7}
+.lv-blocked-x{display:block;width:100%;margin-top:8px;height:44px;border:0;background:none;color:#6b6290;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.gz-bottom.blocked>:not(.lv-modes){display:none}
+.cam-blocked{max-height:calc(100% - 140px);overflow-y:auto}
+.cam-inapp,.lv-inapp{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;text-align:left}
+.cam-inapp{background:rgba(255,255,255,.08);color:#e9e4f7}
+.lv-inapp{background:#f5f1ff;color:#4c3a99}
+
+/* Goozio asks for the camera first (app/components/CamAsk.tsx) */
+.camask{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,25,.72)}
+.camask-card{width:100%;max-width:360px;box-sizing:border-box;padding:24px 20px 14px;border-radius:24px;background:#fff;color:#241b4d;text-align:center}
+.camask-ic{display:flex;justify-content:center;gap:10px;margin-bottom:10px;color:#c64fd0}
+.camask-card h2{margin:0 0 8px;font-size:19px;line-height:1.3}
+.camask-card p{margin:0 0 16px;font-size:14.5px;color:#5d567a;line-height:1.45}
+.camask-yes{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(90deg,#7c5cff,#c64fd0 55%,#ff5f9e);color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
+.camask-no{width:100%;height:44px;margin-top:4px;border:0;background:none;color:#6b6290;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}

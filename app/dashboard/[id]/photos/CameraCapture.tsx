@@ -1,5 +1,6 @@
 "use client";
 import Modes from "@/app/live/Modes";
+import CamAsk, { useCamAsk } from "@/app/components/CamAsk";
 import { useEffect, useRef, useState } from "react";
 import { readLastPick } from "@/lib/lastPick";
 import { VIDEO_BITRATE, recorderType } from "@/lib/media";
@@ -58,8 +59,11 @@ export default function CameraCapture({
   const [group, setGroup] = useState<FxGroup | "all">("all");
   const shown = FILTERS.map((f, i) => ({ f, i })).filter(({ f }) => group === "all" || f.group === group);
 
+  const [gate, allow] = useCamAsk();
+
   // Camera stream.
   useEffect(() => {
+    if (gate !== "ok") return;
     let stop = false;
     (async () => {
       setReady(false);
@@ -99,7 +103,7 @@ export default function CameraCapture({
     return () => {
       stop = true;
     };
-  }, [facing, tries]);
+  }, [facing, tries, gate]);
 
   // Drawing loop: camera → filter → canvas on screen. Full HD (1080 x 1920) for a sharp
   // picture; a slow phone that can't keep up drops to 720 x 1280 so it stays smooth.
@@ -329,6 +333,7 @@ export default function CameraCapture({
       {fxState === "failed" && <div className="tk-note">This filter can't run on this phone. Try another one.</div>}
       {count > 0 && <div className="tk-count">{count}</div>}
       {blocked && <Blocked onRetry={() => setTries((n) => n + 1)} onGallery={onGallery} />}
+      {gate === "ask" && <CamAsk onAllow={allow} onClose={onClose} />}
       {err && (
         <div className="cam-err">
           <p>{err}</p>
@@ -336,7 +341,7 @@ export default function CameraCapture({
         </div>
       )}
 
-      <div className={`gz-bottom${recording ? " rec" : ""}`}>
+      <div className={`gz-bottom${recording ? " rec" : ""}${blocked || gate === "ask" ? " blocked" : ""}`}>
         <div className="gz-shoot">
           {!recording ? (
             <button type="button" className="gz-up" onClick={onGallery} aria-label="Upload from gallery">
@@ -443,13 +448,14 @@ function Blocked({ onRetry, onGallery }: { onRetry: () => void; onGallery: () =>
     ? ["Tap aA at the bottom (or top) of Safari", "Tap Website Settings", "Set Camera and Microphone to Allow", "Come back and tap Try again"]
     : samsung
       ? ["Tap the lock next to the web address", "Tap Permissions", "Turn on Camera and Microphone", "Come back and tap Try again"]
-      : ["Tap the settings icon next to the web address", "Tap Permissions", "Turn on Camera and Microphone", "Come back and tap Try again"];
+      : ["Tap the icon left of goozio.com at the top", "Tap Permissions", "Turn on Camera and Microphone", "Come back and tap Try again"];
   return (
     <div className="cam-err cam-blocked">
       <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 3l18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
       <h2>Allow your camera</h2>
       <p>To record here, Goozio needs your camera and microphone. Turn them on in 4 taps:</p>
       <ol>{steps.map((t) => <li key={t}>{t}</li>)}</ol>
+      {!ios && <p className="cam-inapp">No settings icon at the top? Goozio is open inside another app. Tap ⋮ at the top right, then Open in Chrome.</p>}
       <button type="button" className="ed-btn cam-retry" onClick={onRetry}>Try again</button>
       <button type="button" className="cam-link" onClick={onGallery}>Choose from gallery instead</button>
     </div>
