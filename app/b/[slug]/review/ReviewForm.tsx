@@ -3,8 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { postReview } from "./actions";
 
-export default function ReviewForm({ slug, name }: { slug: string; name: string }) {
-  const [stars, setStars] = useState(0);
+export default function ReviewForm({ slug, name, start = 0 }: { slug: string; name: string; start?: number }) {
+  const [stars, setStars] = useState(start);
   const [hover, setHover] = useState(0);
   const [body, setBody] = useState("");
   const [first, setFirst] = useState("");

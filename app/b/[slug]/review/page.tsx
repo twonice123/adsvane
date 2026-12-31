@@ -13,8 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: data ? `Review ${data.name}` : "Leave a review", robots: { index: false } };
 }
 
-export default async function ReviewPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ReviewPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ stars?: string }> }) {
   const { slug } = await params;
+  const n = Number((await searchParams).stars);
+  const start = Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
   const supabase = await createClient();
   const { data } = await supabase.from("businesses").select("id,slug,name,logo_url,city,state,personal").eq("slug", slug).maybeSingle();
   const biz = data as Pick<Business, "id" | "slug" | "name" | "logo_url" | "city" | "state" | "personal"> | null;
@@ -29,7 +31,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ slug: s
             <h2 style={{ margin: 0 }}>How was your visit to {biz.name}?</h2>
           </div>
         </div>
-        <ReviewForm slug={biz.slug} name={biz.name} />
+        <ReviewForm slug={biz.slug} name={biz.name} start={start} />
       </div>
     </div>
   );
