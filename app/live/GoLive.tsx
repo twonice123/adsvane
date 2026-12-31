@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import CamAsk, { useCamAsk } from "@/app/components/CamAsk";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { browserClient } from "@/lib/supabase/client";
@@ -121,6 +122,8 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
   const [askAgree, setAskAgree] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const [tries, setTries] = useState(0);
   const [count, setCount] = useState(3);
   const [liveId, setLiveId] = useState<string | null>(null);
   const [startAt, setStartAt] = useState(0);
@@ -139,8 +142,11 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
     setAskAgree(localStorage.getItem(OK_KEY) !== "1");
   }, []);
 
+  const [gate, allow] = useCamAsk();
+
   // Camera and microphone.
   useEffect(() => {
+    if (gate !== "ok") return;
     let stop = false;
     navigator.mediaDevices
       ?.getUserMedia({ video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } })
@@ -151,12 +157,18 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
         if (view.current) view.current.srcObject = s;
         if (link.current) await swapCamera(link.current, s).catch(() => {});
         old?.getTracks().forEach((t) => t.stop());
+        setBlocked(false);
+        setErr(null);
       })
-      .catch(() => setErr("Goozio needs your camera and microphone to go live. Allow them for this site, then try again."));
+      .catch((e: { name?: string }) => {
+        if (e?.name === "NotAllowedError" || e?.name === "SecurityError") return setBlocked(true);
+        if (e?.name === "NotReadableError") return setErr("Another app is using your camera. Close it, then tap Try again.");
+        setErr("We couldn't open your camera. Tap Try again.");
+      });
     return () => {
       stop = true;
     };
-  }, [facing]);
+  }, [facing, tries, gate]);
 
   useEffect(
     () => () => {
@@ -297,6 +309,8 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
           onPost={() => (history.length > 1 ? router.back() : router.replace(back))}
         />
         {phase === "count" && <Countdown n={count} />}
+        {gate === "ask" && <CamAsk live onAllow={allow} onClose={() => router.replace(back)} />}
+        {blocked && <Blocked onRetry={() => setTries(tries + 1)} onClose={() => router.replace(back)} />}
       </>
     );
 
@@ -360,5 +374,30 @@ export default function GoLive({ me, name, pic, businessId, back }: { me: string
         </Sheet>
       )}
     </LiveStage>
+  );
+}
+
+// The phone blocked the camera or microphone. A website can't open Settings itself,
+// so we show the exact taps for this browser and a Try again button.
+function Blocked({ onRetry, onClose }: { onRetry: () => void; onClose: () => void }) {
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && typeof document !== "undefined" && "ontouchend" in document);
+  const samsung = /SamsungBrowser/.test(ua);
+  const steps = ios
+    ? ["Tap aA next to the web address", "Tap Website Settings", "Set Camera and Microphone to Allow", "Come back and tap Try again"]
+    : samsung
+      ? ["Tap the lock next to the web address", "Tap Permissions", "Turn on Camera and Microphone", "Come back and tap Try again"]
+      : ["Tap the icon left of goozio.com at the top", "Tap Permissions (or Site settings)", "Set Camera and Microphone to Allow", "Come back and tap Try again"];
+  return (
+    <div className="lv-blocked" role="dialog" aria-modal="true" aria-label="Allow camera and microphone">
+      <div className="lv-blocked-card">
+        <h2>Allow camera and microphone</h2>
+        <p>To go live, Goozio needs your camera and microphone. Turn them on in 4 taps:</p>
+        <ol>{steps.map((t) => <li key={t}>{t}</li>)}</ol>
+        {!ios && <p className="lv-inapp">No icon at the top? Goozio is open inside another app. Tap ⋮ at the top right, then Open in Chrome.</p>}
+        <button type="button" className="lv-go" onClick={onRetry}>Try again</button>
+        <button type="button" className="lv-blocked-x" onClick={onClose}>Not now</button>
+      </div>
+    </div>
   );
 }
