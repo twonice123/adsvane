@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { dataSaverOn } from "@/lib/prefs";
 
 // A posted video, Instagram style: no player bar. Tap to pause or play, small button for sound.
 // Sound stays on or off for the next video too.
@@ -11,6 +12,9 @@ export default function PostVideo({ src, poster, label, active = true, onTap }: 
   const [muted, setMuted] = useState(!soundOn);
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState<"" | "play" | "pause">("");
+  // Data saver: videos off screen load nothing, the one on screen loads as it plays.
+  const [ds, setDs] = useState(false);
+  useEffect(() => setDs(dataSaverOn()), []);
 
   useEffect(() => {
     const el = v.current;
@@ -57,7 +61,7 @@ export default function PostVideo({ src, poster, label, active = true, onTap }: 
         poster={poster}
         loop
         playsInline
-        preload={active ? "auto" : "metadata"}
+        preload={active ? (ds ? "metadata" : "auto") : ds ? "none" : "metadata"}
         muted={muted}
         aria-label={label}
         onClick={() => {

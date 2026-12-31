@@ -17,6 +17,15 @@ const P: Record<string, React.ReactNode> = {
   tablet: <><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" /><path d="M11 18.5h2" /></>,
   app: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
   flag: <><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z" /></>,
+  a11y: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="7.6" r="1.3" /><path d="M7.5 10.2l4.5 1 4.5-1M12 11.2v3.3l-2.3 3.8M12 14.5l2.3 3.8" /></>,
+  contacts: <><circle cx="9.5" cy="8" r="3.5" /><path d="M3 20c.8-3.6 3.4-5.5 6.5-5.5 1.3 0 2.5.3 3.5 1" /><path d="M18 21s3.5-3 3.5-6a3.5 3.5 0 10-7 0c0 3 3.5 6 3.5 6z" /><circle cx="18" cy="15" r="1.1" /></>,
+  data: <><path d="M12 3.5c3.5 4 6 7.2 6 10.2a6 6 0 01-12 0c0-3 2.5-6.2 6-10.2z" /><path d="M9 14.5l2-2 2 1.5 2-2.5" /></>,
+  trash: <><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" /><path d="M10 11v5M14 11v5" /></>,
+  help: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /><path d="M19 19c0 1.5-2 2.5-5 2.5" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.5" /></>,
+  out: <><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4" /><path d="M10 8l-4 4 4 4M6 12h10" /></>,
+  text: <><path d="M4 7V5h11v2M9.5 5v14M7.5 19h4" /><path d="M14 12v-1.5h7V12M17.5 10.5V19M16 19h3" /></>,
   warn: <><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4.5M12 17.5v.5" /></>,
 };
 export function Ic({ n }: { n: keyof typeof P | string }) {
@@ -39,13 +48,21 @@ export function Top({ title, back = "/settings/security", intro }: { title: stri
   );
 }
 
-export function Row({ href, icon, title, note, value, on }: { href: string; icon: string; title: string; note?: string; value?: string; on?: boolean }) {
+export function Row({ href, icon, title, note, value, on, keep }: { href: string; icon: string; title: string; note?: string; value?: string; on?: boolean; keep?: boolean }) {
   return (
     <Link className="sp-row" href={href}>
       <span className="sp-ic"><Ic n={icon} /></span>
       <span className="sp-txt"><b>{title}</b>{note && <small>{note}</small>}</span>
-      {value && <span className={`sp-val ${on ? "on" : ""}`}>{value}</span>}
+      {value && <span className={`sp-val ${on ? "on" : ""}${keep ? " notranslate" : ""}`} translate={keep ? "no" : undefined}>{value}</span>}
       <span className="sp-chev" aria-hidden="true">›</span>
     </Link>
+  );
+}
+
+export function Switch({ on, label, busy, onClick }: { on: boolean; label: string; busy?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} className={`sw ${on ? "on" : ""}`} disabled={busy} onClick={onClick}>
+      <span />
+    </button>
   );
 }

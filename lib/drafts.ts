@@ -75,3 +75,21 @@ export async function deleteDraft(id: string) {
 export function draftFiles(d: Draft): { file: File; edited: boolean }[] {
   return d.files.map((f) => ({ file: new File([f.blob], f.name, { type: f.type, lastModified: d.savedAt }), edited: f.edited }));
 }
+
+// Settings > Free up space: every draft on this phone, and clearing them all.
+export async function draftsOnDevice(): Promise<{ count: number; bytes: number }> {
+  try {
+    const all = (await run("readonly", (s) => s.getAll())) as Draft[];
+    return { count: all.length, bytes: all.reduce((n, d) => n + d.files.reduce((m, f) => m + (f.blob?.size || 0), 0), 0) };
+  } catch {
+    return { count: 0, bytes: 0 };
+  }
+}
+
+export async function clearDrafts() {
+  try {
+    await run("readwrite", (s) => s.clear());
+  } catch {
+    /* nothing to clear */
+  }
+}

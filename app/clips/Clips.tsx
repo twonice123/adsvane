@@ -1,4 +1,5 @@
 "use client";
+import { dataSaverOn } from "@/lib/prefs";
 import Link from "next/link";
 import { shareWithPic, prefetchPic } from "@/lib/sharePic";
 import { useRouter } from "next/navigation";
@@ -67,7 +68,7 @@ export default function Clips({ videos }: { videos: Post[] }) {
       if (!key) localStorage.setItem("av_vk", (key = crypto.randomUUID()));
     } catch {}
     fetch("/api/view", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: curId, key }) }).catch(() => {});
-    for (const p of videos.slice(at, at + 2)) router.prefetch(`/b/${p.biz.slug}`);
+    if (!dataSaverOn()) for (const p of videos.slice(at, at + 2)) router.prefetch(`/b/${p.biz.slug}`);
   }, [curId, at, videos, router]);
 
   // Arrow keys on a computer.
