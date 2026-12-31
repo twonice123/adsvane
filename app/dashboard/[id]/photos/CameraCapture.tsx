@@ -19,7 +19,10 @@ export default function CameraCapture({
   onClose,
   drafts = 0,
   onDrafts,
+  onLive,
 }: {
+  /** Shows a Post | Live switch under the camera (only when live video is on) */
+  onLive?: () => void;
   onShot: (f: File) => void;
   onGallery: () => void;
   onClose: () => void;
@@ -399,6 +402,13 @@ export default function CameraCapture({
           </div>
         )}
       </div>
+
+      {onLive && !recording && (
+        <div className="lv-modes cam-modes" role="tablist" aria-label="Camera mode">
+          <button type="button" role="tab" aria-selected className="on">Post</button>
+          <button type="button" role="tab" aria-selected={false} onClick={onLive}>Live</button>
+        </div>
+      )}
 
       {all && (
         <div className="gz-sheet-back" onClick={(e) => e.target === e.currentTarget && setAll(false)}>

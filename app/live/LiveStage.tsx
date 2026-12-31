@@ -1,0 +1,246 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { COMMENT_MAX, clock, short, type LiveComment } from "@/lib/live";
+import type { Gift } from "@/lib/gifts";
+
+export type SentGift = { key: string; name: string; pic: string | null; gift: Gift; times?: number };
+
+// The screen of a live, for the host and for viewers: the video fills the phone,
+// the host's name and a red LIVE tag at the top, comments rising on the left,
+// hearts floating up on the right, and the comment box at the bottom.
+// It only draws; GoLive (host) and LiveWatch (viewer) do the video and the data.
+
+export function Pic({ src, name, size = 36 }: { src: string | null; name: string; size?: number }) {
+  return (
+    <span className="lv-pic" style={{ width: size, height: size, fontSize: size * 0.42 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt="" /> : (name.trim()[0] || "G").toUpperCase()}
+    </span>
+  );
+}
+
+const Eye = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="3" fill="currentColor" /></svg>
+);
+export const Heart = ({ size = 26 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3z" fill="currentColor" /></svg>
+);
+const X = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+);
+const ShareI = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14 5l7 7-7 7v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11z" fill="currentColor" /></svg>
+);
+const More = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="2" fill="currentColor" /></svg>
+);
+export const FlipI = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3h3M4 13a8 8 0 0 0 14.5 4.5M20 20v-3h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const GiftI = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-3.8-6-4.6-6-2 0 1.6 2.6 2 6 2zm0 0c1.5-3.8 6-4.6 6-2 0 1.6-2.6 2-6 2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+);
+const Bubble = ({ off }: { off?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />{off && <path d="M3 3l18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg>
+);
+
+// Hearts float up from the heart button. `burst` goes up by one for each heart to show.
+const COLORS = ["#ff5f9e", "#ff7ab6", "#a78bfa", "#7c5cff", "#ff9a8b", "#f472b6"];
+function Hearts({ burst }: { burst: number }) {
+  const [list, setList] = useState<{ id: number; x: number; c: string; s: number; d: number }[]>([]);
+  const last = useRef(burst);
+  useEffect(() => {
+    const n = Math.min(burst - last.current, 12);
+    last.current = burst;
+    if (n <= 0) return;
+    const add = Array.from({ length: n }, (_, i) => ({
+      id: Date.now() + Math.random() + i,
+      x: Math.round(Math.random() * 46 - 23),
+      c: COLORS[Math.floor(Math.random() * COLORS.length)],
+      s: 0.8 + Math.random() * 0.6,
+      d: i * 120,
+    }));
+    setList((l) => [...l.slice(-40), ...add]);
+    const t = setTimeout(() => setList((l) => l.filter((h) => !add.includes(h))), 2600 + n * 120);
+    return () => clearTimeout(t);
+  }, [burst]);
+  return (
+    <div className="lv-hearts" aria-hidden="true">
+      {list.map((h) => (
+        <i key={h.id} style={{ color: h.c, ["--x" as string]: `${h.x}px`, ["--s" as string]: h.s, animationDelay: `${h.d}ms` }}>
+          <Heart size={30} />
+        </i>
+      ))}
+    </div>
+  );
+}
+
+export default function LiveStage({
+  host,
+  video,
+  hostName,
+  hostPic,
+  title,
+  viewers,
+  secs,
+  comments,
+  commentsOn,
+  burst,
+  note,
+  onClose,
+  onEnd,
+  onSend,
+  onHeart,
+  onShare,
+  onReport,
+  onFlip,
+  onToggleComments,
+  onCommentTap,
+  onGift,
+  gifts = [],
+  children,
+}: {
+  host: boolean;
+  video: ReactNode;
+  hostName: string;
+  hostPic: string | null;
+  title: string;
+  viewers: number;
+  secs?: number;
+  comments: LiveComment[];
+  commentsOn: boolean;
+  burst: number;
+  note?: string | null;
+  onClose?: () => void;
+  onEnd?: () => void;
+  onSend?: (text: string) => void;
+  onHeart?: () => void;
+  onShare?: () => void;
+  onReport?: () => void;
+  onFlip?: () => void;
+  onToggleComments?: () => void;
+  onCommentTap?: (c: LiveComment) => void;
+  onGift?: () => void;
+  gifts?: SentGift[];
+  children?: ReactNode;
+}) {
+  const [text, setText] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = list.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [comments.length]);
+
+  function send() {
+    const t = text.trim();
+    if (!t || !onSend) return;
+    onSend(t.slice(0, COMMENT_MAX));
+    setText("");
+  }
+
+  return (
+    <div className="lv" role="dialog" aria-modal="true" aria-label={`${hostName} live`}>
+      {video}
+      <div className="lv-shade-top" />
+      <div className="lv-shade" />
+
+      <div className="lv-top">
+        <div className="lv-host">
+          <Pic src={hostPic} name={hostName} />
+          <div className="lv-who">
+            <b>{hostName}</b>
+            {title && <small>{title}</small>}
+          </div>
+        </div>
+        <div className="lv-right">
+          <span className="lv-tag">LIVE{host && secs !== undefined ? <em>{clock(secs)}</em> : null}</span>
+          <span className="lv-chip" aria-label={`${viewers} watching`}><Eye />{short(viewers)}</span>
+          {host ? (
+            <button type="button" className="lv-end" onClick={onEnd}>End</button>
+          ) : (
+            <button type="button" className="lv-x" onClick={onClose} aria-label="Close"><X /></button>
+          )}
+        </div>
+      </div>
+
+      {note && <div className="lv-note">{note}</div>}
+
+      <div className="lv-gifts" aria-live="polite">
+        {gifts.slice(-2).map((g) => (
+          <div key={g.key} className="lv-gift">
+            <Pic src={g.pic} name={g.name} size={34} />
+            <span>
+              <b>{g.name}</b>
+              sent {g.gift.name}
+            </span>
+            <i>{g.gift.icon}</i>
+            {g.times && g.times > 1 ? <em>x{g.times}</em> : null}
+          </div>
+        ))}
+      </div>
+
+      <div className="lv-feed" ref={list} aria-live="polite">
+        {comments.map((c) => (
+          <button type="button" key={c.id} className="lv-c" onClick={onCommentTap ? () => onCommentTap(c) : undefined} disabled={!onCommentTap}>
+            <Pic src={c.pic} name={c.name} size={30} />
+            <span>
+              <b>{c.name}</b>
+              {c.body}
+            </span>
+          </button>
+        ))}
+        {!commentsOn && <p className="lv-off">Comments are turned off</p>}
+      </div>
+
+      <Hearts burst={burst} />
+
+      <div className="lv-bottom">
+        {host ? (
+          <div className="lv-tools">
+            <button type="button" onClick={onFlip}><FlipI />Flip</button>
+            <button type="button" onClick={onToggleComments} aria-pressed={!commentsOn}><Bubble off={!commentsOn} />{commentsOn ? "Comments" : "Comments off"}</button>
+            <button type="button" onClick={onShare}><ShareI />Share</button>
+          </div>
+        ) : (
+          <div className="lv-say">
+            <form
+              className="lv-box"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send();
+              }}
+            >
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={commentsOn ? "Add a comment…" : "Comments are off"}
+                disabled={!commentsOn}
+                maxLength={COMMENT_MAX}
+                enterKeyHint="send"
+                aria-label="Add a comment"
+              />
+              {text.trim() && <button type="submit" className="lv-send">Send</button>}
+            </form>
+            <button type="button" className="lv-ib" onClick={onShare} aria-label="Share"><ShareI /></button>
+            <button type="button" className="lv-ib" onClick={onReport} aria-label="More"><More /></button>
+            <button type="button" className="lv-ib lv-gift-btn" onClick={onGift} aria-label="Send a gift"><GiftI /></button>
+            <button type="button" className="lv-heart" onClick={onHeart} aria-label="Send a heart"><Heart /></button>
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// A small sheet that slides up from the bottom (End live?, comment options, report).
+export function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return (
+    <div className="lv-sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="lv-sheet" role="dialog" aria-modal="true">
+        <div className="lv-grab" />
+        {children}
+      </div>
+    </div>
+  );
+}

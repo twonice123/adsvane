@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { getMe } from "@/lib/auth";
+import { LIVE_ON } from "@/lib/flags";
+import { TITLE_MAX } from "@/lib/live";
+import { cf, endLive } from "@/lib/live-server";
+
+// Start and end a live (see lib/live-server.ts for the video service).
+
+const off = () => NextResponse.json({ error: "Live video isn't available yet." }, { status: 503 });
+
+export async function POST(req: Request) {
+  const svc = cf();
+  if (!LIVE_ON || !svc) return off();
+  const supabase = await createClient();
+  const me = await getMe(supabase);
+  if (!me) return NextResponse.json({ error: "Log in to go live." }, { status: 401 });
+  const body = (await req.json().catch(() => ({}))) as { title?: string; businessId?: string | null; lat?: number; lng?: number };
+  const title = String(body.title || "").trim().slice(0, TITLE_MAX);
+
+  const made = await fetch(svc.base, {
+    method: "POST",
+    headers: svc.headers,
+    body: JSON.stringify({ meta: { name: `goozio-${me.id}` }, recording: { mode: "off" }, deleteRecordingAfterDays: 1 }),
+  }).then((r) => r.json()).catch(() => null);
+  const input = made?.result;
+  if (!input?.uid || !input?.webRTC?.url || !input?.webRTCPlayback?.url) {
+    return NextResponse.json({ error: "We couldn't start your live. Try again in a minute." }, { status: 502 });
+  }
+  const { data: id, error } = await supabase.rpc("live_begin", {
+    p_title: title,
+    p_business: body.businessId || null,
+    p_input: input.uid,
+    p_publish: input.webRTC.url,
+    p_play: input.webRTCPlayback.url,
+    p_lat: Number.isFinite(body.lat) ? body.lat : null,
+    p_lng: Number.isFinite(body.lng) ? body.lng : null,
+  });
+  if (error || !id) {
+    await fetch(`${svc.base}/${input.uid}`, { method: "DELETE", headers: svc.headers }).catch(() => {});
+    return NextResponse.json({ error: "We couldn't start your live. Try again in a minute." }, { status: 500 });
+  }
+  return NextResponse.json({ id, publish: input.webRTC.url });
+}
+
+export async function DELETE(req: Request) {
+  return endLive(new URL(req.url).searchParams.get("id"));
+}
+
