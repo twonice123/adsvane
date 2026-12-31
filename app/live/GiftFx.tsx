@@ -55,7 +55,7 @@ export default function GiftFx({ gift, sound }: { gift: Gift; sound?: boolean })
     return (
       <div className="fx fx-drive" aria-hidden="true">
         <div className="fx-road" />
-        <div className="fx-car">
+        <div className={"fx-car" + (gift.img ? "" : " flip")}>
           <span className="fx-lines" />
           <GiftIcon gift={gift} />
           <span className="fx-dust" />

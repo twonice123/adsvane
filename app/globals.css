@@ -2275,12 +2275,14 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .fx .lv-gi{font-style:normal;line-height:1;display:block}
 /* drive: car races across */
 .fx-road{position:absolute;left:0;right:0;top:58%;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 30px,transparent 30px 60px);opacity:0;animation:fxRoad 3.6s linear forwards}
-.fx-car{position:absolute;top:45%;left:0;font-size:150px;animation:fxDrive 3.4s cubic-bezier(.5,0,.4,1) forwards;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
-.fx-car .lv-gi{transform:scaleX(-1);animation:fxBounce .18s ease-in-out infinite alternate}
+.fx-car{position:absolute;top:42%;left:0;font-size:190px;animation:fxDrive 3.4s cubic-bezier(.5,0,.4,1) forwards;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
+.fx-car .lv-gi{animation:fxBounce .18s ease-in-out infinite alternate}
+.fx-car.flip .lv-gi{animation-name:fxBounceF}
 .fx-lines{position:absolute;right:100%;top:30%;width:140px;height:50%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.8) 0 3px,transparent 3px 14px);mask:linear-gradient(90deg,transparent,#000);-webkit-mask:linear-gradient(90deg,transparent,#000)}
 .fx-dust{position:absolute;right:92%;bottom:0;width:60px;height:30px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),transparent 70%);animation:fxDust .4s ease-out infinite}
 @keyframes fxDrive{0%{transform:translateX(-170px)}35%{transform:translateX(calc(50vw - 75px))}55%{transform:translateX(calc(50vw - 60px))}100%{transform:translateX(110vw)}}
-@keyframes fxBounce{to{transform:scaleX(-1) translateY(-3px)}}
+@keyframes fxBounce{to{transform:translateY(-3px)}}
+@keyframes fxBounceF{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-3px)}}
 @keyframes fxDust{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6) translateX(-30px);opacity:0}}
 @keyframes fxRoad{0%,100%{opacity:0}10%,85%{opacity:.6}0%{background-position:0}100%{background-position:-600px}}
 /* spray: bills fly from a hand onto the host */

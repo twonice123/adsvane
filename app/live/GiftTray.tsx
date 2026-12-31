@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COIN_PACKS, GIFTS, coinText, money, packFor, usd, type Gift } from "@/lib/gifts";
 import Coin from "./Coin";
 import GiftIcon from "./GiftIcon";
@@ -9,6 +9,10 @@ import GiftIcon from "./GiftIcon";
 export default function GiftTray({ balance, onSend, onClose, open = true, start }: { balance: number; onSend?: (g: Gift) => void; onClose: () => void; open?: boolean; start?: string }) {
   const [sel, setSel] = useState<Gift | null>(GIFTS.find((g) => g.id === start) ?? null);
   const [recharge, setRecharge] = useState<number | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    grid.current?.querySelector(".on")?.scrollIntoView({ block: "center" });
+  }, []);
   if (!open) return null;
   const send = (g: Gift) => {
     if (!onSend || balance < g.coins) return setRecharge(packFor(g.coins - balance));
@@ -18,7 +22,7 @@ export default function GiftTray({ balance, onSend, onClose, open = true, start 
     <>
       <div className="lv-sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div className="lv-gt" role="dialog" aria-modal="true" aria-label="Gifts">
-          <div className="lv-gt-grid">
+          <div className="lv-gt-grid" ref={grid}>
             {GIFTS.map((g) => (
               <button type="button" key={g.id} className={sel?.id === g.id ? "on" : ""} onClick={() => setSel(g)} aria-pressed={sel?.id === g.id}>
                 <GiftIcon gift={g} />
