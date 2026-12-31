@@ -21,10 +21,11 @@ export async function POST(req: Request) {
   const made = await fetch(svc.base, {
     method: "POST",
     headers: svc.headers,
-    body: JSON.stringify({ meta: { name: `goozio-${me.id}` }, recording: { mode: "off" }, deleteRecordingAfterDays: 1 }),
-  }).then((r) => r.json()).catch(() => null);
+    body: JSON.stringify({ meta: { name: `goozio-${me.id}` }, recording: { mode: "off" } }),
+  }).then((r) => r.json()).catch((e) => ({ errors: [{ message: String(e) }] }));
   const input = made?.result;
   if (!input?.uid || !input?.webRTC?.url || !input?.webRTCPlayback?.url) {
+    console.error("live: video service refused", JSON.stringify(made?.errors ?? made));
     return NextResponse.json({ error: "We couldn't start your live. Try again in a minute." }, { status: 502 });
   }
   const { data: id, error } = await supabase.rpc("live_begin", {
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
     p_lng: Number.isFinite(body.lng) ? body.lng : null,
   });
   if (error || !id) {
+    console.error("live: live_begin failed", error?.message ?? "no id");
     await fetch(`${svc.base}/${input.uid}`, { method: "DELETE", headers: svc.headers }).catch(() => {});
     return NextResponse.json({ error: "We couldn't start your live. Try again in a minute." }, { status: 500 });
   }
