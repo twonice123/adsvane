@@ -1,4 +1,5 @@
 "use client";
+import Modes from "@/app/live/Modes";
 import { useEffect, useRef, useState } from "react";
 import { readLastPick } from "@/lib/lastPick";
 import { VIDEO_BITRATE, recorderType } from "@/lib/media";
@@ -19,7 +20,10 @@ export default function CameraCapture({
   onClose,
   drafts = 0,
   onDrafts,
+  onLive,
 }: {
+  /** Shows a Post | Live switch under the camera (only when live video is on) */
+  onLive?: () => void;
   onShot: (f: File) => void;
   onGallery: () => void;
   onClose: () => void;
@@ -398,6 +402,7 @@ export default function CameraCapture({
             )}
           </div>
         )}
+        {onLive && !recording && <Modes on="camera" onLive={onLive} />}
       </div>
 
       {all && (

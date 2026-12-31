@@ -8,6 +8,7 @@ import { useBackSteps } from "@/lib/useBackClose";
 import { PHOTO_BUCKET } from "@/lib/data";
 import MediaEditor from "./MediaEditor";
 import CameraCapture from "./CameraCapture";
+import { LIVE_ON } from "@/lib/flags";
 import { compressVideo, shrinkPhoto } from "@/lib/media";
 import { uploadFile } from "@/lib/upload";
 import NewPost, { type ShareTo } from "./NewPost";
@@ -352,6 +353,7 @@ export default function PhotoUpload({
         <CameraCapture
           onClose={() => setCam(false)}
           onGallery={pick}
+          onLive={LIVE_ON ? () => router.push("/live/go") : undefined}
           drafts={drafts.length}
           onDrafts={() => setShowDrafts(true)}
           onShot={(f) => {

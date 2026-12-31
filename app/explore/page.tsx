@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Gallery from "@/app/components/Gallery";
 import { exploreFeed } from "@/lib/explore-feed";
 import NearAsk from "./NearAsk";
+import LiveNow from "@/app/live/LiveNow";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Explore" };
@@ -17,6 +18,7 @@ export default async function Explore() {
     <div className="wrap ex">
       <NearAsk />
       <h1 className="ex-h">Explore</h1>
+      <LiveNow />
       <Gallery
         photos={feed}
         loginNext="/explore"

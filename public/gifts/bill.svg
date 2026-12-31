@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 66">
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3ead6"/><stop offset=".5" stop-color="#cfdcc0"/><stop offset="1" stop-color="#b9cba6"/></linearGradient>
+    <pattern id="g" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#7d9a68" stroke-opacity=".25" stroke-width=".6"/></pattern>
+  </defs>
+  <rect x="1" y="1" width="154" height="64" rx="3" fill="url(#p)" stroke="#5f7d4c" stroke-width="1.2"/>
+  <rect x="1" y="1" width="154" height="64" rx="3" fill="url(#g)"/>
+  <rect x="6" y="6" width="144" height="54" rx="2" fill="none" stroke="#3e5a33" stroke-width="1.4"/>
+  <ellipse cx="78" cy="33" rx="18" ry="21" fill="#dfe8d2" stroke="#3e5a33" stroke-width="1.4"/>
+  <text x="78" y="42" font-family="Georgia,serif" font-weight="700" font-size="26" text-anchor="middle" fill="#2f4a28">G</text>
+  <text x="22" y="22" font-family="Georgia,serif" font-weight="700" font-size="13" text-anchor="middle" fill="#2f4a28">100</text>
+  <text x="134" y="56" font-family="Georgia,serif" font-weight="700" font-size="13" text-anchor="middle" fill="#2f4a28">100</text>
+  <text x="122" y="22" font-family="Georgia,serif" font-size="8" text-anchor="middle" fill="#2f4a28" letter-spacing="1">GOOZIO</text>
+  <text x="34" y="56" font-family="Georgia,serif" font-size="8" text-anchor="middle" fill="#2f4a28" letter-spacing="1">GOOZIO</text>
+  <circle cx="122" cy="36" r="6" fill="none" stroke="#3e5a33" stroke-width="1"/>
+  <circle cx="34" cy="36" r="6" fill="none" stroke="#3e5a33" stroke-width="1"/>
+</svg>

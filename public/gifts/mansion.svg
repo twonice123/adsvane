@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e3f2"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a8a"/><stop offset="1" stop-color="#3a2d66"/></linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffbf47"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd17a"/><stop offset="1" stop-color="#2c9a4a"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="100" rx="56" ry="8" fill="url(#gr)"/>
+  <rect x="8" y="56" width="30" height="40" fill="url(#w)" stroke="#d6cde6"/>
+  <rect x="82" y="56" width="30" height="40" fill="url(#w)" stroke="#d6cde6"/>
+  <path d="M4 58l19-14 19 14zM78 58l19-14 19 14z" fill="url(#r)"/>
+  <rect x="32" y="40" width="56" height="56" fill="url(#w)" stroke="#d6cde6"/>
+  <path d="M26 42l34-24 34 24z" fill="url(#r)"/>
+  <path d="M44 36h32l-16-11z" fill="#fff" opacity=".85"/>
+  <circle cx="60" cy="31" r="3" fill="url(#win)"/>
+  <g fill="#fff" stroke="#d6cde6"><rect x="38" y="62" width="4" height="34"/><rect x="50" y="62" width="4" height="34"/><rect x="66" y="62" width="4" height="34"/><rect x="78" y="62" width="4" height="34"/></g>
+  <rect x="34" y="58" width="52" height="5" fill="#f4eff9" stroke="#d6cde6"/>
+  <path d="M55 96V80a5 5 0 0 1 10 0v16z" fill="#6b4a2e"/>
+  <g fill="url(#win)"><rect x="40" y="46" width="8" height="8" rx="1"/><rect x="56" y="46" width="8" height="8" rx="1"/><rect x="72" y="46" width="8" height="8" rx="1"/>
+  <rect x="14" y="64" width="7" height="9" rx="1"/><rect x="25" y="64" width="7" height="9" rx="1"/><rect x="14" y="80" width="7" height="9" rx="1"/><rect x="25" y="80" width="7" height="9" rx="1"/>
+  <rect x="88" y="64" width="7" height="9" rx="1"/><rect x="99" y="64" width="7" height="9" rx="1"/><rect x="88" y="80" width="7" height="9" rx="1"/><rect x="99" y="80" width="7" height="9" rx="1"/></g>
+  <g fill="#2c9a4a"><circle cx="6" cy="94" r="6"/><circle cx="114" cy="94" r="6"/></g>
+  <path d="M50 108h20l4-8H46z" fill="#e9e3f2"/>
+</svg>
