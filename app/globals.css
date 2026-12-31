@@ -2147,7 +2147,9 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-modes button{height:32px;padding:0 18px;border-radius:16px;border:0;background:none;color:rgba(255,255,255,.8);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .lv-modes button.on{background:#fff;color:#4c3a99}
 .cam-modes{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
-.lv-count{position:fixed;inset:0;z-index:95;display:grid;place-items:center;font:800 140px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 8px 40px rgba(124,92,255,.8);background:rgba(18,10,36,.35);animation:lvPop .9s ease-out infinite}
+.lv-count{position:fixed;inset:0;z-index:95;display:grid;place-items:center;pointer-events:none;color:#fff}
+.lv-count b{font:800 96px/1 Inter,system-ui,sans-serif;text-shadow:0 4px 24px rgba(0,0,0,.45);animation:lvPop .9s ease-out both}
+.lv-count small{font:600 16px Inter,system-ui,sans-serif;background:rgba(20,10,40,.55);padding:8px 16px;border-radius:18px}
 @keyframes lvPop{0%{transform:scale(1.4);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.9}}
 /* Ended / summary */
 .lv-done{display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#efe7ff,#ffe6f1)}
@@ -2574,3 +2576,4 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-paused small{font:500 13.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.75)}
 .lv-say.typing>.lv-ib{display:none}
 .lv-say.typing .lv-box{flex:1}
+.lv-setup.counting .lv-setup-bottom,.lv-setup.counting .lv-rail{opacity:0;pointer-events:none;transition:opacity .2s}

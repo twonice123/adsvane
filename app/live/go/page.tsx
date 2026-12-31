@@ -17,8 +17,16 @@ export default async function GoLivePage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) redirect(`/login?next=${encodeURIComponent(back2 ? `/live/go?resume=${back2}` : "/live/go")}`);
+  // Came back after the phone closed the page (low memory, a reload): carry on with the live
+  // that is still on instead of starting a new one.
+  let resumeId = back2;
+  if (!resumeId) {
+    const since = new Date(Date.now() - 5 * 60_000).toISOString();
+    const { data: open } = await supabase.from("lives").select("id").eq("host_id", me.id).eq("status", "live").gt("host_seen_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    resumeId = (open as { id: string } | null)?.id || null;
+  }
   const { data: biz } = await supabase.from("businesses").select("id, name, logo_url").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
-  if (biz) return <GoLive me={me.id} name={biz.name} pic={biz.logo_url} businessId={biz.id} back={`/dashboard/${biz.id}`} resume={back2} />;
+  if (biz) return <GoLive me={me.id} name={biz.name} pic={biz.logo_url} businessId={biz.id} back={`/dashboard/${biz.id}`} resume={resumeId} />;
   const [name, prof] = await Promise.all([memberName(supabase, me.id), memberProfile(supabase, me.id)]);
-  return <GoLive me={me.id} name={name} pic={prof.avatar_url} businessId={null} back="/me" resume={back2} />;
+  return <GoLive me={me.id} name={name} pic={prof.avatar_url} businessId={null} back="/me" resume={resumeId} />;
 }
