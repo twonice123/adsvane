@@ -2197,3 +2197,37 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-now-item b{font-size:12.5px;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-now-item small{font-size:11px;color:#7a7397}
 .lv-tag em{font-style:normal;font-weight:700;letter-spacing:0;margin-left:6px;padding-left:6px;border-left:1px solid rgba(255,255,255,.5)}
+/* Live: TikTok-style layout (Dec 31 v2) */
+.lv-tap{position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lv-top{align-items:flex-start}
+.lv-who small{display:flex;align-items:center;gap:3px;color:#ffd1e4}
+.lv-faces{display:flex}
+.lv-faces img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);margin-left:-8px}
+.lv-faces img:first-child{margin-left:0}
+.lv-sub{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;z-index:2;max-width:calc(100% - 24px)}
+.lv-title-chip{height:24px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;font:600 12.5px Inter,system-ui,sans-serif;background:rgba(30,18,60,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lv-note{top:calc(100px + env(safe-area-inset-top))}
+.lv-welcome{margin:0 0 2px;padding:6px 12px;border-radius:14px;background:rgba(20,10,40,.38);font-size:12.5px;color:#ffe08a;align-self:flex-start}
+.lv-feed{right:72px;bottom:calc(74px + env(safe-area-inset-bottom))}
+.lv-hearts{bottom:calc(74px + env(safe-area-inset-bottom))}
+.lv-box{height:42px}
+.lv-ib{width:42px;height:42px}
+.lv-say{gap:7px}
+/* Go LIVE setup */
+.lv-setup .lv-setup-card{position:static;flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:rgba(24,14,48,.5);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.lv-cover .lv-pic{border-radius:14px;border-width:2px}
+.lv-setup .lv-title{gap:4px}
+.lv-setup .lv-title input{border:0;padding:2px 0;font-size:18px}
+.lv-setup .lv-title input::placeholder{color:#fff;font-weight:700;font-size:18px;opacity:.95}
+.lv-setup .lv-title small{font-size:12.5px;opacity:.8}
+.lv-rail{position:absolute;right:10px;top:calc(110px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:16px;z-index:2}
+.lv-rail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#fff;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.4);filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.lv-setup-bottom{position:absolute;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;align-items:stretch}
+.lv-setup-bottom .lv-agree{margin:0 0 4px;padding:10px 12px;border-radius:14px;background:rgba(24,14,48,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lv-go{background:linear-gradient(90deg,#ff3d6e,#ff5f9e 45%,#c64fd0)}
+/* Bottom mode row: CAMERA  LIVE */
+.lv-modes{position:static;transform:none;display:flex;justify-content:center;gap:30px;padding:16px 0 4px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+.lv-modes button{height:auto;padding:0;border-radius:0;background:none;color:rgba(255,255,255,.6);font:700 15px Inter,system-ui,sans-serif;letter-spacing:.6px}
+.lv-modes button.on{background:none;color:#fff;position:relative}
+.lv-modes button.on::after{content:"";position:absolute;left:50%;bottom:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff}
+.gz-bottom .lv-modes{padding:4px 0 0}

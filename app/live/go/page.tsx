@@ -16,7 +16,7 @@ export default async function GoLivePage() {
   const me = await getMe(supabase);
   if (!me) redirect(`/login?next=${encodeURIComponent("/live/go")}`);
   const { data: biz } = await supabase.from("businesses").select("id, name, logo_url").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
-  if (biz) return <GoLive name={biz.name} pic={biz.logo_url} businessId={biz.id} back={`/dashboard/${biz.id}`} />;
+  if (biz) return <GoLive me={me.id} name={biz.name} pic={biz.logo_url} businessId={biz.id} back={`/dashboard/${biz.id}`} />;
   const [name, prof] = await Promise.all([memberName(supabase, me.id), memberProfile(supabase, me.id)]);
-  return <GoLive name={name} pic={prof.avatar_url} businessId={null} back="/me" />;
+  return <GoLive me={me.id} name={name} pic={prof.avatar_url} businessId={null} back="/me" />;
 }

@@ -1,4 +1,5 @@
 "use client";
+import Modes from "@/app/live/Modes";
 import { useEffect, useRef, useState } from "react";
 import { readLastPick } from "@/lib/lastPick";
 import { VIDEO_BITRATE, recorderType } from "@/lib/media";
@@ -401,14 +402,8 @@ export default function CameraCapture({
             )}
           </div>
         )}
+        {onLive && !recording && <Modes on="camera" onLive={onLive} />}
       </div>
-
-      {onLive && !recording && (
-        <div className="lv-modes cam-modes" role="tablist" aria-label="Camera mode">
-          <button type="button" role="tab" aria-selected className="on">Post</button>
-          <button type="button" role="tab" aria-selected={false} onClick={onLive}>Live</button>
-        </div>
-      )}
 
       {all && (
         <div className="gz-sheet-back" onClick={(e) => e.target === e.currentTarget && setAll(false)}>

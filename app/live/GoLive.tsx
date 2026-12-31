@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { browserClient } from "@/lib/supabase/client";
 import { publish, swapCamera, clock, short, TITLE_MAX, type Link as VideoLink, type LiveComment } from "@/lib/live";
 import LiveStage, { FlipI, Heart, Pic, Sheet } from "./LiveStage";
+import Modes from "./Modes";
 
 const OK_KEY = "gz_live_ok";
 
@@ -45,37 +46,38 @@ export function Setup({
       {video}
       <div className="lv-shade-top" />
       <div className="lv-shade tall" />
+
       <div className="lv-top">
+        <div className="lv-setup-card">
+          <span className="lv-cover">
+            <Pic src={pic} name={name} size={64} />
+          </span>
+          <label className="lv-title">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} placeholder="Add a title" aria-label="Live title" />
+            <small>{name} · Public</small>
+          </label>
+        </div>
         <button type="button" className="lv-x" onClick={onClose} aria-label="Close">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
         </button>
-        <button type="button" className="lv-x" onClick={onFlip} aria-label="Flip camera"><FlipI /></button>
       </div>
 
-      <div className="lv-setup-card">
-        <div className="lv-setup-row">
-          <Pic src={pic} name={name} size={52} />
-          <label className="lv-title">
-            <span>Live title</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} placeholder="Add a title so people know what's on" />
-          </label>
-        </div>
+      <div className="lv-rail">
+        <button type="button" onClick={onFlip}><FlipI />Flip</button>
+      </div>
+
+      <div className="lv-setup-bottom">
         {askAgree && (
           <label className="lv-agree">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>I&apos;m 18 or older and I&apos;ll follow the <Link href="/live-policy" target="_blank">Live Policy</Link>.</span>
           </label>
         )}
-        <p className="lv-public">Your live is public. Anyone on Goozio can watch and comment.</p>
         {err && <p className="lv-err">{err}</p>}
         <button type="button" className="lv-go" onClick={onGo} disabled={busy || (askAgree && !agreed)}>
-          {busy ? "Starting…" : "Go Live"}
+          {busy ? "Starting…" : "Go LIVE"}
         </button>
-      </div>
-
-      <div className="lv-modes" role="tablist" aria-label="Camera mode">
-        <button type="button" role="tab" aria-selected={false} onClick={onPost}>Post</button>
-        <button type="button" role="tab" aria-selected className="on">Live</button>
+        <Modes on="live" onCamera={onPost} />
       </div>
     </div>
   );
@@ -87,11 +89,11 @@ export function Summary({ secs, peak, hearts, comments, onDone }: { secs: number
     <div className="lv lv-done" role="dialog" aria-modal="true" aria-label="Live ended">
       <div className="lv-done-card">
         <span className="lv-done-badge"><Heart size={30} /></span>
-        <h2>Your live has ended</h2>
+        <h2>LIVE ended</h2>
         <p className="muted">Thanks for going live. Here&apos;s how it went.</p>
         <div className="lv-stats">
           <div><b>{clock(secs)}</b><small>Length</small></div>
-          <div><b>{short(peak)}</b><small>Top viewers</small></div>
+          <div><b>{short(peak)}</b><small>Viewers</small></div>
           <div><b>{short(hearts)}</b><small>Hearts</small></div>
           <div><b>{short(comments)}</b><small>Comments</small></div>
         </div>
@@ -107,7 +109,7 @@ function Countdown({ n }: { n: number }) {
 
 type Phase = "setup" | "count" | "live" | "ended";
 
-export default function GoLive({ name, pic, businessId, back }: { name: string; pic: string | null; businessId: string | null; back: string }) {
+export default function GoLive({ me, name, pic, businessId, back }: { me: string; name: string; pic: string | null; businessId: string | null; back: string }) {
   const router = useRouter();
   const view = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -312,6 +314,9 @@ export default function GoLive({ name, pic, businessId, back }: { name: string; 
       burst={hearts}
       note={note}
       onEnd={() => setEnding(true)}
+      onSend={async (body) => {
+        if (liveId) await browserClient().from("live_comments").insert({ live_id: liveId, user_id: me, body });
+      }}
       onShare={share}
       onFlip={() => setFacing(facing === "user" ? "environment" : "user")}
       onToggleComments={toggleComments}

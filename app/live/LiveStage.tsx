@@ -138,9 +138,14 @@ export default function LiveStage({
     setText("");
   }
 
+  // Faces of the latest people commenting, for the stack next to the viewer count.
+  const faces = [...new Map(comments.filter((c) => c.pic).map((c) => [c.user_id, c.pic as string])).values()].slice(-3).reverse();
+
   return (
     <div className="lv" role="dialog" aria-modal="true" aria-label={`${hostName} live`}>
       {video}
+      {/* Viewers tap anywhere on the video to send hearts. */}
+      {!host && onHeart && <button type="button" className="lv-tap" onClick={onHeart} aria-label="Send a heart" />}
       <div className="lv-shade-top" />
       <div className="lv-shade" />
 
@@ -149,18 +154,25 @@ export default function LiveStage({
           <Pic src={hostPic} name={hostName} />
           <div className="lv-who">
             <b>{hostName}</b>
-            {title && <small>{title}</small>}
+            <small><Heart size={11} /> {short(burst)}</small>
           </div>
         </div>
         <div className="lv-right">
-          <span className="lv-tag">LIVE{host && secs !== undefined ? <em>{clock(secs)}</em> : null}</span>
-          <span className="lv-chip" aria-label={`${viewers} watching`}><Eye />{short(viewers)}</span>
-          {host ? (
-            <button type="button" className="lv-end" onClick={onEnd}>End</button>
-          ) : (
-            <button type="button" className="lv-x" onClick={onClose} aria-label="Close"><X /></button>
+          {faces.length > 0 && (
+            <span className="lv-faces" aria-hidden="true">
+              {faces.map((f) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={f} src={f} alt="" />
+              ))}
+            </span>
           )}
+          <span className="lv-chip" aria-label={`${viewers} watching`}><Eye />{short(viewers)}</span>
+          <button type="button" className="lv-x" onClick={host ? onEnd : onClose} aria-label={host ? "End live" : "Close"}><X /></button>
         </div>
+      </div>
+      <div className="lv-sub">
+        <span className="lv-tag">LIVE{host && secs !== undefined ? <em>{clock(secs)}</em> : null}</span>
+        {title && <span className="lv-title-chip">{title}</span>}
       </div>
 
       {note && <div className="lv-note">{note}</div>}
@@ -180,6 +192,7 @@ export default function LiveStage({
       </div>
 
       <div className="lv-feed" ref={list} aria-live="polite">
+        <p className="lv-welcome">Welcome to the live! Be kind and follow the Community Guidelines.</p>
         {comments.map((c) => (
           <button type="button" key={c.id} className="lv-c" onClick={onCommentTap ? () => onCommentTap(c) : undefined} disabled={!onCommentTap}>
             <Pic src={c.pic} name={c.name} size={30} />
@@ -195,38 +208,39 @@ export default function LiveStage({
       <Hearts burst={burst} />
 
       <div className="lv-bottom">
-        {host ? (
-          <div className="lv-tools">
-            <button type="button" onClick={onFlip}><FlipI />Flip</button>
-            <button type="button" onClick={onToggleComments} aria-pressed={!commentsOn}><Bubble off={!commentsOn} />{commentsOn ? "Comments" : "Comments off"}</button>
-            <button type="button" onClick={onShare}><ShareI />Share</button>
-          </div>
-        ) : (
-          <div className="lv-say">
-            <form
-              className="lv-box"
-              onSubmit={(e) => {
-                e.preventDefault();
-                send();
-              }}
-            >
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={commentsOn ? "Add a comment…" : "Comments are off"}
-                disabled={!commentsOn}
-                maxLength={COMMENT_MAX}
-                enterKeyHint="send"
-                aria-label="Add a comment"
-              />
-              {text.trim() && <button type="submit" className="lv-send">Send</button>}
-            </form>
-            <button type="button" className="lv-ib" onClick={onShare} aria-label="Share"><ShareI /></button>
-            <button type="button" className="lv-ib" onClick={onReport} aria-label="More"><More /></button>
-            <button type="button" className="lv-ib lv-gift-btn" onClick={onGift} aria-label="Send a gift"><GiftI /></button>
-            <button type="button" className="lv-heart" onClick={onHeart} aria-label="Send a heart"><Heart /></button>
-          </div>
-        )}
+        <div className="lv-say">
+          <form
+            className="lv-box"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+          >
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={commentsOn ? "Add comment…" : "Comments are off"}
+              disabled={!commentsOn || !onSend}
+              maxLength={COMMENT_MAX}
+              enterKeyHint="send"
+              aria-label="Add comment"
+            />
+            {text.trim() && <button type="submit" className="lv-send">Send</button>}
+          </form>
+          {host ? (
+            <>
+              <button type="button" className="lv-ib" onClick={onFlip} aria-label="Flip camera"><FlipI /></button>
+              <button type="button" className="lv-ib" onClick={onToggleComments} aria-label={commentsOn ? "Turn comments off" : "Turn comments on"} aria-pressed={!commentsOn}><Bubble off={!commentsOn} /></button>
+              <button type="button" className="lv-ib" onClick={onShare} aria-label="Share"><ShareI /></button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="lv-ib lv-gift-btn" onClick={onGift} aria-label="Send a gift"><GiftI /></button>
+              <button type="button" className="lv-ib" onClick={onShare} aria-label="Share"><ShareI /></button>
+              <button type="button" className="lv-ib" onClick={onReport} aria-label="More"><More /></button>
+            </>
+          )}
+        </div>
       </div>
       {children}
     </div>

@@ -88,8 +88,7 @@ begin
   new.hidden := false;
   return new;
 end $$;
-drop trigger if exists live_comment_fill on public.live_comments;
-create trigger live_comment_fill before insert on public.live_comments for each row execute function public.live_comment_fill();
+create or replace trigger live_comment_fill before insert on public.live_comments for each row execute function public.live_comment_fill();
 
 -- The host hides a comment.
 create or replace function public.live_hide_comment(p_comment bigint) returns void
