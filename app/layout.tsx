@@ -6,6 +6,7 @@ import { siteUrl } from "@/lib/data";
 import { Suspense } from "react";
 import AccountBar from "./components/AccountBar";
 import NavProgress from "./components/NavProgress";
+import { PREFS_SCRIPT } from "@/lib/prefs";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -17,14 +18,17 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+      </head>
       <body>
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
         <header className="bar">
           <div className="wrap">
-            <Link href="/" className="logo">
+            <Link href="/" className="logo notranslate" translate="no">
               Goo<span>zio</span>
             </Link>
             <AccountBar />
