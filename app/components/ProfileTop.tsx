@@ -74,18 +74,14 @@ export default async function ProfileTop({
       )}
       {!isOwner && !biz.personal && (
         <div className="mp-rev">
-          <div className="mp-rev-t">
-            <b>Rate and review</b>
-            <span>Tap a star to share your experience with {biz.name}.</span>
-          </div>
+          <a className="mp-rev-t" href={`/b/${biz.slug}/review`}>Rate page</a>
           <div className="mp-rev-stars">
             {[1, 2, 3, 4, 5].map((n) => (
               <a key={n} href={`/b/${biz.slug}/review?stars=${n}`} aria-label={`Rate ${n} star${n > 1 ? "s" : ""}`}>
-                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></svg>
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></svg>
               </a>
             ))}
           </div>
-          <a className="mp-rev-b" href={`/b/${biz.slug}/review`}>Write a review</a>
         </div>
       )}
       <ProfileButtons
