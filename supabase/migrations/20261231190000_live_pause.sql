@@ -3,8 +3,7 @@
 alter table public.lives add column if not exists paused boolean not null default false;
 
 -- Viewers keep seeing a paused live (with the pause screen) until it ends.
-drop policy if exists lives_read on public.lives;
-create policy lives_read on public.lives for select to authenticated
+alter policy lives_read on public.lives
   using ((status = 'live' and host_seen_at > now() - interval '5 minutes') or host_id = (select auth.uid()));
 
 -- The host's phone pauses (left the screen) or un-pauses (came back).
@@ -26,14 +25,13 @@ language sql security definer set search_path = '' as $$
 $$;
 grant execute on function public.live_resume(uuid) to authenticated;
 
--- Ends lives whose host has been gone 5 minutes (runs every minute).
+-- Ends lives whose host has been gone 5 minutes. Called when Explore loads and when a live starts
+-- (lives that old are already hidden from viewers by lives_read, so this only tidies up).
 create or replace function public.live_sweep() returns void
 language sql security definer set search_path = '' as $$
   update public.lives set status = 'ended', ended_at = now(), ended_by = 'timeout', viewer_count = 0, paused = false
   where status <> 'ended' and host_seen_at < now() - interval '5 minutes';
 $$;
-revoke execute on function public.live_sweep() from public, anon, authenticated;
-
-create extension if not exists pg_cron;
-select cron.schedule('goozio-live-sweep', '* * * * *', 'select public.live_sweep()');
+revoke execute on function public.live_sweep() from public, anon;
+grant execute on function public.live_sweep() to authenticated;
 select public.live_sweep();

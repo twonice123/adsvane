@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   console.log("live: start", JSON.stringify(body.cam ?? null).slice(0, 400));
   const title = String(body.title || "").trim().slice(0, TITLE_MAX);
 
+  await supabase.rpc("live_sweep");
   // Old video inputs from this host's earlier lives are no longer needed.
   const old = await fetch(svc.base, { headers: svc.headers }).then((r) => r.json()).catch(() => null);
   for (const x of (old?.result || []) as { uid: string; meta?: { name?: string } }[]) {
