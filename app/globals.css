@@ -2444,3 +2444,11 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
   .bpage #ptb{margin-top:6px}
   .dwrap #ptb{margin-top:6px!important}
 }
+/* Dec 31: the button row (Contact + icons) sits in the middle, same space on the left and right */
+.mp-row,.mp-row.mp-row-icons{justify-content:center}
+/* Dec 31: the website always shows in full; the street address takes the room left (or its own line) */
+@media (max-width:699px){
+  .mp-biz .mp-meta{flex-wrap:wrap}
+  .mp-biz .mp-chip.mp-site{flex:0 0 auto;max-width:100%;overflow:visible;text-overflow:clip;white-space:nowrap}
+  .mp-biz .mp-chip.mp-addr{flex:1 1 140px;max-width:max-content}
+}
