@@ -1,4 +1,5 @@
 "use server";
+
 import { redirect } from "next/navigation";
 import { PROMOTIONS_ON } from "@/lib/flags";
 import { revalidatePath } from "next/cache";
@@ -11,7 +12,7 @@ async function place(a: { street: string | null; city: string; state: string; zi
   const pt = await locate(a);
   return { lat: pt?.lat ?? null, lng: pt?.lng ?? null, located_from: pt ? addressText(a) : null };
 }
-import { AMENITY_LABEL, CATEGORIES, DAYS, cleanType, okCategory, SOCIAL, STATES, slugify, socialLink } from "@/lib/data";
+import { AMENITY_LABEL, BIO_MAX, bioLen, CATEGORIES, DAYS, cleanType, okCategory, SOCIAL, STATES, slugify, socialLink } from "@/lib/data";
 import { getMe } from "@/lib/auth";
 
 export type FormState = { error?: string; saved?: boolean };
@@ -107,6 +108,8 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
     if (!link) return { error: `That ${s.label} link doesn't look right. Copy the link to your ${s.label} page, like ${s.example}` };
     social[s.key] = link;
   }
+  const bio = str(fd, "description", 2000);
+  if (bioLen(bio) > BIO_MAX) return { error: `Your bio can be up to ${BIO_MAX} characters. It has ${bioLen(bio)}.` };
   const services = str(fd, "services", 3000)
     .split("\n")
     .map((l) => l.trim())
@@ -120,7 +123,7 @@ export async function saveBusiness(_prev: FormState, fd: FormData): Promise<Form
   const row = {
     name,
     category,
-    description: str(fd, "description", 2000) || null,
+    description: bio || null,
     phone: str(fd, "phone", 30) || null,
     website,
     show_address: fd.get("show_address") === "on",
@@ -266,6 +269,8 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
   const websiteRaw = str(fd, "website", 300);
   const website = url(websiteRaw);
   if (websiteRaw && !website) return { error: "That website address doesn't look right." };
+  const bio = str(fd, "description", 2000);
+  if (bioLen(bio) > BIO_MAX) return { error: `Your bio can be up to ${BIO_MAX} characters. It has ${bioLen(bio)}.` };
   const contact_email = str(fd, "contact_email", 200).toLowerCase() || null;
   if (contact_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact_email)) return { error: "That email address doesn't look right." };
   const phone = str(fd, "phone", 30) || null;
@@ -274,7 +279,7 @@ export async function saveProfile(_prev: ProfileState, fd: FormData): Promise<Pr
   const prow = {
       name,
       category,
-      description: str(fd, "description", 2000) || null,
+      description: bio || null,
       website,
       phone,
       contact_email,
@@ -341,6 +346,8 @@ export async function saveProfileSetup(_prev: FormState, fd: FormData): Promise<
   if (websiteRaw && !website) return { error: "That website address doesn't look right." };
   const phone = str(fd, "phone", 30) || null;
   if (phone && phone.replace(/\D/g, "").length < 7) return { error: "That phone number doesn't look right." };
+  const bio = str(fd, "description", 2000);
+  if (bioLen(bio) > BIO_MAX) return { error: `Your bio can be up to ${BIO_MAX} characters. It has ${bioLen(bio)}.` };
   const social: Record<string, string> = {};
   for (const s of SOCIAL) {
     const raw = str(fd, `social_${s.key}`, 300);
@@ -355,7 +362,7 @@ export async function saveProfileSetup(_prev: FormState, fd: FormData): Promise<
   const loc = await readLocation(fd);
   const { data, error } = await supabase
     .from("businesses")
-    .update({ phone, website, description: str(fd, "description", 2000) || null, social, ...(loc ?? {}), show_address: fd.get("show_address") === "on" })
+    .update({ phone, website, description: bio || null, social, ...(loc ?? {}), show_address: fd.get("show_address") === "on" })
     .eq("id", id)
     .eq("owner_id", user.id)
     .select("slug")

@@ -26,7 +26,7 @@ export default function BusinessForm({ biz }: { biz?: Business }) {
         </div>
         <div className="fld">
           <label htmlFor="description">About your business</label>
-          <textarea id="description" name="description" maxLength={2000} defaultValue={biz?.description || ""} placeholder="What you do, what you're known for, who you serve." />
+          <textarea id="description" name="description" maxLength={300} defaultValue={biz?.description || ""} placeholder="What you do, what you're known for, who you serve." />
         </div>
         {biz ? (
           <p className="note" style={{ margin: 0 }}>To add your profile picture and photos of your work, go to your <a href={`/dashboard/${biz.id}`}>dashboard</a>.</p>

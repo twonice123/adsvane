@@ -24,7 +24,7 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
       </div>
       <div className="fld">
         <label htmlFor="ps-about">Tell customers about your business</label>
-        <textarea id="ps-about" name="description" maxLength={2000} defaultValue={biz.description || ""} placeholder="What you do, what you're known for, who you serve." />
+        <textarea id="ps-about" name="description" maxLength={300} defaultValue={biz.description || ""} placeholder="What you do, what you're known for, who you serve." />
       </div>
 
       <h2 className="st-h2">Add your social media</h2>

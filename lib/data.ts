@@ -259,3 +259,7 @@ export function cleanType(raw: string) {
 export function okCategory(c: string) {
   return CATEGORIES.includes(c) || (c !== "" && cleanType(c) === c);
 }
+
+/** Bios are up to 150 characters, like other apps. Emoji count as one and a line break as one. */
+export const BIO_MAX = 150;
+export const bioLen = (s: string) => Array.from(s.replace(/\r\n?/g, "\n")).length;
