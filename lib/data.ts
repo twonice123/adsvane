@@ -20,6 +20,8 @@ export type Business = {
   logo_url: string | null;
   cover_url: string | null;
   cover_focus: string | null;
+  /** page colors the business picked (lib/theme.ts); null = Goozio look */
+  theme?: unknown;
   logo_focus: string | null;
   contact_email: string | null;
   lat: number | null;

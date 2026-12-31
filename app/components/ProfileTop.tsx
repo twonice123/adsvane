@@ -3,6 +3,7 @@ import { siteUrl, whereText, type Business } from "@/lib/data";
 import ProfileButtons from "./ProfileButtons";
 import BioMore from "./BioMore";
 import { profileTabs } from "./tabIcons";
+import { cleanTheme, pageCss, themeVars } from "@/lib/theme";
 
 // The top of a business profile, centered like the personal page: picture (with
 // stories), name, category, numbers card, bio, website and address, then the buttons.
@@ -37,8 +38,10 @@ export default async function ProfileTop({
   const site = biz.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
   const reviewLabel = reviewCount === 1 ? "Review" : "Reviews";
+  const theme = cleanTheme(biz.theme);
   return (
-    <div className="mp mp-biz">
+    <div className={`mp mp-biz${theme ? " themed" : ""}`} style={theme ? themeVars(theme) : undefined}>
+      {theme && <style>{pageCss(theme)}</style>}
       <div className="mp-glow" aria-hidden="true" />
       <div className="mp-pic">{picture}</div>
       <h1 className="mp-name">

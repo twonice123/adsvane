@@ -172,6 +172,11 @@ export default function ProfileButtons({
       {open === "edit" && (
         <Sheet title="Edit profile" onClose={close}>
           <PhotoSection p={info} />
+          <a className="ef-colors" href={`/dashboard/${info.id}/colors`}>
+            <span className="ef-colors-dot" aria-hidden="true" />
+            <span><b>Page colors</b><small>Choose the colors of your page</small></span>
+            <span aria-hidden="true">›</span>
+          </a>
           <EditForm p={info} onDone={close} />
         </Sheet>
       )}
