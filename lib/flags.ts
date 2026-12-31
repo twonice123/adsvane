@@ -12,4 +12,4 @@ export const VIEWS_OWNER = false;
 
 // Live video (Go Live, watching lives, "Live now" in Explore). Off until the owner says yes and the
 // video service (Cloudflare Stream) is connected: env CF_ACCOUNT_ID + CF_STREAM_TOKEN on Vercel.
-export const LIVE_ON = false;
+export const LIVE_ON = true;
