@@ -1975,3 +1975,13 @@ body:has(.bnav-off) main{padding-bottom:0!important}
 .npw-tag-lbl{display:flex;flex-direction:column;min-width:0}
 .npw-tag-lbl b{font:600 15px Inter,system-ui,sans-serif}
 .npw-tag-lbl small{font-size:12.5px;color:#8e879b;margin-top:1px}
+
+/* Settings: tap-to-change detail rows (Personal / Business details) */
+.ed-row{cursor:pointer}
+.ed-val{color:var(--ink-3);font-size:14px;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.ed-val.empty{color:#a067d6;font-weight:600}
+.ed-msg{margin:0;padding:0 16px 12px;font-size:13px}
+.sp-foot{font-size:13px;color:var(--ink-3);margin:10px 6px 0;line-height:1.45}
+.ed-row .sp-txt{flex:none}
+.ed-row .sp-txt b{white-space:nowrap}
+.ed-row .ed-val{flex:1;max-width:none;min-width:0}
