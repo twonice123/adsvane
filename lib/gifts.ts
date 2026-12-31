@@ -6,7 +6,11 @@
 // "fly" crosses the screen, "walk" walks in from the side, "pop" grows big in the middle.
 // Gifts without one only show in the small banner.
 export type Motion = "fly" | "walk" | "pop";
-export type Gift = { id: string; name: string; icon: string; coins: number; motion?: Motion; img?: string }
+// fx: a full special effect (app/live/GiftFx.tsx) instead of a simple motion.
+// drive: the car races across with a vroom. spray: bills spray onto the host.
+// mansion: the doors open onto the living room. bouquet: the bouquet opens to a big heart.
+export type Fx = "drive" | "spray" | "mansion" | "bouquet";
+export type Gift = { id: string; name: string; icon: string; coins: number; motion?: Motion; fx?: Fx; img?: string }
 // img: our own drawing in /public/gifts, used instead of the emoji.;
 
 export const GIFTS: Gift[] = [
@@ -16,12 +20,12 @@ export const GIFTS: Gift[] = [
   { id: "clap", name: "Applause", icon: "👏", coins: 200 },
   { id: "coffee", name: "Coffee", icon: "☕", coins: 300 },
   { id: "sparkle", name: "Sparkle", icon: "✨", coins: 400 },
-  { id: "bouquet", name: "Bouquet", icon: "💐", img: "/gifts/bouquet.svg", coins: 500, motion: "pop" },
+  { id: "bouquet", name: "Bouquet", icon: "💐", img: "/gifts/bouquet.svg", coins: 500, fx: "bouquet" },
   { id: "star", name: "Superstar", icon: "🌟", coins: 600, motion: "pop" },
   { id: "rainbow", name: "Rainbow", icon: "🌈", coins: 700, motion: "pop" },
   { id: "cat", name: "Cat", icon: "🐱", coins: 800, motion: "walk" },
   { id: "puppy", name: "Puppy", icon: "🐶", coins: 900, motion: "walk" },
-  { id: "money", name: "Money packet", icon: "💰", img: "/gifts/money.svg", coins: 1000, motion: "pop" },
+  { id: "money", name: "Money packet", icon: "💰", img: "/gifts/money.svg", coins: 1000, fx: "spray" },
   { id: "gem", name: "Gem", icon: "💎", coins: 1000, motion: "pop" },
   { id: "butterfly", name: "Butterfly", icon: "🦋", coins: 1200, motion: "fly" },
   { id: "trophy", name: "Trophy", icon: "🏆", coins: 1500, motion: "pop" },
@@ -31,12 +35,12 @@ export const GIFTS: Gift[] = [
   { id: "unicorn", name: "Unicorn", icon: "🦄", coins: 3000, motion: "walk" },
   { id: "plane", name: "Airplane", icon: "✈️", coins: 4000, motion: "fly" },
   { id: "rocket", name: "Rocket", icon: "🚀", coins: 5000, motion: "fly" },
-  { id: "car", name: "Sports car", icon: "🏎️", coins: 6000, motion: "walk" },
-  { id: "supercar", name: "Supercar", icon: "🚗", img: "/gifts/supercar.svg", coins: 8000, motion: "walk" },
+  { id: "car", name: "Sports car", icon: "🏎️", coins: 6000, fx: "drive" },
+  { id: "supercar", name: "Supercar", icon: "🚗", img: "/gifts/supercar.svg", coins: 8000, fx: "drive" },
   { id: "dragon", name: "Dragon", icon: "🐉", coins: 7500, motion: "fly" },
   { id: "castle", name: "Castle", icon: "🏰", coins: 10000, motion: "pop" },
   { id: "yacht", name: "Yacht", icon: "🛥️", coins: 15000, motion: "walk" },
-  { id: "mansion", name: "Mansion", icon: "🏠", img: "/gifts/mansion.svg", coins: 20000, motion: "pop" },
+  { id: "mansion", name: "Mansion", icon: "🏠", img: "/gifts/mansion.svg", coins: 20000, fx: "mansion" },
 ];
 
 // What one coin is worth in US dollars.

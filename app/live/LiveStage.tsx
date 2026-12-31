@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Coin from "./Coin";
 import GiftIcon from "./GiftIcon";
+import GiftFx from "./GiftFx";
 import { coinText } from "@/lib/gifts";
 import { COMMENT_MAX, clock, short, type LiveComment } from "@/lib/live";
 import type { Gift } from "@/lib/gifts";
@@ -101,6 +102,7 @@ export default function LiveStage({
   onCommentTap,
   onGift,
   gifts = [],
+  sound,
   children,
 }: {
   host: boolean;
@@ -125,6 +127,7 @@ export default function LiveStage({
   onCommentTap?: (c: LiveComment) => void;
   onGift?: () => void;
   gifts?: SentGift[];
+  sound?: boolean;
   children?: ReactNode;
 }) {
   const [text, setText] = useState("");
@@ -181,7 +184,9 @@ export default function LiveStage({
       {note && <div className="lv-note">{note}</div>}
 
       {gifts.slice(-1).map((g) =>
-        g.gift.motion ? (
+        g.gift.fx ? (
+          <GiftFx key={"fx" + g.key} gift={g.gift} sound={sound} />
+        ) : g.gift.motion ? (
           <div key={"m" + g.key} className={"lv-motion lv-" + g.gift.motion} aria-hidden="true">
             <GiftIcon gift={g.gift} />
           </div>

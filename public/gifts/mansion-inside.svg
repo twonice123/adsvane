@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7ea"/><stop offset="1" stop-color="#f1dfc4"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d2ad"/><stop offset="1" stop-color="#b98d57"/></linearGradient>
+    <linearGradient id="sofa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6ce0"/><stop offset="1" stop-color="#5a3fb0"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".2" r=".6"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="300" height="300" fill="url(#wall)"/>
+  <rect y="200" width="300" height="100" fill="url(#floor)"/>
+  <g stroke="#a67a45" stroke-opacity=".35"><path d="M0 230h300M0 262h300M60 200l-30 100M150 200v100M240 200l30 100"/></g>
+  <rect x="30" y="50" width="80" height="120" rx="40" fill="url(#sky)" stroke="#d4b27a" stroke-width="5"/>
+  <rect x="190" y="50" width="80" height="120" rx="40" fill="url(#sky)" stroke="#d4b27a" stroke-width="5"/>
+  <path d="M70 50v120M230 50v120M30 110h80M190 110h80" stroke="#d4b27a" stroke-width="3"/>
+  <rect width="300" height="300" fill="url(#glow)"/>
+  <g transform="translate(150 0)"><path d="M0 0v30" stroke="#c9a24a" stroke-width="2"/><path d="M-28 40q28 22 56 0l-6 10q-22 14-44 0z" fill="#e8c35a"/><g fill="#fff8d8"><circle cx="-26" cy="44" r="4"/><circle cx="-9" cy="50" r="4"/><circle cx="9" cy="50" r="4"/><circle cx="26" cy="44" r="4"/></g><circle cx="0" cy="34" r="6" fill="#e8c35a"/></g>
+  <ellipse cx="150" cy="268" rx="120" ry="22" fill="#c23b5a" opacity=".85"/>
+  <ellipse cx="150" cy="268" rx="100" ry="15" fill="none" stroke="#f3c06b" stroke-width="3"/>
+  <rect x="60" y="178" width="180" height="44" rx="14" fill="url(#sofa)"/>
+  <rect x="70" y="150" width="160" height="40" rx="16" fill="#7a58d0"/>
+  <rect x="48" y="166" width="28" height="56" rx="12" fill="#6a49c4"/><rect x="224" y="166" width="28" height="56" rx="12" fill="#6a49c4"/>
+  <rect x="92" y="160" width="34" height="26" rx="8" fill="#ffd166"/><rect x="174" y="160" width="34" height="26" rx="8" fill="#ff8fb1"/>
+  <g fill="#3a2a17"><rect x="70" y="222" width="6" height="12"/><rect x="224" y="222" width="6" height="12"/></g>
+  <ellipse cx="150" cy="252" rx="44" ry="9" fill="#fff" opacity=".9"/><rect x="146" y="252" width="8" height="16" fill="#d4b27a"/>
+  <path d="M140 246q10-14 20 0" fill="#ff5a6e"/><circle cx="150" cy="240" r="5" fill="#e0162f"/>
+  <g><rect x="12" y="176" width="22" height="30" rx="4" fill="#d4b27a"/><circle cx="23" cy="160" r="20" fill="#3fae5a"/><circle cx="14" cy="150" r="12" fill="#5fd17a"/></g>
+  <g><rect x="266" y="176" width="22" height="30" rx="4" fill="#d4b27a"/><circle cx="277" cy="160" r="20" fill="#3fae5a"/><circle cx="286" cy="150" r="12" fill="#5fd17a"/></g>
+</svg>

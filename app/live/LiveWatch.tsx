@@ -145,6 +145,7 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
   return (
     <LiveStage
       host={false}
+      sound={!muted}
       video={video}
       hostName={live.host_name}
       hostPic={live.host_pic}
