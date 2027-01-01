@@ -10,14 +10,15 @@ import MediaEditor from "./MediaEditor";
 import CameraCapture from "./CameraCapture";
 import { LIVE_ON } from "@/lib/flags";
 import { compressVideo, shrinkPhoto } from "@/lib/media";
+import { MAX_VIDEO_SECONDS, runEngine } from "@/lib/videoEngine";
 import { uploadFile } from "@/lib/upload";
 import NewPost, { type ShareTo } from "./NewPost";
 import { EMPTY_DETAILS, deleteDraft, draftFiles, listDrafts, saveDraft, type Draft, type PostDetails } from "@/lib/drafts";
 
-const MAX_SECONDS = 15;
+const MAX_SECONDS = MAX_VIDEO_SECONDS;
 const MAX_VIDEO_MB = 50;
 // What we keep after making it smaller.
-const MAX_STORED_MB = 25;
+const MAX_STORED_MB = 50;
 const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
 
 // How long a video is, and a still picture from its first moment.
@@ -230,7 +231,9 @@ export default function PhotoUpload({
         out.push(f);
         continue;
       }
-      const r = await compressVideo(f, (pct) => setStage(`Making your video smaller… ${pct}%`));
+      const prog = (pct: number) => setStage(`Making your video smaller… ${pct}%`);
+      const fast = await runEngine({ file: f, onProgress: prog });
+      const r = fast ? { file: fast, changed: fast !== f } : await compressVideo(f, prog, MAX_SECONDS);
       setStage("");
       if (r.changed) edited.current.add(r.file);
       out.push(r.file);
@@ -246,13 +249,13 @@ export default function PhotoUpload({
     for (const f of picked) {
       if (!f.type.startsWith("video/")) continue;
       const i = await inspectVideo(f);
-      // Videos made in our editor are already cut to 15 seconds (their length can read as unknown).
+      // Videos made in our editor are already 3 minutes or less (their length can read as unknown).
       if (edited.current.has(f)) {
         info.set(f, i);
         continue;
       }
       if (!(i.seconds <= MAX_SECONDS + 0.5)) {
-        setState({ error: Number.isFinite(i.seconds) ? `Videos can be up to ${MAX_SECONDS} seconds. That one is ${Math.round(i.seconds)} seconds. Trim it on your phone and try again.` : "We couldn't read that video. Please try an MP4 or MOV video." });
+        setState({ error: Number.isFinite(i.seconds) ? `Videos can be up to ${MAX_SECONDS / 60} minutes. That one is ${Math.round(i.seconds / 60)} minutes. Post it on its own to cut it, or pick a shorter one.` : "We couldn't read that video. Please try an MP4 or MOV video." });
         setBusy(false);
         return;
       }
@@ -357,7 +360,7 @@ export default function PhotoUpload({
           drafts={drafts.length}
           onDrafts={() => setShowDrafts(true)}
           onShot={(f) => {
-            // Videos recorded here are already 15 seconds or less.
+            // Videos recorded here are already 3 minutes or less.
             edited.current.add(f);
             setEditing(f);
             go("edit");

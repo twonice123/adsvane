@@ -236,7 +236,7 @@ export const ARTICLES: Article[] = [
           "Edit your post: add text, stickers, a sound or a filter.",
           "Write a caption and add hashtags if you like, then share.",
         ] },
-        { list: ["Videos in posts can be up to 15 seconds.", "Photos and videos are resized automatically so they load quickly."] },
+        { list: ["Videos in posts can be up to 3 minutes. Longer videos can be cut in the editor.", "Photos and videos are resized automatically so they load quickly."] },
       ] },
       { id: "camera", h: "Camera access", body: [
         { p: "Goozio needs your permission to use the camera. If you blocked it, allow camera access for goozio.com in your browser or phone settings, then tap **Try again**." },

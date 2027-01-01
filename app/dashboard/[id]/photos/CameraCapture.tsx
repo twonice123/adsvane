@@ -13,7 +13,8 @@ import { FILTERS, GROUPS, FxRenderer, engineReady, fxById, fxPreview, loadEngine
 // a photo, hold it for a video.
 // What you see is drawn on a canvas, so the filter is in the saved photo or video too.
 // Filter previews show Goozio's model photo, never the member's own face.
-const MAX_SECONDS = 15;
+const MAX_SECONDS = 180; // same as the longest post
+const mss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 export default function CameraCapture({
   onShot,
@@ -234,7 +235,7 @@ export default function CameraCapture({
   }
 
   // Shutter: a quick tap takes a photo, pressing and holding records a video until you let go
-  // (up to 15 seconds). With the 3-second timer on, a tap counts down and then records
+  // (up to 3 minutes). With the 3-second timer on, a tap counts down and then records
   // hands-free; tap again to stop.
   const press = useRef<{ t: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
   function countdownThenRecord() {
@@ -319,7 +320,7 @@ export default function CameraCapture({
         )}
         {recording && (
           <span className="gz-chip">
-            <span className="gz-dot" />0:{String(Math.floor(secs)).padStart(2, "0")} / 0:{MAX_SECONDS}
+            <span className="gz-dot" />{mss(secs)} / {mss(MAX_SECONDS)}
           </span>
         )}
       </div>

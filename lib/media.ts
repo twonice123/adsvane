@@ -11,6 +11,8 @@ export const VIDEO_BITRATE = 5_000_000; // sharp 1080p; 15 s is about 9 MB
 export const AUDIO_BITRATE = 128_000;
 export const SOUND_SECONDS = 30;
 
+import { OUT_AUDIO_BITRATE, OUT_VIDEO_BITRATE, outSize } from "./videoEngine";
+
 const jpeg = (c: HTMLCanvasElement, q: number) => new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", q));
 
 // Photos for posts: 1080 wide, kept whole from tall phone shape (9:16) to wide (1.91:1); only shapes beyond that are trimmed from the middle.
@@ -65,7 +67,7 @@ export function recorderType() {
   return opts.find((m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m)) || "";
 }
 
-// Re-record a video at Instagram's size and a smaller bitrate. Plays it once (up to 15 s).
+// Older way (phones without the fast engine): re-record at posting size by playing the video once, in real time.
 // Returns the original file if this phone can't do it or the result isn't smaller.
 export async function compressVideo(file: File, onProgress?: (pct: number) => void, maxSeconds = 15): Promise<{ file: File; changed: boolean }> {
   const mime = recorderType();
@@ -103,7 +105,7 @@ export async function compressVideo(file: File, onProgress?: (pct: number) => vo
       cleanup();
       return { file, changed: false };
     }
-    const { W, H } = videoSize(v.videoWidth, v.videoHeight);
+    const { W, H } = outSize(v.videoWidth, v.videoHeight);
     const seconds = Math.min(maxSeconds, v.duration || maxSeconds);
     const dest = ac.createMediaStreamDestination();
     ac.createMediaElementSource(v).connect(dest);
@@ -112,7 +114,7 @@ export async function compressVideo(file: File, onProgress?: (pct: number) => vo
     c.height = H;
     const ctx = c.getContext("2d")!;
     const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VIDEO_BITRATE, audioBitsPerSecond: AUDIO_BITRATE });
+    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: OUT_VIDEO_BITRATE, audioBitsPerSecond: OUT_AUDIO_BITRATE });
     const chunks: Blob[] = [];
     mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const done = new Promise<void>((res) => (mr.onstop = () => res()));
