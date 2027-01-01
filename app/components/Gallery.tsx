@@ -468,7 +468,11 @@ export default function Gallery({
                   }}
                   onClick={(e) => {
                     if (isVideo(src) || (e.target as Element).closest("button")) return;
-                    if (photoTap.tap(e, p.id, () => p.social && !p.liked && flip("like"))) {
+                    if (photoTap.tap(e, p.id, () => {
+                      if (!p.social) return false;
+                      flip("like");
+                      return !p.liked;
+                    })) {
                       if (tapT.current) clearTimeout(tapT.current);
                       tapT.current = null;
                       return;
@@ -483,7 +487,11 @@ export default function Gallery({
                   }}
                 >
                   {isVideo(src) ? (
-                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} onDoubleTap={() => p.social && !p.liked && flip("like")} />
+                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} onDoubleTap={() => {
+                      if (!p.social) return false;
+                      flip("like");
+                      return !p.liked;
+                    }} />
                   ) : (
                     <img key={src} src={src} alt={p.text || `${p.biz.name} photo`} loading={Math.abs(i - open) < 3 ? "eager" : "lazy"} />
                   )}

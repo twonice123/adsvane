@@ -19,27 +19,28 @@ export function TapHearts({ hearts }: { hearts: { id: number; x: number; y: numb
 }
 
 // Two quick taps: a heart pops up where the finger was, and the post is liked.
-export function useDoubleTap(onDouble?: () => void) {
+export function useDoubleTap(onDouble?: () => boolean | void) {
   const last = useRef(0);
   const [hearts, setHearts] = useState<{ id: number; x: number; y: number; r: number; of?: string }[]>([]);
-  function tap(e: React.MouseEvent, of?: string, then?: () => void) {
+  function tap(e: React.MouseEvent, of?: string, then?: () => boolean | void) {
     const now = Date.now();
     if (now - last.current > 320) {
       last.current = now;
       return false;
     }
     last.current = now;
+    // The heart pops only when the tap adds a like (a second double tap takes it away).
+    if ((then || onDouble)?.() === false) return true;
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const h = { id: now, x: e.clientX - box.left, y: e.clientY - box.top, r: Math.round(Math.random() * 30 - 15), of };
     setHearts((a) => [...a, h]);
     setTimeout(() => setHearts((a) => a.filter((x) => x.id !== h.id)), 900);
-    (then || onDouble)?.();
     return true;
   }
   return { tap, hearts };
 }
 
-export default function PostVideo({ src, poster, label, active = true, onTap, onDoubleTap }: { src: string; poster?: string; label: string; active?: boolean; onTap?: () => void; onDoubleTap?: () => void }) {
+export default function PostVideo({ src, poster, label, active = true, onTap, onDoubleTap }: { src: string; poster?: string; label: string; active?: boolean; onTap?: () => void; onDoubleTap?: () => boolean | void }) {
   const dbl = useDoubleTap(onDoubleTap);
   const v = useRef<HTMLVideoElement>(null);
   const tap = useRef<ReturnType<typeof setTimeout> | null>(null);
