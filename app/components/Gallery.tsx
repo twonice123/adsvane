@@ -9,6 +9,7 @@ import { isVideo } from "@/lib/posts";
 import { useBackClose } from "@/lib/useBackClose";
 import PostVideo from "./PostVideo";
 import { soundLabel, pickSound } from "@/lib/useSound";
+import SoundDisc from "./SoundDisc";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, deletePhoto, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
@@ -28,7 +29,7 @@ export type Post = {
   /** a website the post links to */
   link?: string | null;
   /** the song a video was made with (none: its own sound) */
-  sound?: { id: string | null; title: string | null } | null;
+  sound?: { id: string | null; title: string | null; pic?: string | null } | null;
   /** posted as "Only me": only the business can see it */
   onlyMe?: boolean;
   canComment?: boolean;
@@ -555,8 +556,8 @@ export default function Gallery({
                 )}
                 {isVideo(src) && (
                   <button type="button" className="pv-sound" onClick={() => pickSound({ ...p, url: src }, (h) => location.assign(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V5.5l11-2.5v11.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V6.9L9 8.6z" /></svg>
-                    <span>{soundLabel(p)}</span>
+                    <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={here} small />
+                    <span className="snd-t">{soundLabel(p)}</span>
                     <b>Use sound</b>
                   </button>
                 )}

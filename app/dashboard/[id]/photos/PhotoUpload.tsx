@@ -120,7 +120,7 @@ export default function PhotoUpload({
   const setShowDrafts = (v: boolean) => (v ? go("drafts") : setTrail((t) => (t[t.length - 1] === "drafts" ? t.slice(0, -1) : t)));
   // One photo or video opens the editor first (text, stickers, music, voice, captions).
   const [editing, setEditing] = useState<File | null>(null);
-  const soundOf = useRef(new WeakMap<File, { id?: string; title: string }>());
+  const soundOf = useRef(new WeakMap<File, { id?: string; title: string; pic?: string }>());
   const edited = useRef(new WeakSet<File>());
   // Posts start at the in-app camera (record or take a photo), with a gallery button.
   const cam = top === "cam";
@@ -335,6 +335,7 @@ export default function PhotoUpload({
         const snd = soundOf.current.get(f);
         if (snd?.id) b.set("sound_id", snd.id);
         if (snd?.title) b.set("sound_title", snd.title);
+        if (snd?.pic) b.set("sound_pic", snd.pic);
         r = await addVideo(b);
         if (!firstId && r.id) firstId = r.id;
       } catch (e) {

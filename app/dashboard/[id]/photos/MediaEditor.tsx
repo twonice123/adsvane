@@ -10,7 +10,7 @@ import { EMOJI_GROUPS, PROMO_GROUPS } from "./stickers";
 import ReportSheet from "@/app/components/ReportSheet";
 import { useBackClose } from "@/lib/useBackClose";
 import { pendingSound } from "@/lib/useSound";
-import { MAX_VIDEO_SECONDS, OUT_AUDIO_BITRATE, OUT_VIDEO_BITRATE, outSize, runEngine } from "@/lib/videoEngine";
+import { MAX_VIDEO_SECONDS, OUT_AUDIO_BITRATE, OUT_VIDEO_BITRATE, outSize, runEngine, songCover } from "@/lib/videoEngine";
 
 // Instagram-style editor that opens after picking one photo or video:
 // Audio, Text, Voice-over, Captions and Stickers. On "Next" everything is drawn into
@@ -48,7 +48,7 @@ const FULL: Crop = { x: 0, y: 0, w: 1, h: 1 };
 const newText = (): Item => ({ id: crypto.randomUUID(), kind: "text", text: "", x: 0.5, y: 0.45, size: 0.075, color: "#ffffff", font: "classic", effect: "soft", anim: "none", bg: "", align: "center" });
 
 
-type Sound = { id: string; title: string; added_name: string | null; url: string; uses: number };
+type Sound = { id: string; title: string; added_name: string | null; url: string; uses: number; pic_url?: string | null };
 
 const media = (src: string, video: boolean) => {
   const el = document.createElement(video ? "video" : "audio") as HTMLMediaElement;
@@ -86,7 +86,7 @@ const AlignIcon = ({ a }: { a: Item["align"] }) => (
   </svg>
 );
 
-export default function MediaEditor({ file, businessId, hidden = false, onCancel, onDone }: { file: File; businessId?: string; hidden?: boolean; onCancel: () => void; onDone: (f: File, edited: boolean, sound?: { id?: string; title: string }) => void }) {
+export default function MediaEditor({ file, businessId, hidden = false, onCancel, onDone }: { file: File; businessId?: string; hidden?: boolean; onCancel: () => void; onDone: (f: File, edited: boolean, sound?: { id?: string; title: string; pic?: string }) => void }) {
   const isVideo = file.type.startsWith("video/");
   const [url] = useState(() => URL.createObjectURL(file));
   const [items, setItems] = useState<Item[]>([]);
@@ -97,13 +97,13 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const [hsv, setHsv] = useState({ h: 0, s: 0, v: 1 });
   const [picking, setPicking] = useState(false);
   const [stickTab, setStickTab] = useState("beauty");
-  const [music, setMusic] = useState<{ url: string; name: string; soundId?: string; local?: boolean } | null>(null);
+  const [music, setMusic] = useState<{ url: string; name: string; soundId?: string; local?: boolean; pic?: string } | null>(null);
   // The shared sound library.
   const [sounds, setSounds] = useState<Sound[] | null>(null);
   const [reportSound, setReportSound] = useState<Sound | null>(null);
   const [q, setQ] = useState("");
   const [hear, setHear] = useState("");
-  const [adding, setAdding] = useState<{ file: File; title: string; share: boolean; rights: boolean; buf: AudioBuffer | null; start: number } | null>(null);
+  const [adding, setAdding] = useState<{ file: File; title: string; share: boolean; rights: boolean; buf: AudioBuffer | null; start: number; cover?: Blob | null } | null>(null);
   const [saving, setSaving] = useState(false);
   const preview = useRef<HTMLAudioElement | null>(null);
   const [musicVol, setMusicVol] = useState(0.8);
@@ -128,7 +128,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   useEffect(() => {
     const s = pendingSound();
     if (!s) return;
-    setMusic({ url: s.url, name: s.name, soundId: s.soundId });
+    setMusic({ url: s.url, name: s.name, soundId: s.soundId, pic: s.pic });
     if (isVideo) setOrigOn(false);
   }, [isVideo]);
   const [look, setLook] = useState("");
@@ -335,7 +335,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     let stop = false;
     const t = setTimeout(async () => {
       const sb = browserClient();
-      let qb = sb.from("sounds").select("id,title,added_name,url,uses").order("uses", { ascending: false }).order("created_at", { ascending: false }).limit(40);
+      let qb = sb.from("sounds").select("id,title,added_name,url,uses,pic_url").order("uses", { ascending: false }).order("created_at", { ascending: false }).limit(40);
       const term = q.trim().replace(/[%_,()]/g, " ");
       if (term) qb = qb.ilike("title", `%${term}%`);
       const { data } = await qb;
@@ -363,7 +363,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     preview.current?.pause();
     setHear("");
     if (music?.local) URL.revokeObjectURL(music.url);
-    setMusic({ url: s.url, name: s.title, soundId: s.id });
+    setMusic({ url: s.url, name: s.title, soundId: s.id, pic: s.pic_url || undefined });
   }
   const partUrl = useRef("");
   function playPart(f: File, start: number) {
@@ -410,8 +410,18 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       setSaving(false);
       return setErr("We couldn't read that song. Try an MP3 or M4A file.");
     }
+    // Save the song's cover picture (from the file) so the sound disc can show it.
+    let pic: string | undefined;
+    if (adding.cover && businessId) {
+      try {
+        const sb = browserClient();
+        const cp = `${businessId}/sound-${crypto.randomUUID()}.jpg`;
+        const up = await sb.storage.from("business-photos").upload(cp, adding.cover, { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (!up.error) pic = sb.storage.from("business-photos").getPublicUrl(cp).data.publicUrl;
+      } catch {}
+    }
     if (!adding.share) {
-      setMusic({ url: URL.createObjectURL(clip), name: title, local: true });
+      setMusic({ url: URL.createObjectURL(clip), name: title, local: true, pic });
       setSaving(false);
       return setAdding(null);
     }
@@ -426,10 +436,10 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       const url = sb.storage.from("sounds").getPublicUrl(path).data.publicUrl;
       let who: string | null = null;
       if (businessId) who = ((await sb.from("businesses").select("name").eq("id", businessId).maybeSingle()).data as { name?: string } | null)?.name || null;
-      const { error } = await sb.from("sounds").insert({ id, title, path, url, added_by: u.user.id, added_name: who, seconds: Math.round(Math.min(SOUND_SECONDS, adding.buf.duration - adding.start)) });
+      const { error } = await sb.from("sounds").insert({ id, title, path, url, added_by: u.user.id, added_name: who, pic_url: pic || null, seconds: Math.round(Math.min(SOUND_SECONDS, adding.buf.duration - adding.start)) });
       if (error) throw error;
-      setMusic({ url, name: title, soundId: id });
-      setSounds((xs) => [{ id, title, added_name: who, url, uses: 0 }, ...(xs || [])]);
+      setMusic({ url, name: title, soundId: id, pic });
+      setSounds((xs) => [{ id, title, added_name: who, url, uses: 0, pic_url: pic || null }, ...(xs || [])]);
       setAdding(null);
     } catch {
       setErr("We couldn't add that sound. Please check your connection and try again.");
@@ -881,7 +891,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn) || trimmed || cropped || !!look;
   const needsVideo = isVideo || !!music || !!voice || items.some(moves);
 
-  const soundMeta = () => (music ? { id: music.soundId, title: music.name } : undefined);
+  const soundMeta = () => (music ? { id: music.soundId, title: music.name, pic: music.pic } : undefined);
   async function finish() {
     setSel(null);
     if (!edited) {
@@ -1382,6 +1392,8 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
               setErr("");
               const title = f.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ").slice(0, 80);
               setAdding({ file: f, title, share: true, rights: false, buf: null, start: 0 });
+              // The song's own cover picture, if the file has one, for the sound disc.
+              songCover(f).then((cover) => setAdding((a) => (a && a.file === f ? { ...a, cover } : a)));
               readSong(f)
                 .then((buf) => setAdding((a) => (a && a.file === f ? { ...a, buf } : a)))
                 .catch(() => {

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Post } from "@/app/components/Gallery";
 import PostVideo from "@/app/components/PostVideo";
 import { soundLabel, pickSound } from "@/lib/useSound";
+import SoundDisc from "@/app/components/SoundDisc";
 import { ago } from "@/lib/time";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, loadComments, noteShare, toggle, type Comment } from "@/app/post-actions";
@@ -185,9 +186,12 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 })()}
               </a>
             )}
+            <button type="button" className="clip-disc" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+              <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={i === at} />
+            </button>
             <button type="button" className="clip-sound" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V5.5l11-2.5v11.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V6.9L9 8.6z" /></svg>
-              <span>{soundLabel(p)}</span>
+              <span className="clip-note-ic">♫</span>
+              <span className="snd-t">{soundLabel(p)}</span>
               <b>Use sound</b>
             </button>
             {i === at && note && <p className="clip-note" role="status">{note}</p>}

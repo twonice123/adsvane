@@ -172,3 +172,26 @@ export async function runEngine(job: EngineJob): Promise<File | null> {
     input.dispose?.();
   }
 }
+
+// The cover picture saved inside a song file (MP3 or M4A), made small (300 x 300 JPEG). Null if none.
+export async function songCover(file: File): Promise<Blob | null> {
+  try {
+    const M = await mb();
+    const input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+    const tags = await input.getMetadataTags();
+    input.dispose?.();
+    const imgs = tags.images || [];
+    const im = imgs.find((i) => i.kind === "coverFront") || imgs[0];
+    if (!im?.data?.length) return null;
+    const bmp = await createImageBitmap(new Blob([im.data.slice()], { type: im.mimeType || "image/jpeg" }));
+    const s = 300;
+    const c = document.createElement("canvas");
+    c.width = c.height = s;
+    const k = Math.max(s / bmp.width, s / bmp.height);
+    c.getContext("2d")!.drawImage(bmp, (s - bmp.width * k) / 2, (s - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
+    bmp.close();
+    return await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.85));
+  } catch {
+    return null;
+  }
+}
