@@ -7,7 +7,7 @@ import { ago } from "@/lib/time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideo } from "@/lib/posts";
 import { useBackClose } from "@/lib/useBackClose";
-import PostVideo from "./PostVideo";
+import PostVideo, { TapHearts, useDoubleTap } from "./PostVideo";
 import { soundLabel, pickSound } from "@/lib/useSound";
 import SoundDisc from "./SoundDisc";
 import { noteClick } from "@/app/explore/actions";
@@ -141,6 +141,7 @@ export default function Gallery({
   };
   const [viewers, setViewers] = useState<Viewer[] | null>(null);
   const tapT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const photoTap = useDoubleTap();
   // Stay on the post until their page is ready, then it slides in (no jump back to the grid).
   const toProfile = (p: Post) => {
     noteClick(p.biz.slug).catch(() => {});
@@ -466,7 +467,13 @@ export default function Gallery({
                     if (k >= 0 && k < p.pics.length) setSl(k);
                   }}
                   onClick={(e) => {
-                    if (!explore || isVideo(src) || (e.target as Element).closest("button")) return;
+                    if (isVideo(src) || (e.target as Element).closest("button")) return;
+                    if (photoTap.tap(e, p.id, () => p.social && !p.liked && flip("like"))) {
+                      if (tapT.current) clearTimeout(tapT.current);
+                      tapT.current = null;
+                      return;
+                    }
+                    if (!explore) return;
                     // Wait a moment so a double tap (like) doesn't also open the page.
                     if (tapT.current) return;
                     tapT.current = setTimeout(() => {
@@ -474,17 +481,13 @@ export default function Gallery({
                       toProfile(p);
                     }, 260);
                   }}
-                  onDoubleClick={() => {
-                    if (tapT.current) clearTimeout(tapT.current);
-                    tapT.current = null;
-                    if (p.social && !p.liked) flip("like");
-                  }}
                 >
                   {isVideo(src) ? (
-                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} />
+                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} onDoubleTap={() => p.social && !p.liked && flip("like")} />
                   ) : (
                     <img key={src} src={src} alt={p.text || `${p.biz.name} photo`} loading={Math.abs(i - open) < 3 ? "eager" : "lazy"} />
                   )}
+                  <TapHearts hearts={photoTap.hearts.filter((h) => h.of === p.id)} />
                   {p.pics.length > 1 && (
                     <>
                       <span className="pv-n">{sl + 1}/{p.pics.length}</span>
