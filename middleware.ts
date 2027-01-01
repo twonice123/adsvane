@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { KEEP_COOKIE, keepOpts } from "@/lib/supabase/keep";
+import { DOB_ASK_EXISTING } from "@/lib/flags";
 
 // Keeps the owner's sign-in fresh and guards the dashboard.
 export async function middleware(request: NextRequest) {
@@ -86,6 +87,27 @@ export async function middleware(request: NextRequest) {
       response.cookies.getAll().forEach((c) => r.cookies.set(c));
       return r;
     }
+  }
+  // Every account needs a date of birth, and Goozio is for adults only.
+  // Under 18: the account is disabled (/disabled) and can only reach Help & support to appeal.
+  // No date of birth yet (joined before it was asked): add it once (/birthday).
+  // The gz_dob cookie (this member's id) skips the check for 12 hours once all is fine.
+  if (user && (guarded || browse || path === "/") && !path.startsWith("/support") && request.cookies.get("gz_dob")?.value !== user.id) {
+    const [{ data: dob, error: dobErr }, { data: off }] = await Promise.all([
+      supabase.from("birthdates").select("user_id").eq("user_id", user.id).maybeSingle(),
+      supabase.from("account_disabled").select("user_id").eq("user_id", user.id).is("restored_at", null).maybeSingle(),
+    ]);
+    const to = off ? "/disabled" : !dob && !dobErr && DOB_ASK_EXISTING ? "/birthday" : "";
+    if (to) {
+      const url = request.nextUrl.clone();
+      url.pathname = to;
+      url.search = "";
+      if (to === "/birthday" && path !== "/") url.searchParams.set("next", path + request.nextUrl.search);
+      const r = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => r.cookies.set(c));
+      return r;
+    }
+    if (dob) response.cookies.set("gz_dob", user.id, { path: "/", maxAge: 60 * 60 * 12, sameSite: "lax", httpOnly: true, secure: true });
   }
   // "Add your business" for an owner with one business: go straight to it, skipping a page.
   if (user && path === "/dashboard") {

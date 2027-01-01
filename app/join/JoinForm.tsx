@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useBackSteps } from "@/lib/useBackClose";
 import { createAccount } from "@/app/signup/actions";
 import { saveMemberProfile } from "./actions";
+import BirthPicker, { ConfirmBirth, type Birth } from "@/app/components/BirthPicker";
+import { MIN_AGE, ageOn, birthError, showBirth, toIso } from "@/lib/birth";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -17,6 +19,8 @@ export default function JoinForm({ next, startAt = 1 }: { next: string; startAt?
   const [show, setShow] = useState(false);
   const [name, setName] = useState("");
   const [zip, setZip] = useState("");
+  const [dob, setDob] = useState<Birth>({ m: "", d: "", y: "" });
+  const [dobAsk, setDobAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [exists, setExists] = useState(false);
@@ -28,6 +32,13 @@ export default function JoinForm({ next, startAt = 1 }: { next: string; startAt?
     setExists(false);
     if (step === 1) {
       if (!EMAIL.test(email.trim())) return setErr("Enter a valid email address.");
+      if (!dob.m || !dob.d || !dob.y) return setErr("Select your month, day and year of birth.");
+      const iso = toIso(dob.y, dob.m, dob.d);
+      if (!iso) return setErr("That date doesn't exist. Check the day and month.");
+      const bad = birthError(iso);
+      if (bad) return setErr(bad);
+      if (!dobAsk) return setDobAsk(true);
+      setDobAsk(false);
       return setStep(2);
     }
     setBusy(true);
@@ -38,7 +49,7 @@ export default function JoinForm({ next, startAt = 1 }: { next: string; startAt?
       }
       let r: Awaited<ReturnType<typeof createAccount>>;
       try {
-        r = await createAccount(email, pw, `/join?step=profile&next=${encodeURIComponent(next)}`);
+        r = await createAccount(email, pw, `/join?step=profile&next=${encodeURIComponent(next)}`, { birthDate: toIso(dob.y, dob.m, dob.d) });
       } catch {
         r = { error: "We couldn't create your account. Please try again." };
       }
@@ -89,9 +100,17 @@ export default function JoinForm({ next, startAt = 1 }: { next: string; startAt?
       <p className="sub">{heads[1]}</p>
 
       {step === 1 && (
-        <div className="fld" key="j1">
-          <label htmlFor="j-email">Email</label>
-          <input id="j-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(e) => { setErr(""); setEmail(e.target.value); }} />
+        <div key="j1">
+          <div className="fld">
+            <label htmlFor="j-email">Email</label>
+            <input id="j-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(e) => { setErr(""); setEmail(e.target.value); }} />
+          </div>
+          <div className="fld">
+            <label htmlFor="j-dob-m">Date of birth</label>
+            <BirthPicker idPrefix="j-dob" value={dob} onChange={(v) => { setErr(""); setDobAsk(false); setDob(v); }} />
+            <small className="muted">You must be at least {MIN_AGE}. Private, not shown on your profile.</small>
+          </div>
+          {dobAsk && (() => { const iso = toIso(dob.y, dob.m, dob.d); return <ConfirmBirth text={`${showBirth(iso)} (${ageOn(iso)} years old)`} onEdit={() => setDobAsk(false)} onYes={() => { setDobAsk(false); setStep(2); }} />; })()}
         </div>
       )}
       {step === 2 && (

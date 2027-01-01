@@ -28,7 +28,7 @@ const day = (t: string) => new Date(t).toLocaleDateString([], { weekday: "short"
 // One support conversation. Members get the Goozio assistant first (pick a problem, which
 // account, guided steps, "Did that help?"), then a live agent or an appeal with ID.
 // Staff (staff=true) see the member's messages and reply.
-export default function Chat({ userId, me, staff, title, back, email = "" }: { userId: string; me: string; staff: boolean; title: string; back?: string; email?: string }) {
+export default function Chat({ userId, me, staff, title, back, email = "", startTopic }: { userId: string; me: string; staff: boolean; title: string; back?: string; email?: string; startTopic?: string }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -63,7 +63,13 @@ export default function Chat({ userId, me, staff, title, back, email = "" }: { u
       setMsgs(data as Msg[]);
       if (!started.current) {
         started.current = true;
-        if (!staff && data.length === 0) setPicking(true);
+        // Opened from a screen that already knows the problem (e.g. Account disabled): start that topic.
+        const st = !staff && startTopic ? topicByTitle(startTopic) : undefined;
+        if (st) {
+          setTopic(st);
+          setAcct(email);
+          setPath([{ node: "start" }]);
+        } else if (!staff && data.length === 0) setPicking(true);
       }
     };
     load();

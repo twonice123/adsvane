@@ -3,6 +3,7 @@
 export type Topic = { title: string; icon: string; sub: string; ask: string; tip?: { text: string; href: string; link: string } };
 
 export const TOPICS: Topic[] = [
+  { title: "Account disabled", icon: "🔒", sub: "My account was disabled because of my age", ask: "Tell us why you think this is a mistake." },
   { title: "Page disabled", icon: "🚫", sub: "My page was turned off or I can't find it", ask: "Tell us your business name and what you see when you open your page." },
   { title: "Page restricted", icon: "⚠️", sub: "I can't post, comment or edit my page", ask: "What are you trying to do, and what message do you see?" },
   { title: "Forgot password", icon: "🔑", sub: "I can't remember my password", ask: "Tell us what happens when you try to reset it.", tip: { text: "You can reset it yourself in a minute.", href: "/forgot", link: "Reset password" } },

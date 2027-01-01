@@ -2684,3 +2684,17 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 /* Tapping a post shows only the post: no tap flash, no text selection, no long-press menu */
 .pvid,.pvid video,.pv-img,.pv-img img,.clip,.clip video{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
 .pvid video:focus,.pv-img:focus{outline:none}
+/* Date of birth: Month, Day, Year boxes in one row */
+.dob{display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:8px}
+.fld .dob select,.si-flow .fld .dob select{min-width:0;padding-left:12px;padding-right:6px;font-size:16px}
+.dis{text-align:center}
+.dis-ic{font-size:44px;line-height:1;margin:4px 0 10px}
+.dis .st-btns .b{width:100%;text-align:center}
+.dob-ok{display:flex;flex-direction:column;gap:6px;text-align:center;margin-top:14px;padding:16px;border-radius:18px;background:#f7f1fd;border:1.5px solid #e4d6f5}
+.dob-ok-d{font-size:20px;font-weight:700;color:#5b2d91}
+.dob-ok small{color:#6f6483}
+.dob-ok-btns{display:flex;gap:10px;margin-top:8px}
+.dob-ok-btns .b{flex:1}
+.staff-age{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;margin:8px 0}
+.staff-age small{display:block;color:#6f6483}
+.staff-age.off{border:1.5px solid #f3c2cf;background:#fff6f8}

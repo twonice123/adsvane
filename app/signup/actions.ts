@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { emailReady } from "@/lib/email";
 import { asSession, sendLoginCode } from "@/lib/login-code";
 import { siteUrl } from "@/lib/data";
+import { birthError } from "@/lib/birth";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export type AuthResult = { ok?: true; phoneError?: string; error?: string; exists?: true; confirm?: true; code?: true; wrong?: true };
@@ -16,12 +17,16 @@ async function origin() {
 }
 
 // Create a business owner's login: email, then password. Like Instagram, they're signed in right away.
-export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { firstName?: string; lastName?: string; preferredName?: string; phone?: string }): Promise<AuthResult> {
+export async function createAccount(email: string, password: string, next = "/dashboard/new", names?: { firstName?: string; lastName?: string; preferredName?: string; phone?: string; birthDate?: string }): Promise<AuthResult> {
   const e = String(email ?? "").trim().toLowerCase().slice(0, 200);
   const p = String(password ?? "");
   if (!EMAIL.test(e)) return { error: "Enter a valid email address." };
   if (p.length < 8) return { error: "Use at least 8 characters for your password." };
   if (p.length > 72) return { error: "That password is too long. Use 72 characters or fewer." };
+  // New accounts must give a date of birth, and be old enough.
+  const dob = String(names?.birthDate ?? "");
+  const badDob = birthError(dob);
+  if (badDob) return { error: badDob };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: e,
@@ -46,6 +51,8 @@ export async function createAccount(email: string, password: string, next = "/da
   const named = async () => {
     const n = String(names?.preferredName ?? names?.firstName ?? "").trim().slice(0, 60);
     if (n) await supabase.rpc("save_member_profile", { p_first_name: n, p_zip: null }).then(() => null, () => null);
+    // Date of birth: private, saved once. If this fails they're asked again when they open their page.
+    if (dob) await supabase.rpc("save_my_birth_date", { p_date: dob }).then(() => null, () => null);
     // Their own phone number goes to Personal details (Settings), where it is used to log in and for security.
     const raw = String(names?.phone ?? "").trim().slice(0, 30);
     const digits = raw.replace(/\D/g, "");

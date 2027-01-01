@@ -23,7 +23,7 @@ export const ARTICLES: Article[] = [
         ] },
       ] },
       { id: "who", h: "Who can create an account", body: [
-        { p: "You must be at least 13 years old, or the minimum age required in your country if it's higher. Use your own email address and keep your login details private." },
+        { p: "Goozio is for adults: you must be at least 18 years old, or the age of majority in your country if it's higher, and give your real date of birth. Use your own email address and keep your login details private." },
       ] },
     ],
   },
@@ -391,7 +391,7 @@ export const ARTICLES: Article[] = [
       { id: "tools", h: "Safety tools", body: [
         { list: [
           "**Report a problem:** tell us about harmful posts, pages or comments.",
-          "**Show my content to people under 18:** off by default under Security and privacy.",
+          "**Adults only:** every account gives a date of birth, and only people 18 and over can use Goozio.",
           "**Trusted contacts:** people who can help confirm it's you during account recovery.",
           "**Delegated access:** let others help with your account without sharing your password.",
         ] },

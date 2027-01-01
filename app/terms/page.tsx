@@ -13,7 +13,7 @@ export default function Terms() {
       <p>These terms are an agreement between you and {COMPANY} (&ldquo;Goozio&rdquo;, &ldquo;we&rdquo;) for using the Goozio website and apps (the &ldquo;Service&rdquo;). By creating an account or using the Service, you agree to them.</p>
 
       <h2>1. Who can use Goozio</h2>
-      <p>You must be at least 13 years old, or the minimum age required in your country if it&apos;s higher. If you are under the age of majority where you live, you confirm that a parent or guardian agrees to these terms. You can&apos;t use Goozio if we have disabled your account before, or if the law doesn&apos;t allow you to.</p>
+      <p>Goozio is for adults. You must be at least 18 years old, or the age of majority in your country if it&apos;s higher. You must give your real date of birth when you create your account. We may ask you to confirm your age, for example with an identity document, and we may suspend or close accounts that belong to someone under 18 or that gave a false date of birth. You can&apos;t use Goozio if we have disabled your account before, or if the law doesn&apos;t allow you to.</p>
 
       <h2>2. Your account</h2>
       <p>Give accurate information, use an email address you control, and keep your password and login codes private. You are responsible for what happens under your account, including actions by people you give delegated access to. Tell us right away if you think someone else is using your account. You can choose a personal account or a business account and switch to business later.</p>
