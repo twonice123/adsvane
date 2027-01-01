@@ -1,4 +1,5 @@
 "use client";
+import { firstGoodFrame } from "@/lib/videoFrame";
 import { useRouter } from "next/navigation";
 import { saveLastPick } from "@/lib/lastPick";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +23,7 @@ const MAX_VIDEO_MB = 50;
 const MAX_STORED_MB = 50;
 const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
 
-// How long a video is, and a still picture from its first moment.
+// How long a video is, and a still picture from its first moment that isn't black.
 function inspectVideo(file: File): Promise<{ seconds: number; poster: Blob | null }> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
@@ -31,25 +32,16 @@ function inspectVideo(file: File): Promise<{ seconds: number; poster: Blob | nul
     v.playsInline = true;
     v.preload = "auto";
     let seconds = NaN;
+    let over = false;
     const done = (poster: Blob | null) => {
+      if (over) return;
+      over = true;
       URL.revokeObjectURL(url);
       resolve({ seconds, poster });
     };
     v.onloadedmetadata = () => {
       seconds = v.duration;
-      v.currentTime = Math.min(0.1, (v.duration || 1) / 2);
-    };
-    v.onseeked = () => {
-      try {
-        const scale = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight));
-        const c = document.createElement("canvas");
-        c.width = Math.round(v.videoWidth * scale);
-        c.height = Math.round(v.videoHeight * scale);
-        c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
-        c.toBlob((b) => done(b), "image/jpeg", 0.82);
-      } catch {
-        done(null);
-      }
+      firstGoodFrame(v).then(done, () => done(null));
     };
     v.onerror = () => done(null);
     setTimeout(() => done(null), 15000);

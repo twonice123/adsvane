@@ -10,8 +10,9 @@ import { useBackClose } from "@/lib/useBackClose";
 import PostVideo, { TapHearts, useDoubleTap } from "./PostVideo";
 import { soundLabel, pickSound } from "@/lib/useSound";
 import SoundDisc from "./SoundDisc";
+import CoverEdit from "./CoverEdit";
 import { noteClick } from "@/app/explore/actions";
-import { addComment, deletePhoto, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
+import { addComment, deletePhoto, setCover, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
 export type Post = {
   id: string;
@@ -40,6 +41,8 @@ export type Post = {
   liked: boolean;
   saved: boolean;
   reposted: boolean;
+  /** where the picture sits in its grid tile, in percent (Edit cover) */
+  cover?: { x: number; y: number };
   /** false for the cover photo, which can't be liked or saved */
   social: boolean;
   biz: { name: string; slug: string; logo_url: string | null };
@@ -91,6 +94,9 @@ function Avatar({ name, url }: { name: string; url: string | null }) {
   return url ? <img className="pv-av" src={url} alt="" /> : <span className="pv-av">{name.slice(0, 1).toUpperCase()}</span>;
 }
 
+// Where the picture sits in its grid tile (Edit cover).
+const spot = (p: Post) => (p.cover && (p.cover.x !== 50 || p.cover.y !== 50) ? { objectPosition: `${p.cover.x}% ${p.cover.y}%` } : undefined);
+
 // A grid of photos. Tap one to open it as a post: like, repost, share, save,
 // and (for the owner) a ⋯ menu to edit the caption, hide it or delete it.
 export default function Gallery({
@@ -113,7 +119,7 @@ export default function Gallery({
   const [open, setOpen] = useState<number | null>(null);
   const [all, setAll] = useState(false);
   const [mine, setMine] = useState<Record<string, Partial<Post>>>({});
-  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views">("");
+  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views" | "cover">("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -400,12 +406,12 @@ export default function Gallery({
               onPointerCancel={() => hold.current.t && clearTimeout(hold.current.t)} aria-label={`Open post ${i + 1} of ${n}`}>
               {isVideo(p.url) ? (
                 p.posters?.[0] ? (
-                  <img src={p.posters[0]} alt={p.text || `${p.biz.name} video ${i + 1}`} loading="lazy" draggable={false} />
+                  <img src={p.posters[0]} alt={p.text || `${p.biz.name} video ${i + 1}`} loading="lazy" draggable={false} style={spot(p)} />
                 ) : (
-                  <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" aria-label={p.text || `${p.biz.name} video ${i + 1}`} />
+                  <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" aria-label={p.text || `${p.biz.name} video ${i + 1}`} style={spot(p)} />
                 )
               ) : (
-                <img src={p.url} alt={p.text || `${p.biz.name} photo ${i + 1}`} loading="lazy" draggable={false} />
+                <img src={p.url} alt={p.text || `${p.biz.name} photo ${i + 1}`} loading="lazy" draggable={false} style={spot(p)} />
               )}
               {p.hidden && <span className="galtag">Archived</span>}
               {isVideo(p.url) ? (
@@ -638,11 +644,34 @@ export default function Gallery({
             </div>
           )}
 
-          {menu && (
+          {menu === "cover" && (
+            <CoverEdit
+              key={cur.id}
+              src={cur.url}
+              video={isVideo(cur.url)}
+              start={cur.cover || { x: 50, y: 50 }}
+              onClose={() => setMenu("")}
+              onSave={async (fd) => {
+                const r = await setCover(cur.id, fd);
+                if (r.error) return r.error;
+                const x = Number(fd.get("x")), y = Number(fd.get("y"));
+                setMine((m) => ({
+                  ...m,
+                  [cur.id]: { ...m[cur.id], cover: { x, y }, ...(r.poster_url ? { posters: [r.poster_url, ...(cur.posters || []).slice(1)] } : {}) },
+                }));
+                setMenu("");
+                setOpen(null);
+                setFlash("Cover saved.");
+                router.refresh();
+              }}
+            />
+          )}
+          {menu && menu !== "cover" && (
             <div className="pv-sheet-back" onClick={(e) => e.target === e.currentTarget && setMenu("")}>
               <div className="pv-sheet" role="dialog" aria-modal="true">
                 {menu === "menu" && (
                   <>
+                    <button type="button" onClick={() => setMenu("cover")}>Edit cover</button>
                     <button type="button" onClick={() => { setDraft(cur.text || ""); setMenu("edit"); }}>Edit caption</button>
                     <button
                       type="button"
