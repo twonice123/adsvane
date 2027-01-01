@@ -59,6 +59,38 @@ export async function editPhoto(photoId: string, changes: { text?: string; hidde
   return {};
 }
 
+// Edit cover: a new still for a video (a JPEG picked in the phone) and where
+// the picture sits inside its grid tile.
+export async function setCover(photoId: string, fd: FormData): Promise<{ error?: string; poster_url?: string }> {
+  const own = await ownPhoto(photoId);
+  if (!own) return { error: "You can only change your own posts." };
+  const pct = (v: FormDataEntryValue | null) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const row: Record<string, unknown> = { cover_x: pct(fd.get("x")), cover_y: pct(fd.get("y")) };
+  const old = own.all.find((x) => x.id === own.photo.id)?.poster_url || null;
+  const still = fd.get("still");
+  let path = "";
+  if (still instanceof Blob && still.size > 0) {
+    if (still.type !== "image/jpeg" || still.size > 3 * 1024 * 1024) return { error: "Couldn't save. Please try again." };
+    path = `${own.biz.id}/cover-${crypto.randomUUID()}.jpg`;
+    const up = await own.supabase.storage.from(PHOTO_BUCKET).upload(path, still, { contentType: "image/jpeg", cacheControl: "31536000" });
+    if (up.error) return { error: "Couldn't save the cover. Please try again." };
+    row.poster_url = own.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await own.supabase.from("business_photos").update(row).eq("id", own.photo.id).eq("business_id", own.biz.id);
+  if (error) {
+    if (path) await own.supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    return { error: "Couldn't save. Please try again." };
+  }
+  // Remove the old still once the new one is saved.
+  const marker = `/storage/v1/object/public/${PHOTO_BUCKET}/`;
+  if (path && old && old.includes(marker)) {
+    const oldPath = decodeURIComponent(old.split(marker)[1]);
+    if (oldPath.startsWith(own.biz.id + "/")) await own.supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
+  }
+  refresh(own.biz);
+  return { poster_url: row.poster_url as string | undefined };
+}
+
 export async function deletePhoto(photoId: string): Promise<{ error?: string }> {
   const own = await ownPhoto(photoId);
   if (!own) return { error: "You can only delete your own photos." };
