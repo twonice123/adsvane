@@ -146,14 +146,7 @@ export default function Gallery({
     setMenu("menu");
   };
   const [viewers, setViewers] = useState<Viewer[] | null>(null);
-  const tapT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const photoTap = useDoubleTap();
-  // Stay on the post until their page is ready, then it slides in (no jump back to the grid).
-  const toProfile = (p: Post) => {
-    noteClick(p.biz.slug).catch(() => {});
-    leaving(`/b/${p.biz.slug}`);
-  };
-
   const list = photos.map((p) => ({ ...p, ...mine[p.id] }));
   const n = list.length;
   const shown = all ? list : list.slice(0, initial);
@@ -327,7 +320,9 @@ export default function Gallery({
     };
   }, [open, go, close, menu]);
 
-  async function flip(kind: "like" | "save" | "repost") {
+  // Likes the post that was tapped (by default the one on screen).
+  async function flip(kind: "like" | "save" | "repost", post: Post | null = cur) {
+    const cur = post;
     if (!cur) return;
     const key = kind === "like" ? "liked" : kind === "save" ? "saved" : "reposted";
     const on = !cur[key];
@@ -450,7 +445,7 @@ export default function Gallery({
             return (
               <article key={p.id} className="pv" data-i={i} onPointerDownCapture={() => i !== open && setOpen(i)} onFocusCapture={() => i !== open && setOpen(i)}>
                 <header className="pv-top">
-                  <Link href={`/b/${p.biz.slug}`} className="pv-who" onClick={(e) => { e.preventDefault(); leaving(`/b/${p.biz.slug}`); close(); }}>
+                  <Link href={`/b/${p.biz.slug}`} className="pv-who" onClick={(e) => { e.preventDefault(); if (explore) noteClick(p.biz.slug).catch(() => {}); leaving(`/b/${p.biz.slug}`); close(); }}>
                     <Avatar name={p.biz.name} url={p.biz.logo_url} />
                     <span className="pv-whot">
                       <b>{p.biz.name}</b>
@@ -474,28 +469,19 @@ export default function Gallery({
                   }}
                   onClick={(e) => {
                     if (isVideo(src) || (e.target as Element).closest("button")) return;
-                    if (photoTap.tap(e, p.id, () => {
+                    // A double tap likes the post and the feed stays right where it is. A single tap
+                    // does nothing: the business page opens only from the name or picture (Jan 1).
+                    photoTap.tap(e, p.id, () => {
                       if (!p.social) return false;
-                      flip("like");
+                      flip("like", p);
                       return !p.liked;
-                    })) {
-                      if (tapT.current) clearTimeout(tapT.current);
-                      tapT.current = null;
-                      return;
-                    }
-                    if (!explore) return;
-                    // Wait a moment so a double tap (like) doesn't also open the page.
-                    if (tapT.current) return;
-                    tapT.current = setTimeout(() => {
-                      tapT.current = null;
-                      toProfile(p);
-                    }, 260);
+                    });
                   }}
                 >
                   {isVideo(src) ? (
-                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onTap={explore ? () => toProfile(p) : undefined} onDoubleTap={() => {
+                    <PostVideo key={src} src={src} poster={p.posters?.[sl] || undefined} label={p.text || `${p.biz.name} video`} active={here} onDoubleTap={() => {
                       if (!p.social) return false;
-                      flip("like");
+                      flip("like", p);
                       return !p.liked;
                     }} />
                   ) : (
