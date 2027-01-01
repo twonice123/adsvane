@@ -158,7 +158,7 @@ export default function Clips({ videos }: { videos: Post[] }) {
       {list.map((p, i) => (
         <section key={p.id} className="clip" aria-label={`${p.biz.name} video`}>
           {Math.abs(i - at) <= 2 ? (
-            <PostVideo src={p.url} poster={p.posters?.[0] || undefined} label={p.text || `${p.biz.name} video`} active={i === at} />
+            <PostVideo src={p.url} poster={p.posters?.[0] || undefined} label={p.text || `${p.biz.name} video`} active={i === at} onDoubleTap={() => cur && !cur.liked && flip("like")} />
           ) : (
             p.posters?.[0] && <img className="clip-poster" src={p.posters[0]} alt="" loading="lazy" />
           )}

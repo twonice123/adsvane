@@ -6,7 +6,41 @@ import { dataSaverOn } from "@/lib/prefs";
 // Sound stays on or off for the next video too.
 let soundOn = true;
 
-export default function PostVideo({ src, poster, label, active = true, onTap }: { src: string; poster?: string; label: string; active?: boolean; onTap?: () => void }) {
+export function TapHearts({ hearts }: { hearts: { id: number; x: number; y: number; r: number }[] }) {
+  return (
+    <>
+      {hearts.map((h) => (
+        <span key={h.id} className="tap-heart" style={{ left: h.x, top: h.y, ["--r" as string]: `${h.r}deg` }} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="96" height="96"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.2 4.5 6 4.5c2.3 0 3.7 1.3 6 3.8 2.3-2.5 3.7-3.8 6-3.8 3.8 0 5.7 3.9 4 7.2C19.5 16.4 12 21 12 21z" fill="currentColor" /></svg>
+        </span>
+      ))}
+    </>
+  );
+}
+
+// Two quick taps: a heart pops up where the finger was, and the post is liked.
+export function useDoubleTap(onDouble?: () => void) {
+  const last = useRef(0);
+  const [hearts, setHearts] = useState<{ id: number; x: number; y: number; r: number; of?: string }[]>([]);
+  function tap(e: React.MouseEvent, of?: string, then?: () => void) {
+    const now = Date.now();
+    if (now - last.current > 320) {
+      last.current = now;
+      return false;
+    }
+    last.current = now;
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const h = { id: now, x: e.clientX - box.left, y: e.clientY - box.top, r: Math.round(Math.random() * 30 - 15), of };
+    setHearts((a) => [...a, h]);
+    setTimeout(() => setHearts((a) => a.filter((x) => x.id !== h.id)), 900);
+    (then || onDouble)?.();
+    return true;
+  }
+  return { tap, hearts };
+}
+
+export default function PostVideo({ src, poster, label, active = true, onTap, onDoubleTap }: { src: string; poster?: string; label: string; active?: boolean; onTap?: () => void; onDoubleTap?: () => void }) {
+  const dbl = useDoubleTap(onDoubleTap);
   const v = useRef<HTMLVideoElement>(null);
   const tap = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [muted, setMuted] = useState(!soundOn);
@@ -64,8 +98,13 @@ export default function PostVideo({ src, poster, label, active = true, onTap }: 
         preload={active ? (ds ? "metadata" : "auto") : ds ? "none" : "metadata"}
         muted={muted}
         aria-label={label}
-        onClick={() => {
+        onClick={(e) => {
           // Wait a moment so a double tap (like) doesn't also pause.
+          if (dbl.tap(e)) {
+            if (tap.current) clearTimeout(tap.current);
+            tap.current = null;
+            return;
+          }
           if (tap.current) return;
           tap.current = setTimeout(() => {
             tap.current = null;
@@ -73,11 +112,8 @@ export default function PostVideo({ src, poster, label, active = true, onTap }: 
             else toggle();
           }, 260);
         }}
-        onDoubleClick={() => {
-          if (tap.current) clearTimeout(tap.current);
-          tap.current = null;
-        }}
       />
+      <TapHearts hearts={dbl.hearts} />
       {active && (paused || hint) && (
         <span className={`pvid-big${paused ? " stay" : ""}`} aria-hidden="true">
           {paused || hint === "pause" ? (
