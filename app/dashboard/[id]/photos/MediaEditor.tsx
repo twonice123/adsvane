@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { browserClient } from "@/lib/supabase/client";
-import { AUDIO_BITRATE, SOUND_SECONDS, VIDEO_BITRATE, compressVideo, readSong, recorderType, songClip, videoSize } from "@/lib/media";
+import { SOUND_SECONDS, compressVideo, readSong, recorderType, songClip } from "@/lib/media";
 import {
   ANIMS, EFFECTS, FONTS, FONTS_URL, SWATCHES, colorsOf, cssFont, drawCaption, drawItem, effectCss, fontStr, hexToHsv, hsvToHex, moves, rgbToHex,
   type Box, type Cap, type Item,
@@ -9,15 +9,29 @@ import {
 import { EMOJI_GROUPS, PROMO_GROUPS } from "./stickers";
 import ReportSheet from "@/app/components/ReportSheet";
 import { useBackClose } from "@/lib/useBackClose";
+import { MAX_VIDEO_SECONDS, OUT_AUDIO_BITRATE, OUT_VIDEO_BITRATE, outSize, runEngine } from "@/lib/videoEngine";
 
 // Instagram-style editor that opens after picking one photo or video:
 // Audio, Text, Voice-over, Captions and Stickers. On "Next" everything is drawn into
 // a new photo or video file, so it looks the same everywhere it is shared.
 
-type Panel = "" | "text" | "stickers" | "audio" | "voice" | "captions" | "cut";
+type Panel = "" | "text" | "stickers" | "audio" | "voice" | "captions" | "cut" | "color";
 type Tab = "kbd" | "font" | "color" | "anim" | "effect";
 
-const MAX_SECONDS = 15;
+const MAX_SECONDS = MAX_VIDEO_SECONDS;
+
+// Colour looks for the whole photo or video (same filter on screen and in the saved file).
+const LOOKS: { k: string; name: string; f: string }[] = [
+  { k: "", name: "Original", f: "" },
+  { k: "bright", name: "Bright", f: "brightness(1.1) contrast(1.05) saturate(1.1)" },
+  { k: "vivid", name: "Vivid", f: "saturate(1.45) contrast(1.08)" },
+  { k: "warm", name: "Warm", f: "sepia(0.22) saturate(1.2) brightness(1.03)" },
+  { k: "cool", name: "Cool", f: "hue-rotate(-12deg) saturate(1.1) brightness(1.03)" },
+  { k: "soft", name: "Soft", f: "contrast(0.9) brightness(1.08) saturate(0.9)" },
+  { k: "drama", name: "Drama", f: "contrast(1.3) saturate(1.15) brightness(0.95)" },
+  { k: "vintage", name: "Vintage", f: "sepia(0.45) contrast(0.95) brightness(1.05) saturate(0.85)" },
+  { k: "bw", name: "B&W", f: "grayscale(1) contrast(1.1)" },
+];
 
 // Crop shapes (width / height). "orig" keeps the whole picture.
 const SHAPES: { k: string; name: string; r: number }[] = [
@@ -109,6 +123,21 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [cutSeen, setCutSeen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [look, setLook] = useState("");
+  const [still, setStill] = useState("");
+  function openColor() {
+    // One still of the current frame to preview each look on.
+    const v = vid.current;
+    if (isVideo && v && v.videoWidth) {
+      const c = document.createElement("canvas");
+      c.height = 168;
+      c.width = Math.round((168 * v.videoWidth) / v.videoHeight);
+      c.getContext("2d")?.drawImage(v, 0, 0, c.width, c.height);
+      try { setStill(c.toDataURL("image/jpeg", 0.7)); } catch {}
+    }
+    setPanel("color");
+  }
+  const lookF = LOOKS.find((l) => l.k === look)?.f || "";
   const tapEmpty = useRef<{ x: number; y: number } | null>(null);
   // Some phone videos don't say how long they are until they've been read to the end once.
   const lengthFixing = useRef(false);
@@ -427,8 +456,8 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   // Show only the kept part of the picture (outside the Cut tool).
   const mediaStyle: React.CSSProperties | undefined =
     !cutting && cropped
-      ? { position: "absolute", maxWidth: "none", objectFit: "fill", width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` }
-      : undefined;
+      ? { position: "absolute", maxWidth: "none", objectFit: "fill", width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%`, filter: lookF || undefined }
+      : lookF ? { filter: lookF } : undefined;
   function pickShape(k: string) {
     setShape(k);
     const r = SHAPES.find((x) => x.k === k)?.r || 0;
@@ -841,7 +870,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     setCaps(lines.map((t, i) => ({ start: cutA + i * step, end: cutA + (i + 1) * step, text: t })));
   }
 
-  const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn) || trimmed || cropped;
+  const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn) || trimmed || cropped || !!look;
   const needsVideo = isVideo || !!music || !!voice || items.some(moves);
 
   async function finish() {
@@ -849,8 +878,14 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     if (!edited) {
       if (!isVideo) return onDone(file, false);
       // No edits: still make a big video smaller (Instagram size) before posting.
+      vid.current?.pause();
       setBusy("Making your video smaller…");
-      const r = await compressVideo(file, (pct) => setBusy(`Making your video smaller… ${pct}%`));
+      const fast = await runEngine({ file, onProgress: (pct) => setBusy(`Making your video smaller… ${pct}%`) });
+      if (fast) {
+        setBusy("");
+        return onDone(fast, fast !== file);
+      }
+      const r = await compressVideo(file, (pct) => setBusy(`Making your video smaller… ${pct}%`), MAX_SECONDS);
       setBusy("");
       return onDone(r.file, r.changed);
     }
@@ -869,12 +904,43 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
         c.height = H;
         const ctx = c.getContext("2d")!;
         ctx.imageSmoothingQuality = "high";
+        ctx.filter = lookF || "none";
         ctx.drawImage(im, crop.x * im.naturalWidth, crop.y * im.naturalHeight, sw, sh, 0, 0, W, H);
+        ctx.filter = "none";
         items.forEach((it) => drawItem(ctx, it, W, H, null));
         drawCaption(ctx, caps, 0, W, H);
         const blob: Blob | null = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
         if (!blob) throw new Error("x");
         return onDone(new File([blob], "post.jpg", { type: "image/jpeg" }), true);
+      }
+      if (isVideo) {
+        // Fast way first (the phone's own encoder); the play-and-record way if this phone can't.
+        vid.current?.pause();
+        musicEl.current?.pause();
+        voiceEl.current?.pause();
+        setBusy("Preparing your video…");
+        const mix = [music && { url: music.url, volume: musicVol }, voice && { url: voice.url, volume: voiceVol }].filter(Boolean) as { url: string; volume: number }[];
+        const its = items, cs = caps;
+        const fast = await runEngine({
+          file,
+          start: cutA,
+          end: cutB,
+          crop: cropped ? crop : undefined,
+          filter: lookF || undefined,
+          keepSound: origOn,
+          mix,
+          force: true,
+          draw: its.length || cs.length ? (ctx, W, H, t) => {
+            const c2 = ctx as CanvasRenderingContext2D;
+            its.forEach((it) => drawItem(c2, it, W, H, t));
+            drawCaption(c2, cs, t, W, H);
+          } : undefined,
+          onProgress: (pct) => setBusy(`Preparing your video… ${pct}%`),
+        });
+        if (fast) {
+          setBusy("");
+          return onDone(fast, true);
+        }
       }
       await renderVideo();
     } catch (e) {
@@ -920,13 +986,13 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       base = base0!;
       holder.appendChild(base);
       await ready(base);
-      ({ W, H } = videoSize(base.videoWidth * crop.w, base.videoHeight * crop.h));
+      ({ W, H } = outSize(base.videoWidth * crop.w, base.videoHeight * crop.h));
       seconds = Math.min(MAX_SECONDS, cutB - cutA);
       if (origOn) route(base, 1);
       else base.muted = true;
     } else {
       const im = img.current!;
-      ({ W, H } = videoSize(im.naturalWidth * crop.w, im.naturalHeight * crop.h));
+      ({ W, H } = outSize(im.naturalWidth * crop.w, im.naturalHeight * crop.h));
       seconds = Math.min(MAX_SECONDS, voice ? Math.max(3, voice.seconds) : music ? 10 : 7);
     }
     if (music0) {
@@ -947,13 +1013,17 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     const ctx = c.getContext("2d")!;
     ctx.imageSmoothingQuality = "high";
     const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VIDEO_BITRATE, audioBitsPerSecond: AUDIO_BITRATE });
+    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: OUT_VIDEO_BITRATE, audioBitsPerSecond: OUT_AUDIO_BITRATE });
     const chunks: Blob[] = [];
     mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const done = new Promise<void>((res) => (mr.onstop = () => res()));
     const im = img.current;
     const t0 = performance.now();
-    const part = (m: HTMLVideoElement | HTMLImageElement, mw: number, mh: number) => ctx.drawImage(m, crop.x * mw, crop.y * mh, crop.w * mw, crop.h * mh, 0, 0, W, H);
+    const part = (m: HTMLVideoElement | HTMLImageElement, mw: number, mh: number) => {
+      ctx.filter = lookF || "none";
+      ctx.drawImage(m, crop.x * mw, crop.y * mh, crop.w * mw, crop.h * mh, 0, 0, W, H);
+      ctx.filter = "none";
+    };
     const draw = (t: number) => {
       if (base) part(base, base.videoWidth, base.videoHeight);
       else if (im) part(im, im.naturalWidth, im.naturalHeight);
@@ -1107,11 +1177,15 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
 
       {!panel && !selected && (
         <>
-          {rec ? <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : "Listening for captions…"}</p> : isVideo && dur > MAX_SECONDS + 0.5 && !cutSeen && <p className="ed-hint low">Longer than {MAX_SECONDS} seconds. Tap Cut to choose the part to keep.</p>}
+          {rec ? <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : "Listening for captions…"}</p> : isVideo && dur > MAX_SECONDS + 0.5 && !cutSeen && <p className="ed-hint low">Longer than {MAX_SECONDS / 60} minutes. Tap Cut to choose the part to keep.</p>}
           <div className="ed-tools">
             <button type="button" onClick={() => { setCutSeen(true); setPanel("cut"); }} disabled={!!rec}>
               <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.6 7.6 20 18M8.6 16.4 20 6" /></svg></span>
               {isVideo ? "Cut" : "Crop"}
+            </button>
+            <button type="button" onClick={openColor} disabled={!!rec}>
+              <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="5.5" /><circle cx="15" cy="9" r="5.5" /><circle cx="12" cy="15" r="5.5" /></svg></span>
+              Color
             </button>
             <button type="button" onClick={() => setPanel("audio")} disabled={!!rec}><span aria-hidden="true">♫</span>Audio</button>
             <button type="button" onClick={() => openText(null)} disabled={!!rec}><span aria-hidden="true">Aa</span>Text</button>
@@ -1202,7 +1276,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
           <div className="ed-ph"><b>{isVideo ? "Cut and crop" : "Crop"}</b><button type="button" className="ed-chip on" onClick={() => { setPanel(""); const v = vid.current; if (v) { v.currentTime = cutA; v.play().catch(() => {}); } }}>Done</button></div>
           {isVideo && dur > 0 && (
             <>
-              <p className="ed-note">Drag the ends to keep only the part you want{dur > MAX_SECONDS ? ` (up to ${MAX_SECONDS} seconds)` : ""}.</p>
+              <p className="ed-note">Drag the ends to keep only the part you want{dur > MAX_SECONDS ? ` (up to ${MAX_SECONDS / 60} minutes)` : ""}.</p>
               <div className="ed-bar" ref={bar} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp}>
                 <div className="ed-thumbs" aria-hidden="true">
                   {thumbs.map((t, i) => (
@@ -1227,6 +1301,21 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
             ))}
           </div>
           {shape !== "orig" && <p className="ed-note">Drag the frame to choose what to keep.</p>}
+        </div>
+      )}
+
+      {panel === "color" && (
+        <div className="ed-panel ed-looks" onPointerDown={(e) => e.stopPropagation()}>
+          <div className="ed-ph"><b>Color</b><button type="button" className="ed-chip on" onClick={() => setPanel("")}>Done</button></div>
+          <div className="ed-lookrow" role="radiogroup" aria-label="Color look">
+            {LOOKS.map((l) => (
+              <button key={l.k || "orig"} type="button" role="radio" aria-checked={look === l.k} className={look === l.k ? "on" : ""} onClick={() => setLook(l.k)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {still || !isVideo ? <img src={isVideo ? still : url} alt="" style={{ filter: l.f || undefined }} /> : <i style={{ filter: l.f || undefined }} />}
+                {l.name}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
