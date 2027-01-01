@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "@/app/components/Gallery";
 import PostVideo from "@/app/components/PostVideo";
+import { soundLabel, pickSound } from "@/lib/useSound";
 import { ago } from "@/lib/time";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, loadComments, noteShare, toggle, type Comment } from "@/app/post-actions";
@@ -184,6 +185,11 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 })()}
               </a>
             )}
+            <button type="button" className="clip-sound" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V5.5l11-2.5v11.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V6.9L9 8.6z" /></svg>
+              <span>{soundLabel(p)}</span>
+              <b>Use sound</b>
+            </button>
             {i === at && note && <p className="clip-note" role="status">{note}</p>}
             <div className="clip-acts">
               <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>

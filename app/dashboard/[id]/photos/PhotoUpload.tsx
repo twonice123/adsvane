@@ -11,6 +11,7 @@ import CameraCapture from "./CameraCapture";
 import { LIVE_ON } from "@/lib/flags";
 import { compressVideo, shrinkPhoto } from "@/lib/media";
 import { MAX_VIDEO_SECONDS, runEngine } from "@/lib/videoEngine";
+import { clearSound } from "@/lib/useSound";
 import { uploadFile } from "@/lib/upload";
 import NewPost, { type ShareTo } from "./NewPost";
 import { EMPTY_DETAILS, deleteDraft, draftFiles, listDrafts, saveDraft, type Draft, type PostDetails } from "@/lib/drafts";
@@ -106,10 +107,20 @@ export default function PhotoUpload({
   const go = (s: Screen) => setTrail((t) => [...t.filter((x) => x !== s), s]);
   const back = () => setTrail((t) => t.slice(0, -1));
   const closeAll = () => setTrail([]);
+  // A sound picked with "Use this sound" lasts until the posting screens close.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (trail.length) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      clearSound();
+    }
+  }, [trail.length]);
   const showDrafts = top === "drafts";
   const setShowDrafts = (v: boolean) => (v ? go("drafts") : setTrail((t) => (t[t.length - 1] === "drafts" ? t.slice(0, -1) : t)));
   // One photo or video opens the editor first (text, stickers, music, voice, captions).
   const [editing, setEditing] = useState<File | null>(null);
+  const soundOf = useRef(new WeakMap<File, { id?: string; title: string }>());
   const edited = useRef(new WeakSet<File>());
   // Posts start at the in-app camera (record or take a photo), with a gallery button.
   const cam = top === "cam";
@@ -321,6 +332,9 @@ export default function PhotoUpload({
         const b = base();
         b.set("path", path);
         if (posterPath) b.set("poster", posterPath);
+        const snd = soundOf.current.get(f);
+        if (snd?.id) b.set("sound_id", snd.id);
+        if (snd?.title) b.set("sound_title", snd.title);
         r = await addVideo(b);
         if (!firstId && r.id) firstId = r.id;
       } catch (e) {
@@ -374,8 +388,9 @@ export default function PhotoUpload({
           file={editing}
           businessId={businessId}
           onCancel={back}
-          onDone={(f, wasEdited) => {
+          onDone={(f, wasEdited, snd) => {
             if (wasEdited) edited.current.add(f);
+            if (snd) soundOf.current.set(f, snd);
             // The editor stays open underneath, so Back from New post returns to it with the edits.
             pending2?.urls.forEach((u) => URL.revokeObjectURL(u));
             setPending2({ files: [f], urls: [URL.createObjectURL(f)] });

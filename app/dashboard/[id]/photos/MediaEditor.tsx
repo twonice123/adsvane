@@ -9,6 +9,7 @@ import {
 import { EMOJI_GROUPS, PROMO_GROUPS } from "./stickers";
 import ReportSheet from "@/app/components/ReportSheet";
 import { useBackClose } from "@/lib/useBackClose";
+import { pendingSound } from "@/lib/useSound";
 import { MAX_VIDEO_SECONDS, OUT_AUDIO_BITRATE, OUT_VIDEO_BITRATE, outSize, runEngine } from "@/lib/videoEngine";
 
 // Instagram-style editor that opens after picking one photo or video:
@@ -85,7 +86,7 @@ const AlignIcon = ({ a }: { a: Item["align"] }) => (
   </svg>
 );
 
-export default function MediaEditor({ file, businessId, hidden = false, onCancel, onDone }: { file: File; businessId?: string; hidden?: boolean; onCancel: () => void; onDone: (f: File, edited: boolean) => void }) {
+export default function MediaEditor({ file, businessId, hidden = false, onCancel, onDone }: { file: File; businessId?: string; hidden?: boolean; onCancel: () => void; onDone: (f: File, edited: boolean, sound?: { id?: string; title: string }) => void }) {
   const isVideo = file.type.startsWith("video/");
   const [url] = useState(() => URL.createObjectURL(file));
   const [items, setItems] = useState<Item[]>([]);
@@ -123,6 +124,13 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [cutSeen, setCutSeen] = useState(false);
   const [paused, setPaused] = useState(false);
+  // "Use this sound" from someone's video: start with that sound added (and the video's own sound off).
+  useEffect(() => {
+    const s = pendingSound();
+    if (!s) return;
+    setMusic({ url: s.url, name: s.name, soundId: s.soundId });
+    if (isVideo) setOrigOn(false);
+  }, [isVideo]);
   const [look, setLook] = useState("");
   const [still, setStill] = useState("");
   function openColor() {
@@ -873,6 +881,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn) || trimmed || cropped || !!look;
   const needsVideo = isVideo || !!music || !!voice || items.some(moves);
 
+  const soundMeta = () => (music ? { id: music.soundId, title: music.name } : undefined);
   async function finish() {
     setSel(null);
     if (!edited) {
@@ -939,7 +948,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
         });
         if (fast) {
           setBusy("");
-          return onDone(fast, true);
+          return onDone(fast, true, soundMeta());
         }
       }
       await renderVideo();
@@ -1076,7 +1085,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     const type = mime.startsWith("video/mp4") ? "video/mp4" : "video/webm";
     const blob = new Blob(chunks, { type });
     if (blob.size > 50 * 1024 * 1024) throw new Error("big");
-    onDone(new File([blob], type === "video/mp4" ? "post.mp4" : "post.webm", { type }), true);
+    onDone(new File([blob], type === "video/mp4" ? "post.mp4" : "post.webm", { type }), true, soundMeta());
   }
 
   // The typing box sits exactly over the drawn text (its own letters are invisible).
