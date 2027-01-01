@@ -2669,6 +2669,8 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .sdisc.turn{animation:sdisc 5s linear infinite}
 @keyframes sdisc{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sdisc.turn{animation:none}}
-.clip-disc{position:absolute;right:0;top:-62px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.clip-sndrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.clip-sndrow .clip-sound{margin-top:0;min-width:0}
+.clip-disc{margin-left:auto;flex:none;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
 .clip-note-ic{flex:none;font-size:14px}
 .pv-sound{padding-left:5px}

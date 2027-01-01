@@ -169,7 +169,6 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 <b>{p.biz.name}</b>
                 {p.place && <small className="clip-place">{p.place}</small>}
               </span>
-              <em>Visit</em>
             </Link>
             {p.title && <b className="clip-title">{p.title}</b>}
             {p.text && (
@@ -186,14 +185,16 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 })()}
               </a>
             )}
-            <button type="button" className="clip-disc" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
-              <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={i === at} />
-            </button>
+            <div className="clip-sndrow">
             <button type="button" className="clip-sound" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
               <span className="clip-note-ic">♫</span>
               <span className="snd-t">{soundLabel(p)}</span>
               <b>Use sound</b>
             </button>
+            <button type="button" className="clip-disc" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+              <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={i === at} />
+            </button>
+            </div>
             {i === at && note && <p className="clip-note" role="status">{note}</p>}
             <div className="clip-acts">
               <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>
