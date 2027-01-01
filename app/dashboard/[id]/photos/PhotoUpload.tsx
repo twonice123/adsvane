@@ -109,11 +109,19 @@ export default function PhotoUpload({
   const closeAll = () => setTrail([]);
   // A sound picked with "Use this sound" lasts until the posting screens close.
   const wasOpen = useRef(false);
+  const cameBack = useRef(false);
   useEffect(() => {
     if (trail.length) wasOpen.current = true;
     else if (wasOpen.current) {
       wasOpen.current = false;
       clearSound();
+      window.dispatchEvent(new Event("gz:postclose"));
+      // Opened from another page ("Use this sound"): closing goes back to that page.
+      if (cameBack.current) {
+        cameBack.current = false;
+        if (history.state?.avStep) window.addEventListener("popstate", () => history.back(), { once: true });
+        else history.back();
+      }
     }
   }, [trail.length]);
   const showDrafts = top === "drafts";
@@ -205,6 +213,10 @@ export default function PhotoUpload({
     if (u.searchParams.get("post") === "1") {
       u.searchParams.delete("post");
       history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      try {
+        cameBack.current = sessionStorage.getItem("gz-post-back") === "1";
+        sessionStorage.removeItem("gz-post-back");
+      } catch {}
       open();
     }
     return () => {

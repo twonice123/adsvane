@@ -55,6 +55,17 @@ export default function AccountBar() {
     };
   }, [open]);
 
+  // "Use this sound" opens the camera right here, without loading another page.
+  useEffect(() => {
+    const go = (e: Event) => {
+      if (!openPost.current) return;
+      e.preventDefault();
+      openPost.current();
+    };
+    window.addEventListener("gz:post", go);
+    return () => window.removeEventListener("gz:post", go);
+  }, []);
+
   const unread = s?.unread || 0;
   return (
     <>
