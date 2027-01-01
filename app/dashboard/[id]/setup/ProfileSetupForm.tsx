@@ -1,13 +1,14 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { keepFields } from "@/lib/keepFields";
-import { SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
+import { BIO_MAX, bioLen, clipBio, SOCIAL, socialLink, whereText, type Business } from "@/lib/data";
 import LocationInput from "@/app/components/LocationInput";
 import ManualAddress from "@/app/components/ManualAddress";
 import { saveProfileSetup, type FormState } from "../../actions";
 
 export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasPics: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfileSetup, {});
+  const [bio, setBio] = useState(biz.description || "");
   return (
     <form onSubmit={keepFields(action)}>
       <input type="hidden" name="id" value={biz.id} />
@@ -23,8 +24,8 @@ export default function ProfileSetupForm({ biz, hasPics }: { biz: Business; hasP
         <input id="ps-phone" name="phone" type="tel" autoComplete="tel" defaultValue={biz.phone || ""} placeholder="So customers can call or text you" />
       </div>
       <div className="fld">
-        <label htmlFor="ps-about">Tell customers about your business</label>
-        <textarea id="ps-about" name="description" maxLength={300} defaultValue={biz.description || ""} placeholder="What you do, what you're known for, who you serve." />
+        <label htmlFor="ps-about">Tell customers about your business <span className="muted">{bioLen(bio)}/{BIO_MAX}</span></label>
+        <textarea id="ps-about" name="description" maxLength={2000} value={bio} onChange={(e) => setBio(clipBio(e.target.value, bio))} placeholder="What you do, what you're known for, who you serve." />
       </div>
 
       <h2 className="st-h2">Add your social media</h2>
