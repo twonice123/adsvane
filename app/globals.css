@@ -2722,3 +2722,13 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .ce-strip i{background:#2a2438}
 .ce-pick{position:absolute;top:0;bottom:0;width:44px;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.0),0 2px 10px rgba(0,0,0,.5);pointer-events:none}
 .ce-range{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Jan 1: Share sheet on your own posts: Add to Quick, then the apps in one row */
+.pv-apps{display:flex;gap:6px;justify-content:space-between;padding:14px 2px 12px;border-bottom:1px solid var(--line)}
+.pv-app{flex:1;min-width:0;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px/1.2 inherit;color:var(--ink);cursor:pointer}
+.pv-app>span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#8e879b}
+.pv-app.whatsapp>span{background:#25d366}
+.pv-app.facebook>span{background:#1877f2}
+.pv-app.messages>span{background:#34c759}
+.pv-app.copy>span{background:var(--grad)}
+.pv-app.more>span{background:#ece8f3;color:var(--ink)}

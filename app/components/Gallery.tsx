@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { shareWithPic, prefetchPic } from "@/lib/sharePic";
+import { SHARE } from "@/app/dashboard/[id]/photos/NewPost";
 import { VIEWS_OWNER, VIEWS_PUBLIC } from "@/lib/flags";
 import { useRouter } from "next/navigation";
 import { ago } from "@/lib/time";
@@ -358,6 +359,27 @@ export default function Gallery({
     }
   }
 
+  // A tap on an app in the Share sheet opens that app with the post's link.
+  async function shareTo(to: string) {
+    if (!cur) return;
+    const url = `${location.origin}/b/${cur.biz.slug}?photo=${cur.id}`;
+    const text = cur.text || `See this from ${cur.biz.name} on Goozio`;
+    const enc = encodeURIComponent;
+    setMenu("");
+    if (cur.social) noteShare(cur.id).catch(() => {});
+    if (to === "whatsapp") window.open(`https://wa.me/?text=${enc(`${text} ${url}`)}`, "_blank", "noopener");
+    else if (to === "facebook") window.open(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, "_blank", "noopener");
+    else if (to === "messages") location.href = `sms:?&body=${enc(`${text} ${url}`)}`;
+    else {
+      try {
+        await navigator.clipboard.writeText(url);
+        setNote("Link copied. Paste it anywhere to share.");
+      } catch {
+        setNote(url);
+      }
+    }
+  }
+
   // Add Quick: put the picture or video on screen in your Quick, then open your Quick.
   async function toQuick() {
     if (!cur) return;
@@ -692,7 +714,18 @@ export default function Gallery({
                 {menu === "share" && (
                   <>
                     <button type="button" disabled={busy} onClick={toQuick}>{busy ? "Adding…" : "Add to Quick"}</button>
-                    <button type="button" onClick={() => { setMenu(""); share(); }}>Share to other apps</button>
+                    <div className="pv-apps">
+                      {SHARE.map((x) => (
+                        <button key={x.key} type="button" className={`pv-app ${x.key}`} onClick={() => shareTo(x.key)}>
+                          <span>{x.icon}</span>
+                          {x.label}
+                        </button>
+                      ))}
+                      <button type="button" className="pv-app more" onClick={() => { setMenu(""); share(); }}>
+                        <span><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="2" fill="currentColor" /></svg></span>
+                        More
+                      </button>
+                    </div>
                     <button type="button" className="muted" onClick={() => setMenu("")}>Cancel</button>
                   </>
                 )}
