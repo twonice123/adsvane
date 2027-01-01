@@ -2620,3 +2620,26 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-vw-ask>i{display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;font-style:normal}
 .lv-vw-ask a{display:grid;place-items:center;height:44px;margin-top:6px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font:600 15px Inter,system-ui,sans-serif}
 .lv-vw-back:has(.lv-vw-ask)::after{content:"";position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.25)}
+
+/* Cut and crop tool (Jan 1) */
+.ed-cropbox{position:absolute;z-index:2;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:2px solid #fff;cursor:move;touch-action:none}
+.ed-cropbox i{position:absolute;inset:0;pointer-events:none}
+.ed-cropbox i:first-child{border-left:1px solid rgba(255,255,255,.45);border-right:1px solid rgba(255,255,255,.45);left:33.3%;right:33.3%}
+.ed-cropbox i:last-child{border-top:1px solid rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.45);top:33.3%;bottom:33.3%}
+.ed-cut{gap:10px}
+.ed-bar{position:relative;height:56px;border-radius:10px;background:rgba(255,255,255,.08);touch-action:none;margin:0 24px}
+.ed-thumbs{position:absolute;inset:0;display:flex;overflow:hidden;border-radius:10px;opacity:.55}
+.ed-thumbs img{flex:1;min-width:0;height:100%;object-fit:cover}
+.ed-keep{position:absolute;top:-3px;bottom:-3px;border:3px solid #fff;border-radius:10px;box-sizing:border-box;background:rgba(255,255,255,.06)}
+.ed-h{position:absolute;top:-3px;bottom:-3px;width:22px;background:#fff;touch-action:none;cursor:ew-resize}
+.ed-h::after{content:"";position:absolute;left:9px;top:35%;bottom:35%;width:3px;border-radius:2px;background:#7b4fd8}
+.ed-h.a{left:-22px;border-radius:10px 0 0 10px}
+.ed-h.b{right:-22px;border-radius:0 10px 10px 0}
+.ed-cutinfo{display:flex;justify-content:space-between;margin:0 6px;font-size:13px;color:rgba(255,255,255,.75)}
+.ed-cutinfo b{color:#fff}
+.ed-shapes{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+.ed-shapes button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.ed-shapes button.on{border-color:#fff;background:rgba(255,255,255,.16)}
+.ed-shapes i{display:block;height:22px;border:2px solid currentColor;border-radius:3px}
+.ed-shapes i.free{width:22px;border-style:dashed}
+.ed-hint.low{top:auto;bottom:calc(env(safe-area-inset-bottom) + 84px);left:14px;right:90px;transform:none;white-space:normal;line-height:1.35;border-radius:14px}

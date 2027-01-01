@@ -14,10 +14,21 @@ import { useBackClose } from "@/lib/useBackClose";
 // Audio, Text, Voice-over, Captions and Stickers. On "Next" everything is drawn into
 // a new photo or video file, so it looks the same everywhere it is shared.
 
-type Panel = "" | "text" | "stickers" | "audio" | "voice" | "captions";
+type Panel = "" | "text" | "stickers" | "audio" | "voice" | "captions" | "cut";
 type Tab = "kbd" | "font" | "color" | "anim" | "effect";
 
 const MAX_SECONDS = 15;
+
+// Crop shapes (width / height). "orig" keeps the whole picture.
+const SHAPES: { k: string; name: string; r: number }[] = [
+  { k: "orig", name: "Original", r: 0 },
+  { k: "9:16", name: "9:16", r: 9 / 16 },
+  { k: "4:5", name: "4:5", r: 4 / 5 },
+  { k: "1:1", name: "Square", r: 1 },
+  { k: "16:9", name: "16:9", r: 16 / 9 },
+];
+type Crop = { x: number; y: number; w: number; h: number }; // share of the source picture
+const FULL: Crop = { x: 0, y: 0, w: 1, h: 1 };
 
 const newText = (): Item => ({ id: crypto.randomUUID(), kind: "text", text: "", x: 0.5, y: 0.45, size: 0.075, color: "#ffffff", font: "classic", effect: "soft", anim: "none", bg: "", align: "center" });
 
@@ -90,7 +101,20 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [dur, setDur] = useState(0);
-  const [ar, setAr] = useState(9 / 16);
+  // Shape of the source picture, and the part of it kept (crop) and the seconds kept (cut).
+  const [srcAr, setAr] = useState(9 / 16);
+  const [crop, setCrop] = useState<Crop>(FULL);
+  const [shape, setShape] = useState("orig");
+  const [cut, setCut] = useState<{ a: number; b: number }>({ a: 0, b: 0 });
+  const [thumbs, setThumbs] = useState<string[]>([]);
+  const [cutSeen, setCutSeen] = useState(false);
+  const cutting = panel === "cut";
+  // While cutting, the whole picture shows with the crop frame on it; otherwise only the kept part.
+  const ar = cutting ? srcAr : (srcAr * crop.w) / crop.h;
+  const cutA = cut.a;
+  const cutB = cut.b || dur || MAX_SECONDS;
+  const cropped = crop.w < 0.999 || crop.h < 0.999;
+  const trimmed = isVideo && dur > 0 && (cutA > 0.05 || cutB < dur - 0.05);
   const [stageW, setStageW] = useState(300);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -370,6 +394,107 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   });
   const saveDraftRef = useRef(() => {});
 
+  // Show only the kept part of the picture (outside the Cut tool).
+  const mediaStyle: React.CSSProperties | undefined =
+    !cutting && cropped
+      ? { position: "absolute", maxWidth: "none", objectFit: "fill", width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` }
+      : undefined;
+  function pickShape(k: string) {
+    setShape(k);
+    const r = SHAPES.find((x) => x.k === k)?.r || 0;
+    if (!r) return setCrop(FULL);
+    const w = r >= srcAr ? 1 : r / srcAr;
+    const h = r >= srcAr ? srcAr / r : 1;
+    setCrop({ w, h, x: (1 - w) / 2, y: (1 - h) / 2 });
+  }
+  // Drag the crop frame to choose which part of the picture to keep.
+  const cropDrag = useRef<{ sx: number; sy: number; x0: number; y0: number } | null>(null);
+  function cropDown(e: React.PointerEvent) {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    cropDrag.current = { sx: e.clientX, sy: e.clientY, x0: crop.x, y0: crop.y };
+  }
+  function cropMove(e: React.PointerEvent) {
+    const d = cropDrag.current;
+    const st = stage.current;
+    if (!d || !st) return;
+    const r = st.getBoundingClientRect();
+    setCrop((c) => ({
+      ...c,
+      x: Math.min(1 - c.w, Math.max(0, d.x0 + (e.clientX - d.sx) / r.width)),
+      y: Math.min(1 - c.h, Math.max(0, d.y0 + (e.clientY - d.sy) / r.height)),
+    }));
+  }
+  // The video plays only the kept seconds, over and over.
+  useEffect(() => {
+    const v = vid.current;
+    if (!isVideo || !v || !dur) return;
+    const keep = () => {
+      if (rec) return;
+      if (v.currentTime < cutA - 0.15 || v.currentTime >= cutB) v.currentTime = cutA;
+    };
+    v.addEventListener("timeupdate", keep);
+    keep();
+    return () => v.removeEventListener("timeupdate", keep);
+  }, [isVideo, dur, cutA, cutB, rec]);
+  // Little pictures along the cut bar.
+  useEffect(() => {
+    if (!cutting || !isVideo || thumbs.length || !dur) return;
+    let stop = false;
+    (async () => {
+      const v = media(url, true) as HTMLVideoElement;
+      v.muted = true;
+      await ready(v).catch(() => {});
+      const c = document.createElement("canvas");
+      c.height = 96;
+      c.width = Math.round(96 * (v.videoWidth / v.videoHeight || 0.56));
+      const x = c.getContext("2d");
+      const out: string[] = [];
+      for (let i = 0; i < 8 && !stop; i++) {
+        v.currentTime = Math.min(dur - 0.05, (dur * (i + 0.5)) / 8);
+        await new Promise<void>((res) => { v.onseeked = () => res(); setTimeout(res, 1500); });
+        x?.drawImage(v, 0, 0, c.width, c.height);
+        out.push(c.toDataURL("image/jpeg", 0.6));
+      }
+      if (!stop) setThumbs(out);
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [cutting, isVideo, dur, url, thumbs.length]);
+  // Drag the start or end handle of the cut bar.
+  const bar = useRef<HTMLDivElement>(null);
+  const barDrag = useRef<"a" | "b" | null>(null);
+  function barAt(e: React.PointerEvent) {
+    const r = bar.current!.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur;
+  }
+  function barDown(e: React.PointerEvent, which: "a" | "b") {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    barDrag.current = which;
+  }
+  function barMove(e: React.PointerEvent) {
+    const w = barDrag.current;
+    if (!w || !dur) return;
+    const t = barAt(e);
+    const min = Math.min(1, dur);
+    setCut(({ a, b }) => {
+      if (w === "a") {
+        a = Math.min(t, b - min);
+        if (b - a > MAX_SECONDS) b = a + MAX_SECONDS;
+      } else {
+        b = Math.max(t, a + min);
+        if (b - a > MAX_SECONDS) a = b - MAX_SECONDS;
+      }
+      a = Math.max(0, a);
+      b = Math.min(dur, b);
+      const v = vid.current;
+      if (v) v.currentTime = w === "a" ? a : Math.max(a, b - 1.5);
+      return { a, b };
+    });
+  }
+
   const selected = items.find((i) => i.id === sel) || null;
   const upd = (id: string, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const setD = (p: Partial<Item>) => setDraft((d) => (d ? { ...d, ...p } : d));
@@ -411,7 +536,9 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       c.width = 200;
       c.height = Math.round(200 / ar);
       const x = c.getContext("2d", { willReadFrequently: true })!;
-      x.drawImage(m, 0, 0, c.width, c.height);
+      const sw = isVideo ? vid.current!.videoWidth : img.current!.naturalWidth;
+      const sh = isVideo ? vid.current!.videoHeight : img.current!.naturalHeight;
+      x.drawImage(m, crop.x * sw, crop.y * sh, crop.w * sw, crop.h * sh, 0, 0, c.width, c.height);
       const [r, g, b] = x.getImageData(Math.floor(nx * c.width), Math.floor(ny * c.height), 1, 1).data;
       const hex = rgbToHex(r, g, b);
       setD({ color: hex });
@@ -577,15 +704,16 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     const stop = () => mr.state === "recording" && mr.stop();
     stopRec.current = stop;
     if (isVideo && v) {
-      v.loop = false;
-      v.currentTime = 0;
+      v.currentTime = cutA;
       v.play().catch(() => {});
-      v.onended = () => {
-        v.loop = true;
-        v.onended = null;
+      const end = cutB;
+      const watch = () => {
+        if (v.currentTime < end - 0.05 && !v.ended) return;
+        v.removeEventListener("timeupdate", watch);
         stop();
-        v.play().catch(() => {});
+        v.currentTime = cutA;
       };
+      v.addEventListener("timeupdate", watch);
     } else setTimeout(stop, MAX_SECONDS * 1000);
   }
 
@@ -618,13 +746,14 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     setRec("caps");
     setCaps([]);
     v.muted = false;
-    v.loop = false;
-    v.currentTime = 0;
+    v.currentTime = cutA;
+    const endAt = cutB;
     const finish = () => {
       try { r.stop(); } catch {}
-      v.loop = true;
       v.muted = !origOn;
-      v.onended = null;
+      v.removeEventListener("timeupdate", watchEnd);
+      v.currentTime = cutA;
+      v.play().catch(() => {});
       setRec("");
       stopRec.current = null;
       setTimeout(() => {
@@ -634,7 +763,14 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       }, 600);
     };
     stopRec.current = finish;
-    v.onended = () => setTimeout(finish, 900);
+    let ending = false;
+    const watchEnd = () => {
+      if (ending || (v.currentTime < endAt - 0.05 && !v.ended)) return;
+      ending = true;
+      v.pause();
+      setTimeout(finish, 900);
+    };
+    v.addEventListener("timeupdate", watchEnd);
     try { r.start(); } catch {}
     v.play().catch(() => {});
   }
@@ -648,12 +784,12 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       return setCaps(t ? [{ start: 0, end: 1e9, text: t }] : []);
     }
     const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-    const total = dur || MAX_SECONDS;
+    const total = cutB - cutA;
     const step = lines.length ? total / lines.length : 0;
-    setCaps(lines.map((t, i) => ({ start: i * step, end: (i + 1) * step, text: t })));
+    setCaps(lines.map((t, i) => ({ start: cutA + i * step, end: cutA + (i + 1) * step, text: t })));
   }
 
-  const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn);
+  const edited = items.length > 0 || !!music || !!voice || caps.length > 0 || (isVideo && !origOn) || trimmed || cropped;
   const needsVideo = isVideo || !!music || !!voice || items.some(moves);
 
   async function finish() {
@@ -672,14 +808,16 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       if (!needsVideo) {
         setBusy("Saving your photo…");
         const im = img.current!;
-        const s = Math.min(1, 1080 / im.naturalWidth);
-        const W = Math.round(im.naturalWidth * s);
-        const H = Math.round(im.naturalHeight * s);
+        const sw = im.naturalWidth * crop.w, sh = im.naturalHeight * crop.h;
+        const s = Math.min(1, 1080 / sw);
+        const W = Math.round(sw * s);
+        const H = Math.round(sh * s);
         const c = document.createElement("canvas");
         c.width = W;
         c.height = H;
         const ctx = c.getContext("2d")!;
-        ctx.drawImage(im, 0, 0, W, H);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(im, crop.x * im.naturalWidth, crop.y * im.naturalHeight, sw, sh, 0, 0, W, H);
         items.forEach((it) => drawItem(ctx, it, W, H, null));
         drawCaption(ctx, caps, 0, W, H);
         const blob: Blob | null = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
@@ -729,13 +867,13 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       base = base0!;
       holder.appendChild(base);
       await ready(base);
-      ({ W, H } = videoSize(base.videoWidth, base.videoHeight));
-      seconds = Math.min(MAX_SECONDS, base.duration || dur || MAX_SECONDS);
+      ({ W, H } = videoSize(base.videoWidth * crop.w, base.videoHeight * crop.h));
+      seconds = Math.min(MAX_SECONDS, cutB - cutA);
       if (origOn) route(base, 1);
       else base.muted = true;
     } else {
       const im = img.current!;
-      ({ W, H } = videoSize(im.naturalWidth, im.naturalHeight));
+      ({ W, H } = videoSize(im.naturalWidth * crop.w, im.naturalHeight * crop.h));
       seconds = Math.min(MAX_SECONDS, voice ? Math.max(3, voice.seconds) : music ? 10 : 7);
     }
     if (music0) {
@@ -762,18 +900,20 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     const done = new Promise<void>((res) => (mr.onstop = () => res()));
     const im = img.current;
     const t0 = performance.now();
+    const part = (m: HTMLVideoElement | HTMLImageElement, mw: number, mh: number) => ctx.drawImage(m, crop.x * mw, crop.y * mh, crop.w * mw, crop.h * mh, 0, 0, W, H);
     const draw = (t: number) => {
-      if (base) ctx.drawImage(base, 0, 0, W, H);
-      else if (im) ctx.drawImage(im, 0, 0, W, H);
+      if (base) part(base, base.videoWidth, base.videoHeight);
+      else if (im) part(im, im.naturalWidth, im.naturalHeight);
       items.forEach((it) => drawItem(ctx, it, W, H, t));
       drawCaption(ctx, caps, t, W, H);
     };
-    draw(0);
-    mr.start(250);
-    if (base) {
-      base.currentTime = 0;
-      await base.play();
+    if (base && cutA > 0) {
+      base.currentTime = cutA;
+      await new Promise<void>((res) => { base!.onseeked = () => res(); setTimeout(res, 2000); });
     }
+    draw(base ? cutA : 0);
+    mr.start(250);
+    if (base) await base.play();
     for (const a of els) {
       a.currentTime = 0;
       a.play().catch(() => {});
@@ -782,8 +922,9 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       const frame = () => {
         const t = base ? base.currentTime : (performance.now() - t0) / 1000;
         draw(t);
-        setBusy(`Preparing your video… ${Math.min(99, Math.round((t / seconds) * 100))}%`);
-        if ((base && base.ended) || t >= seconds) return res();
+        const done = base ? t - cutA : t;
+        setBusy(`Preparing your video… ${Math.min(99, Math.round((done / seconds) * 100))}%`);
+        if ((base && base.ended) || done >= seconds) return res();
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
@@ -846,12 +987,24 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       <div className="ed-mid" onPointerDown={() => !panel && setSel(null)}>
         <div className="ed-stage" ref={stage} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancelPtr} style={{ ["--ar" as string]: ar }}>
           {isVideo ? (
-            <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} onLoadedMetadata={(e) => { const v = e.currentTarget; setDur(v.duration); if (v.videoWidth) setAr(v.videoWidth / v.videoHeight); }} />
+            <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} style={mediaStyle} onLoadedMetadata={(e) => { const v = e.currentTarget; setDur(v.duration); if (Number.isFinite(v.duration)) setCut({ a: 0, b: Math.min(v.duration, MAX_SECONDS) }); if (v.videoWidth) setAr(v.videoWidth / v.videoHeight); }} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img ref={img} src={url} alt="" onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setAr(i.naturalWidth / i.naturalHeight); }} onError={() => onDone(file, false)} />
+            <img ref={img} src={url} alt="" style={mediaStyle} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setAr(i.naturalWidth / i.naturalHeight); }} onError={() => onDone(file, false)} />
           )}
-          <canvas ref={canvas} className="ed-layer" />
+          <canvas ref={canvas} className="ed-layer" style={cutting ? { display: "none" } : undefined} />
+          {cutting && (
+            <div
+              className="ed-cropbox"
+              style={{ left: `${crop.x * 100}%`, top: `${crop.y * 100}%`, width: `${crop.w * 100}%`, height: `${crop.h * 100}%` }}
+              onPointerDown={cropDown}
+              onPointerMove={cropMove}
+              onPointerUp={() => (cropDrag.current = null)}
+              onPointerCancel={() => (cropDrag.current = null)}
+            >
+              <i /><i />
+            </div>
+          )}
           {typing && (
             <textarea
               ref={typer}
@@ -883,8 +1036,12 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
 
       {!panel && !selected && (
         <>
-          {rec && <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : "Listening for captions…"}</p>}
+          {rec ? <p className="ed-hint">{rec === "voice" ? "Recording… talk now" : "Listening for captions…"}</p> : isVideo && dur > MAX_SECONDS + 0.5 && !cutSeen && <p className="ed-hint low">Longer than {MAX_SECONDS} seconds. Tap Cut to choose the part to keep.</p>}
           <div className="ed-tools">
+            <button type="button" onClick={() => { setCutSeen(true); setPanel("cut"); }} disabled={!!rec}>
+              <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.6 7.6 20 18M8.6 16.4 20 6" /></svg></span>
+              {isVideo ? "Cut" : "Crop"}
+            </button>
             <button type="button" onClick={() => setPanel("audio")} disabled={!!rec}><span aria-hidden="true">♫</span>Audio</button>
             <button type="button" onClick={() => openText(null)} disabled={!!rec}><span aria-hidden="true">Aa</span>Text</button>
             <button type="button" onClick={() => setPanel("voice")} disabled={rec === "caps"}><span aria-hidden="true">🎙</span>Voice</button>
@@ -966,6 +1123,39 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
               </label>
             </div>
           )}
+        </div>
+      )}
+
+      {cutting && (
+        <div className="ed-panel ed-cut" onPointerDown={(e) => e.stopPropagation()}>
+          <div className="ed-ph"><b>{isVideo ? "Cut and crop" : "Crop"}</b><button type="button" className="ed-chip on" onClick={() => setPanel("")}>Done</button></div>
+          {isVideo && dur > 0 && (
+            <>
+              <p className="ed-note">Drag the ends to keep only the part you want{dur > MAX_SECONDS ? ` (up to ${MAX_SECONDS} seconds)` : ""}.</p>
+              <div className="ed-bar" ref={bar} onPointerMove={barMove} onPointerUp={() => (barDrag.current = null)} onPointerCancel={() => (barDrag.current = null)}>
+                <div className="ed-thumbs" aria-hidden="true">
+                  {thumbs.map((t, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={i} src={t} alt="" />
+                  ))}
+                </div>
+                <div className="ed-keep" style={{ left: `${(cutA / dur) * 100}%`, width: `${((cutB - cutA) / dur) * 100}%` }}>
+                  <span className="ed-h a" role="slider" aria-label="Start" aria-valuenow={Math.round(cutA)} onPointerDown={(e) => barDown(e, "a")} />
+                  <span className="ed-h b" role="slider" aria-label="End" aria-valuenow={Math.round(cutB)} onPointerDown={(e) => barDown(e, "b")} />
+                </div>
+              </div>
+              <p className="ed-cutinfo"><span>{clock(cutA)}</span><b>{(cutB - cutA).toFixed(1)} s</b><span>{clock(cutB)}</span></p>
+            </>
+          )}
+          <div className="ed-shapes" role="radiogroup" aria-label="Crop shape">
+            {SHAPES.map((x) => (
+              <button key={x.k} type="button" role="radio" aria-checked={shape === x.k} className={shape === x.k ? "on" : ""} onClick={() => pickShape(x.k)}>
+                <i style={x.r ? { aspectRatio: String(x.r) } : undefined} className={x.r ? "" : "free"} />
+                {x.name}
+              </button>
+            ))}
+          </div>
+          {shape !== "orig" && <p className="ed-note">Drag the frame to choose what to keep.</p>}
         </div>
       )}
 
