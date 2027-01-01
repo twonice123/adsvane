@@ -1310,8 +1310,8 @@ body:has(.clips) .bnav a,body:has(.clips) .bnav button{color:#fff}
 .ppc-top .ppc-done{color:#c9b8ff}
 .ppc-top b{font-size:17px}
 .ppc-area{flex:1;display:grid;place-items:center}
-.ppc-circle{width:min(84vw,360px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2000px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);cursor:grab}
-.ppc-circle img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ppc-circle{position:relative;touch-action:none;width:min(84vw,360px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2000px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);cursor:grab}
+.ppc-circle img{position:absolute;left:0;top:0;max-width:none;display:block;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .ppc-hint{position:relative;z-index:2;text-align:center;margin:0 0 calc(24px + env(safe-area-inset-bottom));color:#ddd;font-size:14px}
 /* Help & support chat */
 .sc-wrap{padding-top:10px;padding-bottom:0}

@@ -189,3 +189,22 @@ export async function songClip(buf: AudioBuffer, start: number, seconds = SOUND_
   if (end.length) parts.push(new Uint8Array(end));
   return new File(parts, "sound.mp3", { type: "audio/mpeg" });
 }
+
+// Profile picture: cut out exactly the square that was inside the circle, so the saved
+// picture looks the same everywhere. cx/cy = the circle's center as a share (0-1) of the
+// photo's width/height; z = zoom (1 = the photo's short side just fills the circle).
+export async function cropSquare(file: File, cx: number, cy: number, z: number, out = 640): Promise<File> {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  const side = Math.min(bmp.width, bmp.height) / Math.max(1, z);
+  const sx = Math.min(bmp.width - side, Math.max(0, cx * bmp.width - side / 2));
+  const sy = Math.min(bmp.height - side, Math.max(0, cy * bmp.height - side / 2));
+  const size = Math.round(Math.min(out, side));
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, sx, sy, side, side, 0, 0, size, size);
+  const blob = await jpeg(c, 0.9);
+  if (!blob) throw new Error("Couldn't prepare the picture. Please try again.");
+  return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+}

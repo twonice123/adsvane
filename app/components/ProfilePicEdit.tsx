@@ -2,8 +2,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { focusStyle, focusText, type Focus } from "@/lib/data";
-import { shrinkPhoto } from "@/lib/media";
+import { focusStyle } from "@/lib/data";
+import { cropSquare } from "@/lib/media";
 import { removePhoto, saveFocus, uploadPhoto } from "@/app/dashboard/photo-actions";
 import { removeMemberPic, saveMemberPic } from "@/app/me/actions";
 import { useBackClose } from "@/lib/useBackClose";
@@ -39,14 +39,14 @@ export default function ProfilePicEdit({ businessId, name, url, focus, member = 
     setFile({ f, src: URL.createObjectURL(f) });
   }
 
-  async function done(fc: Focus) {
+  async function done(c: Cut) {
     if (!file) return;
     setBusy(true);
     try {
       if (member) {
         const fd = new FormData();
-        fd.append("file", await shrinkPhoto(file.f, "logo"));
-        fd.set("focus", focusText(fc));
+        fd.append("file", await cropSquare(file.f, c.cx, c.cy, c.z));
+        fd.set("focus", CENTER);
         const r = await saveMemberPic(fd);
         if (r.error) throw new Error(r.error);
         cancel();
@@ -57,10 +57,10 @@ export default function ProfilePicEdit({ businessId, name, url, focus, member = 
       const fd = new FormData();
       fd.set("business_id", businessId);
       fd.set("kind", "logo");
-      fd.append("file", await shrinkPhoto(file.f, "logo"));
+      fd.append("file", await cropSquare(file.f, c.cx, c.cy, c.z));
       const r = await uploadPhoto({}, fd);
       if (r.error) throw new Error(r.error);
-      await saveFocus(businessId, "logo", focusText(fc));
+      await saveFocus(businessId, "logo", CENTER);
       cancel();
       router.refresh();
     } catch (x) {
@@ -116,27 +116,52 @@ export default function ProfilePicEdit({ businessId, name, url, focus, member = 
   );
 }
 
-// Full screen: the new photo in a circle. Drag with one finger, pinch with two.
-function Crop({ src, busy, onCancel, onDone }: { src: string; busy: boolean; onCancel: () => void; onDone: (f: Focus) => void }) {
-  const [f, setF] = useState<Focus>({ x: 50, y: 50, z: 1 });
+// The saved picture is already cut to what was inside the circle, so it is shown centered.
+const CENTER = "50 50 1";
+// Where the circle sits on the photo: its center (share of width/height) and the zoom.
+type Cut = { cx: number; cy: number; z: number };
+
+// Full screen: the new photo in a circle. Drag in any direction with one or two fingers,
+// pinch to zoom. The photo always fills the circle (no empty edges).
+function Crop({ src, busy, onCancel, onDone }: { src: string; busy: boolean; onCancel: () => void; onDone: (c: Cut) => void }) {
+  const [c, setC] = useState<Cut>({ cx: 0.5, cy: 0.5, z: 1 });
+  const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
+  const [S, setS] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const pts = useRef(new Map<number, { x: number; y: number }>());
-  const start = useRef<{ f: Focus; mid: { x: number; y: number }; dist: number } | null>(null);
-  const fRef = useRef(f);
-  fRef.current = f;
+  const start = useRef<{ c: Cut; mid: { x: number; y: number }; dist: number } | null>(null);
+  const cRef = useRef(c);
+  cRef.current = c;
 
   useEffect(() => {
     const o = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const measure = () => setS(box.current?.clientWidth || 0);
+    measure();
+    window.addEventListener("resize", measure);
     return () => {
       document.body.style.overflow = o;
+      window.removeEventListener("resize", measure);
     };
   }, []);
+
+  // Size of the photo on screen at zoom z (its short side fills the circle at z = 1).
+  const size = (z: number) => {
+    if (!nat || !S) return { W: 1, H: 1 };
+    const b = (S / Math.min(nat.w, nat.h)) * z;
+    return { W: nat.w * b, H: nat.h * b };
+  };
+  // Keep the circle inside the photo.
+  const fit = (v: Cut): Cut => {
+    const { W, H } = size(v.z);
+    const hx = Math.min(0.5, S / 2 / W), hy = Math.min(0.5, S / 2 / H);
+    return { z: v.z, cx: clamp(v.cx, hx, 1 - hx), cy: clamp(v.cy, hy, 1 - hy) };
+  };
 
   function snap() {
     const l = [...pts.current.values()];
     const mid = { x: l.reduce((s, p) => s + p.x, 0) / l.length, y: l.reduce((s, p) => s + p.y, 0) / l.length };
-    start.current = { f: fRef.current, mid, dist: l.length > 1 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0 };
+    start.current = { c: cRef.current, mid, dist: l.length > 1 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : 0 };
   }
   function down(e: React.PointerEvent) {
     try {
@@ -149,13 +174,13 @@ function Crop({ src, busy, onCancel, onDone }: { src: string; busy: boolean; onC
     if (!pts.current.has(e.pointerId)) return;
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const s = start.current;
-    const r = box.current?.getBoundingClientRect();
-    if (!s || !r) return;
+    if (!s || !nat || !S) return;
     const l = [...pts.current.values()];
     const mid = { x: l.reduce((a, p) => a + p.x, 0) / l.length, y: l.reduce((a, p) => a + p.y, 0) / l.length };
-    const z = l.length > 1 && s.dist ? clamp((s.f.z * Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) / s.dist, 1, 3) : s.f.z;
-    const k = 140 / z;
-    setF({ z, x: clamp(s.f.x - ((mid.x - s.mid.x) / r.width) * k, 0, 100), y: clamp(s.f.y - ((mid.y - s.mid.y) / r.height) * k, 0, 100) });
+    const z = l.length > 1 && s.dist ? clamp((s.c.z * Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) / s.dist, 1, 4) : s.c.z;
+    const { W, H } = size(z);
+    // The photo follows the fingers: moving right shows more of the left side, and so on.
+    setC(fit({ z, cx: s.c.cx - (mid.x - s.mid.x) / W, cy: s.c.cy - (mid.y - s.mid.y) / H }));
   }
   function up(e: React.PointerEvent) {
     pts.current.delete(e.pointerId);
@@ -163,12 +188,15 @@ function Crop({ src, busy, onCancel, onDone }: { src: string; busy: boolean; onC
     else start.current = null;
   }
 
+  const { W, H } = size(c.z);
+  const ready = !!nat && !!S;
+
   return (
     <div className="ppc" role="dialog" aria-modal="true" aria-label="Move and scale">
       <div className="ppc-top">
         <button type="button" onClick={onCancel} disabled={busy}>Cancel</button>
         <b>Move and scale</b>
-        <button type="button" className="ppc-done" onClick={() => onDone(fRef.current)} disabled={busy}>{busy ? "Saving…" : "Done"}</button>
+        <button type="button" className="ppc-done" onClick={() => onDone(fit(cRef.current))} disabled={busy || !ready}>{busy ? "Saving…" : "Done"}</button>
       </div>
       <div className="ppc-area">
         <div
@@ -178,9 +206,15 @@ function Crop({ src, busy, onCancel, onDone }: { src: string; busy: boolean; onC
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
-          onWheel={(e) => setF((v) => ({ ...v, z: clamp(v.z - e.deltaY * 0.002, 1, 3) }))}
+          onWheel={(e) => setC((v) => fit({ ...v, z: clamp(v.z - e.deltaY * 0.002, 1, 4) }))}
         >
-          <img src={src} alt="" draggable={false} style={focusStyle(f)} />
+          <img
+            src={src}
+            alt=""
+            draggable={false}
+            onLoad={(e) => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+            style={ready ? { width: W, height: H, transform: `translate(${S / 2 - c.cx * W}px, ${S / 2 - c.cy * H}px)` } : { opacity: 0 }}
+          />
         </div>
       </div>
       <p className="ppc-hint">Drag to move · pinch to zoom</p>
