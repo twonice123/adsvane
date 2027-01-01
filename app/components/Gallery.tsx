@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideo } from "@/lib/posts";
 import { useBackClose } from "@/lib/useBackClose";
 import PostVideo from "./PostVideo";
+import { soundLabel, pickSound } from "@/lib/useSound";
+import SoundDisc from "./SoundDisc";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, deletePhoto, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
@@ -26,6 +28,8 @@ export type Post = {
   place?: string | null;
   /** a website the post links to */
   link?: string | null;
+  /** the song a video was made with (none: its own sound) */
+  sound?: { id: string | null; title: string | null; pic?: string | null } | null;
   /** posted as "Only me": only the business can see it */
   onlyMe?: boolean;
   canComment?: boolean;
@@ -549,6 +553,13 @@ export default function Gallery({
                   <p className="pv-text">
                     <b>{p.biz.name}</b> {p.text}
                   </p>
+                )}
+                {isVideo(src) && (
+                  <button type="button" className="pv-sound" onClick={() => pickSound({ ...p, url: src }, (h) => location.assign(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+                    <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={here} small />
+                    <span className="snd-t">{soundLabel(p)}</span>
+                    <b>Use sound</b>
+                  </button>
                 )}
                 {here && note && <p className="pv-note" role="status">{note}</p>}
                 {p.social && p.comments > 0 && (

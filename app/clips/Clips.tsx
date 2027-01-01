@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "@/app/components/Gallery";
 import PostVideo from "@/app/components/PostVideo";
+import { soundLabel, pickSound } from "@/lib/useSound";
+import SoundDisc from "@/app/components/SoundDisc";
 import { ago } from "@/lib/time";
 import { noteClick } from "@/app/explore/actions";
 import { addComment, loadComments, noteShare, toggle, type Comment } from "@/app/post-actions";
@@ -167,7 +169,6 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 <b>{p.biz.name}</b>
                 {p.place && <small className="clip-place">{p.place}</small>}
               </span>
-              <em>Visit</em>
             </Link>
             {p.title && <b className="clip-title">{p.title}</b>}
             {p.text && (
@@ -184,6 +185,15 @@ export default function Clips({ videos }: { videos: Post[] }) {
                 })()}
               </a>
             )}
+            <div className="clip-sndrow">
+            <button type="button" className="clip-sndt" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+              <span className="clip-note-ic">♫</span>
+              <span className="snd-t">{soundLabel(p)}</span>
+            </button>
+            <button type="button" className="clip-disc" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+              <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={i === at} />
+            </button>
+            </div>
             {i === at && note && <p className="clip-note" role="status">{note}</p>}
             <div className="clip-acts">
               <button type="button" aria-pressed={p.liked} aria-label={p.liked ? "Unlike" : "Like"} onClick={() => flip("like")}>

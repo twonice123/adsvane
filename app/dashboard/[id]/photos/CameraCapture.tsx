@@ -1,5 +1,6 @@
 "use client";
 import Modes from "@/app/live/Modes";
+import { clearSound, pendingSound, type PickedSound } from "@/lib/useSound";
 import CamAsk, { useCamAsk } from "@/app/components/CamAsk";
 import { useEffect, useRef, useState } from "react";
 import { readLastPick } from "@/lib/lastPick";
@@ -48,6 +49,15 @@ export default function CameraCapture({
   // The last picture picked from the gallery on this phone, shown in the Upload box.
   const [lastPic, setLastPic] = useState("");
   useEffect(() => setLastPic(readLastPick()), []);
+  // "Use this sound": the sound shows at the top and plays while you record.
+  const [snd, setSnd] = useState<PickedSound | null>(null);
+  const sndEl = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    const read = () => setSnd(pendingSound());
+    read();
+    window.addEventListener("gz:sound", read);
+    return () => window.removeEventListener("gz:sound", read);
+  }, []);
   const [tries, setTries] = useState(0);
   const [ready, setReady] = useState(false);
   const [secs, setSecs] = useState(-1);
@@ -223,6 +233,7 @@ export default function CameraCapture({
     }, 100);
     mr.onstop = () => {
       clearInterval(tick);
+      sndEl.current?.pause();
       setSecs(-1);
       if (out !== s) out.getVideoTracks().forEach((t) => t.stop());
       const type = (mr.mimeType || mime || "video/webm").startsWith("video/mp4") ? "video/mp4" : "video/webm";
@@ -231,6 +242,11 @@ export default function CameraCapture({
     };
     rec.current = mr;
     mr.start(250);
+    const a = sndEl.current;
+    if (a) {
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    }
     setSecs(0);
   }
 
@@ -318,6 +334,14 @@ export default function CameraCapture({
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </button>
         )}
+        {snd && !recording && (
+          <span className="gz-snd">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M9 17.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V5.5l11-2.5v11.5a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .5.05V6.9L9 8.6z" /></svg>
+            <span>{snd.name}</span>
+            <button type="button" onClick={clearSound} aria-label="Remove sound">✕</button>
+          </span>
+        )}
+        {snd && <audio ref={sndEl} src={snd.url} preload="auto" playsInline />}
         {recording && (
           <span className="gz-chip">
             <span className="gz-dot" />{mss(secs)} / {mss(MAX_SECONDS)}

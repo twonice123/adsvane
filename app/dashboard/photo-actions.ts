@@ -30,6 +30,17 @@ function postFields(fd: FormData) {
   };
 }
 
+// The song a video was made with, for "Use this sound".
+function soundFields(fd: FormData) {
+  const id = String(fd.get("sound_id") ?? "");
+  const title = String(fd.get("sound_title") ?? "").trim().slice(0, 100);
+  // The cover picture must be one of our own stored pictures.
+  const pic = String(fd.get("sound_pic") ?? "");
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`;
+  const okPic = pic.length <= 500 && pic.startsWith(base) && /\/sound-[0-9a-f-]{36}\.jpg$/i.test(pic) && !pic.includes("..");
+  return { sound_id: /^[0-9a-f-]{36}$/i.test(id) ? id : null, sound_title: title || null, sound_pic: okPic ? pic : null };
+}
+
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const KINDS = ["logo", "cover", "gallery"] as const;
 type Kind = (typeof KINDS)[number];
@@ -208,6 +219,7 @@ export async function addVideo(fd: FormData): Promise<PhotoState> {
       url,
       poster_url,
       ...postFields(fd),
+      ...soundFields(fd),
       ...(/^[0-9a-f-]{36}$/i.test(postId) ? { post_id: postId, position: Math.min(Math.max(pos, 0), 999) } : {}),
     })
     .select("id")

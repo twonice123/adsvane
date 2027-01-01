@@ -18,6 +18,9 @@ type Row = {
   audience?: string | null;
   allow_comments?: boolean | null;
   allow_reposts?: boolean | null;
+  sound_id?: string | null;
+  sound_title?: string | null;
+  sound_pic?: string | null;
 };
 
 export const isVideo = (url: string) => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url);
@@ -88,6 +91,7 @@ export async function toPosts(supabase: SupabaseClient, photos: Row[], userId: s
     saved: S.me.has(r.id),
     reposted: R.me.has(r.id),
     social: ids.includes(r.id),
+    sound: r.sound_id || r.sound_title ? { id: r.sound_id || null, title: r.sound_title || null, pic: r.sound_pic || null } : null,
     biz: bizFor(r),
   }));
 }
