@@ -78,7 +78,13 @@ export default function LiveWatch({ live, me }: { live: LiveRow; me: string }) {
       .order("id", { ascending: false })
       .limit(30)
       .then(({ data }: { data: unknown }) => data && setComments((data as LiveComment[]).reverse()));
-    const here = () => sb.rpc("live_here", { p_live: live.id }).then(({ data }: { data: unknown }) => typeof data === "number" && setViewers(data));
+    const here = () =>
+      sb.rpc("live_here", { p_live: live.id }).then(({ data }: { data: unknown }) => {
+        if (typeof data !== "number") return;
+        // -1: the host blocked this person, so the live closes for them.
+        if (data < 0) return setStatus("ended");
+        setViewers(data);
+      });
     here();
     const t = setInterval(here, 20000);
     // The host's phone stops checking in when it loses signal or the browser closes without a goodbye.
