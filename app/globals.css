@@ -2669,8 +2669,10 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .sdisc.turn{animation:sdisc 5s linear infinite}
 @keyframes sdisc{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sdisc.turn{animation:none}}
-.clip-sndrow{display:flex;align-items:center;gap:10px;margin-top:8px}
-.clip-sndrow .clip-sound{margin-top:0;min-width:0}
-.clip-disc{margin-left:auto;flex:none;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.clip-sndrow{position:relative;margin:6px 60px 0 0}
+.clip-sndt{display:flex;align-items:center;gap:6px;max-width:100%;padding:0;border:0;background:none;color:#fff;font:inherit;font-size:14px;cursor:pointer;pointer-events:auto;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.clip-sndt .snd-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.clip-disc{position:absolute;right:-60px;bottom:-4px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.clip-info>p,.clip-info>.clip-title,.clip-info>.clip-link,.clip-who{margin-right:60px}
 .clip-note-ic{flex:none;font-size:14px}
 .pv-sound{padding-left:5px}

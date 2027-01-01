@@ -186,10 +186,9 @@ export default function Clips({ videos }: { videos: Post[] }) {
               </a>
             )}
             <div className="clip-sndrow">
-            <button type="button" className="clip-sound" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
+            <button type="button" className="clip-sndt" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
               <span className="clip-note-ic">♫</span>
               <span className="snd-t">{soundLabel(p)}</span>
-              <b>Use sound</b>
             </button>
             <button type="button" className="clip-disc" onClick={() => pickSound(p, (h) => router.push(h))} aria-label={`Use this sound: ${soundLabel(p)}`}>
               <SoundDisc pic={p.sound?.pic || p.biz.logo_url} name={p.biz.name} spin={i === at} />
