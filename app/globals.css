@@ -2604,7 +2604,7 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-vw-top button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
 .lv-vw{list-style:none;margin:0;padding:0 16px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lv-vw li{display:flex;align-items:center;gap:10px;padding:7px 0}
-.lv-vw li a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.lv-vw-row{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:#fff;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .lv-vw img,.lv-vw i{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35)}
 .lv-vw i{display:grid;place-items:center;font:700 17px Inter,system-ui,sans-serif;font-style:normal;color:#fff}
 .lv-vw b{font:600 15px Inter,system-ui,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -2615,3 +2615,8 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-vw-ask p{margin:0 0 14px;font:400 14px/1.4 Inter,system-ui,sans-serif;opacity:.85}
 .lv-vw-ask button{display:block;width:100%;height:44px;margin-top:6px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 .lv-vw-ask button.bad{background:#ff3b5c}
+.lv-vw-ask button.warn{color:#ff6b83}
+.lv-vw-ask>img,.lv-vw-ask>i{display:block;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18)}
+.lv-vw-ask>i{display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;font-style:normal}
+.lv-vw-ask a{display:grid;place-items:center;height:44px;margin-top:6px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font:600 15px Inter,system-ui,sans-serif}
+.lv-vw-back:has(.lv-vw-ask)::after{content:"";position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.25)}

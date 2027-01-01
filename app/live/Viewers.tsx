@@ -7,10 +7,15 @@ export type Watcher = { user_id: string; name: string; pic: string | null; link:
 
 // The host taps the viewer count: a see-through panel over the live with everyone watching
 // now (scrolls through any number), refreshed every 10 seconds. Block makes that person
-// leave the live and stops them seeing this host's lives.
+// leave the live and stops them seeing this host's lives. Tap a person to see View profile and Block.
 export default function Viewers({ liveId, count, onClose, demo }: { liveId: string | null; count: number; onClose: () => void; demo?: Watcher[] }) {
   const [list, setList] = useState<Watcher[] | null>(demo ?? null);
-  const [ask, setAsk] = useState<Watcher | null>(null);
+  const [ask, setAsk0] = useState<Watcher | null>(null);
+  const [sure, setSure] = useState(false);
+  const setAsk = (w: Watcher | null) => {
+    setSure(false);
+    setAsk0(w);
+  };
   const [gone, setGone] = useState<Set<string>>(new Set());
   useEffect(() => {
     if (demo || !liveId) return;
@@ -45,7 +50,7 @@ export default function Viewers({ liveId, count, onClose, demo }: { liveId: stri
           <ul className="lv-vw">
             {shown.map((w) => (
               <li key={w.user_id}>
-                <a href={w.link} target="_blank" rel="noreferrer">
+                <button type="button" className="lv-vw-row" onClick={() => setAsk(w)}>
                   {w.pic ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={w.pic} alt="" loading="lazy" />
@@ -53,19 +58,34 @@ export default function Viewers({ liveId, count, onClose, demo }: { liveId: stri
                     <i aria-hidden="true">{(w.name || "?").slice(0, 1).toUpperCase()}</i>
                   )}
                   <b>{w.name}</b>
-                </a>
-                <button type="button" className="lv-vw-block" onClick={() => setAsk(w)}>Block</button>
+                </button>
               </li>
             ))}
           </ul>
         )}
       </div>
       {ask && (
-        <div className="lv-vw-ask" role="alertdialog" aria-label={`Block ${ask.name}?`}>
-          <h3>Block {ask.name}?</h3>
-          <p>They leave your live right away and can&apos;t see your lives any more.</p>
-          <button type="button" className="bad" onClick={() => block(ask)}>Block</button>
-          <button type="button" onClick={() => setAsk(null)}>Cancel</button>
+        <div className="lv-vw-ask" role="dialog" aria-label={ask.name}>
+          {ask.pic ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ask.pic} alt="" />
+          ) : (
+            <i aria-hidden="true">{(ask.name || "?").slice(0, 1).toUpperCase()}</i>
+          )}
+          <h3>{ask.name}</h3>
+          {sure ? (
+            <>
+              <p>They leave your live right away and can&apos;t see your lives any more.</p>
+              <button type="button" className="bad" onClick={() => block(ask)}>Block</button>
+              <button type="button" onClick={() => setSure(false)}>Cancel</button>
+            </>
+          ) : (
+            <>
+              <a href={ask.link} target="_blank" rel="noreferrer">View profile</a>
+              <button type="button" className="warn" onClick={() => setSure(true)}>Block</button>
+              <button type="button" onClick={() => setAsk(null)}>Cancel</button>
+            </>
+          )}
         </div>
       )}
     </div>
