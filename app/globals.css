@@ -2593,3 +2593,14 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv .lv-low .lv-feed{position:static}
 .lv-title-low{font:700 15px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-setup .lv-top .lv-x{margin-left:auto}
+
+/* Live: the host's viewer list (tap the eye count). */
+.lv-chip-btn{color:#fff;cursor:pointer}
+.lv-vw{list-style:none;margin:4px 0 0;padding:0}
+.lv-vw li a{display:flex;align-items:center;gap:12px;padding:9px 2px;color:#241b4d;text-decoration:none;border-bottom:1px solid #f0ebfb}
+.lv-vw li:last-child a{border-bottom:0}
+.lv-vw img,.lv-vw i{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#efe9ff}
+.lv-vw i{display:grid;place-items:center;font:700 17px Inter,system-ui,sans-serif;font-style:normal;color:#7a5cff}
+.lv-vw b{flex:1;font:600 15px Inter,system-ui,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-vw-dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;flex:none}
+.lv-vw-none{padding:8px 0 14px}

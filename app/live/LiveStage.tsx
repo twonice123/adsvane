@@ -100,6 +100,7 @@ export default function LiveStage({
   onReport,
   onFlip,
   onEffects,
+  onViewers,
   paused,
   micOff,
   onMic,
@@ -129,6 +130,8 @@ export default function LiveStage({
   onReport?: () => void;
   onFlip?: () => void;
   onEffects?: () => void;
+  /** Host: tap the viewer count to see who is watching. */
+  onViewers?: () => void;
   /** The host left for a moment (a call, another app). */
   paused?: boolean;
   /** Host: the mic is muted; tap the Mic button on the right to switch. */
@@ -213,7 +216,11 @@ export default function LiveStage({
               ))}
             </span>
           )}
-          <span className="lv-chip" aria-label={`${viewers} watching`}><Eye />{short(viewers)}</span>
+          {onViewers ? (
+            <button type="button" className="lv-chip lv-chip-btn" onClick={onViewers} aria-label={`${viewers} watching. See who`}><Eye />{short(viewers)}</button>
+          ) : (
+            <span className="lv-chip" aria-label={`${viewers} watching`}><Eye />{short(viewers)}</span>
+          )}
           <button type="button" className="lv-x" onClick={host ? onEnd : onClose} aria-label={host ? "End live" : "Close"}><X /></button>
         </div>
       </div>
