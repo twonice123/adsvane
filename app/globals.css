@@ -2681,3 +2681,6 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .pv-img{position:relative}
 .tap-heart{position:absolute;z-index:6;width:96px;height:96px;margin:-48px 0 0 -48px;color:#ff3b5c;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35));animation:tapheart .9s ease-out forwards}
 @keyframes tapheart{0%{transform:rotate(var(--r)) scale(.2);opacity:0}15%{transform:rotate(var(--r)) scale(1.2);opacity:1}30%{transform:rotate(var(--r)) scale(.95)}45%{transform:rotate(var(--r)) scale(1.05)}70%{transform:rotate(var(--r)) scale(1) translateY(0);opacity:1}100%{transform:rotate(var(--r)) scale(1.3) translateY(-60px);opacity:0}}
+/* Tapping a post shows only the post: no tap flash, no text selection, no long-press menu */
+.pvid,.pvid video,.pv-img,.pv-img img,.clip,.clip video{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.pvid video:focus,.pv-img:focus{outline:none}
