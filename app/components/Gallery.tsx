@@ -12,7 +12,7 @@ import { soundLabel, pickSound } from "@/lib/useSound";
 import SoundDisc from "./SoundDisc";
 import CoverEdit from "./CoverEdit";
 import { noteClick } from "@/app/explore/actions";
-import { addComment, deletePhoto, setCover, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
+import { addComment, addPostToQuick, deletePhoto, setCover, editPhoto, loadComments, loadViewers, noteShare, removeComment, toggle, type Comment, type Viewer } from "@/app/post-actions";
 
 export type Post = {
   id: string;
@@ -119,7 +119,7 @@ export default function Gallery({
   const [open, setOpen] = useState<number | null>(null);
   const [all, setAll] = useState(false);
   const [mine, setMine] = useState<Record<string, Partial<Post>>>({});
-  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views" | "cover">("");
+  const [menu, setMenu] = useState<"" | "menu" | "edit" | "delete" | "login" | "views" | "cover" | "share">("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -358,6 +358,19 @@ export default function Gallery({
     }
   }
 
+  // Add Quick: put the picture or video on screen in your Quick, then open your Quick.
+  async function toQuick() {
+    if (!cur) return;
+    setBusy(true);
+    const r = await addPostToQuick(cur.id, cur.pics?.[slides[cur.id] || 0] || cur.url);
+    setBusy(false);
+    if (r.error || !r.businessId) return setNote(r.error || "Couldn't add it to your Quick.");
+    setMenu("");
+    setOpen(null);
+    router.push(`/dashboard/${r.businessId}?quick=1`);
+    router.refresh();
+  }
+
   async function ownerDo(fn: () => Promise<{ error?: string }>, after: () => void) {
     setBusy(true);
     const r = await fn();
@@ -518,7 +531,7 @@ export default function Gallery({
                       {(p.canRepost !== false || p.reposted) && <button type="button" className="pv-ic" aria-pressed={p.reposted} aria-label={p.reposted ? "Undo repost" : "Repost to your page"} onClick={() => flip("repost")}>{Icon.repost(p.reposted)}</button>}
                     </>
                   )}
-                  <button type="button" className="pv-ic" aria-label="Share" onClick={share}>{Icon.share()}</button>
+                  <button type="button" className="pv-ic" aria-label="Share" onClick={() => (owner && p.social ? setMenu("share") : share())}>{Icon.share()}</button>
                   {p.social && (
                     <button type="button" className="pv-ic pv-right" aria-pressed={p.saved} aria-label={p.saved ? "Remove from saved" : "Save"} onClick={() => flip("save")}>{Icon.save(p.saved)}</button>
                   )}
@@ -657,6 +670,7 @@ export default function Gallery({
               <div className="pv-sheet" role="dialog" aria-modal="true">
                 {menu === "menu" && (
                   <>
+                    <button type="button" disabled={busy} onClick={toQuick}>{busy ? "Adding…" : "Add to Quick"}</button>
                     <button type="button" onClick={() => setMenu("cover")}>Edit cover</button>
                     <button type="button" onClick={() => { setDraft(cur.text || ""); setMenu("edit"); }}>Edit caption</button>
                     <button
@@ -672,6 +686,13 @@ export default function Gallery({
                       {cur.hidden ? "Show on profile" : "Archive"}
                     </button>
                     <button type="button" className="bad" onClick={() => setMenu("delete")}>Delete</button>
+                    <button type="button" className="muted" onClick={() => setMenu("")}>Cancel</button>
+                  </>
+                )}
+                {menu === "share" && (
+                  <>
+                    <button type="button" disabled={busy} onClick={toQuick}>{busy ? "Adding…" : "Add to Quick"}</button>
+                    <button type="button" onClick={() => { setMenu(""); share(); }}>Share to other apps</button>
                     <button type="button" className="muted" onClick={() => setMenu("")}>Cancel</button>
                   </>
                 )}

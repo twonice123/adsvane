@@ -214,7 +214,7 @@ function Maker({ businessId, addTo, onClose, onDone }: { businessId: string; add
   }
   return (
     <Sheet title={addTo ? `Add to ${addTo.title}` : "New highlight"} onClose={onClose}>
-      <p className="hl-help">Choose from your stories, or add photos and videos from your gallery. Highlights stay on your profile until you remove them.</p>
+      <p className="hl-help">Choose from your Quick posts, or add photos and videos from your gallery. Highlights stay on your profile until you remove them.</p>
       <div className="hl-grid">
         <button type="button" className="hl-tile hl-gal" onClick={() => input.current?.click()} disabled={!!busy}>
           {busy ? <span className="spin" aria-hidden="true" /> : (
@@ -233,8 +233,8 @@ function Maker({ businessId, addTo, onClose, onDone }: { businessId: string; add
           );
         })}
       </div>
-      {archive === null && <p className="muted" style={{ textAlign: "center" }}>Loading your stories…</p>}
-      {archive?.length === 0 && uploads.length === 0 && <p className="muted" style={{ textAlign: "center", fontSize: 14 }}>You have no stories yet. Tap Gallery to add photos or videos.</p>}
+      {archive === null && <p className="muted" style={{ textAlign: "center" }}>Loading your Quick posts…</p>}
+      {archive?.length === 0 && uploads.length === 0 && <p className="muted" style={{ textAlign: "center", fontSize: 14 }}>You have no Quick posts yet. Tap Gallery to add photos or videos.</p>}
       {err && <p className="err" role="alert">{err}</p>}
       <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={onFiles} />
       <button

@@ -98,7 +98,17 @@ export async function deletePhoto(photoId: string): Promise<{ error?: string }> 
   if (error) return { error: "Couldn't delete. Please try again." };
   const marker = `/storage/v1/object/public/${PHOTO_BUCKET}/`;
   const posters = own.all.map((x) => (x.poster_url && x.poster_url.includes(marker) ? decodeURIComponent(x.poster_url.split(marker)[1]) : null)).filter((x): x is string => !!x && x.startsWith(own.biz.id + "/"));
-  await own.supabase.storage.from(PHOTO_BUCKET).remove([...own.all.map((x) => x.path), ...posters]);
+  // A Quick or highlight made from this post still shows its file: keep that file.
+  const paths = own.all.map((x) => x.path);
+  const [{ data: inQuick }, { data: inHl }] = await Promise.all([
+    own.supabase.from("stories").select("path, poster_url").eq("business_id", own.biz.id).in("path", paths),
+    own.supabase.from("highlight_items").select("path").eq("business_id", own.biz.id).in("path", paths),
+  ]);
+  const keep = new Set([...(inQuick || []), ...(inHl || [])].map((r: { path: string }) => r.path));
+  const keepPosters = new Set(own.all.filter((x) => keep.has(x.path)).map((x) => x.poster_url));
+  const gone = own.all.filter((x) => !keep.has(x.path));
+  const gonePosters = posters.filter((p) => ![...keepPosters].some((k) => k && decodeURIComponent(k).endsWith(p)));
+  if (gone.length || gonePosters.length) await own.supabase.storage.from(PHOTO_BUCKET).remove([...gone.map((x) => x.path), ...gonePosters]);
   refresh(own.biz);
   return {};
 }
@@ -165,4 +175,25 @@ export async function loadViewers(photoId: string): Promise<Viewer[]> {
   const supabase = await createClient();
   const { data } = await supabase.rpc("photo_viewers", { p_photo: photoId });
   return (data as Viewer[]) || [];
+}
+
+// Add Quick (owner, from a post's ⋯ menu or Share): show the picture or video on screen
+// in the business's Quick for 24 hours. It uses the post's own file, no new upload.
+export async function addPostToQuick(photoId: string, shownUrl?: string): Promise<{ error?: string; businessId?: string }> {
+  const own = await ownPhoto(photoId);
+  if (!own) return { error: "You can only add your own posts to your Quick." };
+  const rows = own.all.length ? own.all : [{ id: own.photo.id, path: own.photo.path, poster_url: null }];
+  const pub = (p: string) => own.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(p).data.publicUrl;
+  const pick = rows.find((r) => shownUrl && pub(r.path) === shownUrl) || rows.find((r) => r.id === own.photo.id) || rows[0];
+  const isVideo = /\.(mp4|mov|webm)$/i.test(pick.path);
+  const { error } = await own.supabase.from("stories").insert({
+    business_id: own.biz.id,
+    path: pick.path,
+    url: pub(pick.path),
+    poster_url: isVideo ? pick.poster_url : null,
+    is_video: isVideo,
+  });
+  if (error) return { error: "Couldn't add it to your Quick. Please try again." };
+  refresh(own.biz);
+  return { businessId: own.biz.id };
 }

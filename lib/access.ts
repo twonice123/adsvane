@@ -5,7 +5,7 @@ import { PROMOTIONS_ON } from "@/lib/flags";
 export type Role = "full" | "posts" | "ads" | "view";
 export const ROLES: { key: Role; name: string; note: string }[] = [
   { key: "full", name: "Administrator", note: "Full account access, excluding password, security settings and account deletion." },
-  { key: "posts", name: "Content manager", note: "Create, edit and delete posts, videos and stories." },
+  { key: "posts", name: "Content manager", note: "Create, edit and delete posts, videos and Quick posts." },
   ...(PROMOTIONS_ON ? [{ key: "ads" as Role, name: "Ads manager", note: "Create and manage ad campaigns." }] : []),
   { key: "view", name: "Viewer", note: "Read-only access to your page, posts and reviews." },
 ];

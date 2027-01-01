@@ -8,7 +8,7 @@ export default function Guidelines() {
     <article className="wrap narrow legal" style={{ margin: "26px auto 60px" }}>
       <h1>Community Guidelines</h1>
       <p className="muted">Last updated {UPDATED}</p>
-      <p>Goozio is a place to discover local businesses and creators, share work, and connect with customers. These guidelines explain what is and isn&apos;t allowed. They apply to everything on Goozio: profiles, posts, clips, stories, sounds, captions, comments, reviews, messages to support and, when it launches, live video. They are part of our <Link href="/terms">Terms of Service</Link>.</p>
+      <p>Goozio is a place to discover local businesses and creators, share work, and connect with customers. These guidelines explain what is and isn&apos;t allowed. They apply to everything on Goozio: profiles, posts, clips, Quick posts, sounds, captions, comments, reviews, messages to support and, when it launches, live video. They are part of our <Link href="/terms">Terms of Service</Link>.</p>
       <nav className="legal-toc" aria-label="On this page">
         <a href="#safety">Safety</a>
         <a href="#respect">Respect</a>
@@ -26,7 +26,7 @@ export default function Guidelines() {
       <ul>
         <li><b>Violence and threats:</b> no threats, calls for violence, or content that praises or supports violent acts or violent groups.</li>
         <li><b>Dangerous activities:</b> no content that encourages acts likely to cause serious injury, including dangerous challenges.</li>
-        <li><b>Suicide and self-harm:</b> no content that promotes or gives instructions for suicide, self-harm or eating disorders. Sharing a personal story or recovery is allowed when it doesn&apos;t encourage harm. If someone is in immediate danger, contact local emergency services.</li>
+        <li><b>Suicide and self-harm:</b> no content that promotes or gives instructions for suicide, self-harm or eating disorders. Sharing a personal experience or recovery is allowed when it doesn&apos;t encourage harm. If someone is in immediate danger, contact local emergency services.</li>
         <li><b>Child safety:</b> we have zero tolerance for content that sexualizes, exploits or endangers anyone under 18. We remove it, disable the account and report it to the authorities where the law requires.</li>
         <li><b>Violent or graphic content:</b> no gory, shocking or extremely violent images or videos.</li>
       </ul>

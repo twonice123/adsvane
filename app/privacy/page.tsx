@@ -25,7 +25,7 @@ export default function Privacy() {
       </nav>
 
       <h2>About the Service</h2>
-      <p>Goozio helps people discover local businesses and creators. Anyone can create a free personal account to like, save, repost and comment, and to share their own posts and stories. Business accounts also get a business profile with their service type, contact options and address{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}.</p>
+      <p>Goozio helps people discover local businesses and creators. Anyone can create a free personal account to like, save, repost and comment, and to share their own posts and Quick posts. Business accounts also get a business profile with their service type, contact options and address{PROMOTIONS_ON ? ", and can choose to promote their profile" : ""}.</p>
 
       <h2 id="collect">1. Information we collect</h2>
       <h3>Information you give us</h3>
@@ -33,7 +33,7 @@ export default function Privacy() {
         <li><b>Account information:</b> your email address, first and last name, profile name, password and account type (personal or business). Passwords are stored only as a secure, one-way hash by our authentication provider; we cannot see them. If you add one, your phone number.</li>
         <li><b>Profile:</b> your profile picture and bio. Profiles are public.</li>
         <li><b>Business profile:</b> business name, service type, address or service area, phone number, website, social media links, description and other details you add. Business profiles are public.</li>
-        <li><b>Content:</b> the photos, videos, stories, captions, hashtags, text, stickers, sounds and voice recordings you add to posts, and the comments and reviews you write.</li>
+        <li><b>Content:</b> the photos, videos, Quick posts, captions, hashtags, text, stickers, sounds and voice recordings you add to posts, and the comments and reviews you write.</li>
         <li><b>Support and reports:</b> messages you send to Goozio support, files you attach such as screenshots or a photo of your ID when we need to confirm an account is yours, and the details in copyright, trademark or other reports you submit.</li>
         <li><b>Security and account settings:</b> two-step verification settings (including a secret used to check codes from your authenticator app), trusted contacts, a legacy contact, people you give delegated access to, and your privacy choices.</li>
         <li><b>Contacts, if you choose to sync them:</b> email addresses and phone numbers from the contacts you pick, converted on your device into secure one-way codes (hashes) before they reach us. We use them only to suggest accounts you may know, and you can remove them at any time.</li>
@@ -63,7 +63,7 @@ export default function Privacy() {
       <h2 id="use">3. How we use information</h2>
       <ul>
         <li>To create and run your account, let you log in, and keep your account secure, including security alerts and two-step verification.</li>
-        <li>To show profiles, posts, stories, clips and reviews, and to let you like, save, repost and comment.</li>
+        <li>To show profiles, posts, Quick posts, clips and reviews, and to let you like, save, repost and comment.</li>
         <li>To personalize what you see in Explore, Clips and Search, for example showing businesses near you first and showing more of the service types you open. Posts you have already seen are shown further down.</li>
         <li>To publish posts to connected Facebook and Instagram accounts when you ask us to, once that feature is available.</li>
         {PROMOTIONS_ON && <li>To show sponsored listings. Paid placements are always labeled &ldquo;Sponsored&rdquo;.</li>}
@@ -76,7 +76,7 @@ export default function Privacy() {
 
       <h2 id="share">4. Who we share information with</h2>
       <ul>
-        <li><b>The public:</b> profiles, posts, stories, clips, reposts, comments and reviews, and business pages, are visible to people using Goozio and may appear when a link is shared.</li>
+        <li><b>The public:</b> profiles, posts, Quick posts, clips, reposts, comments and reviews, and business pages, are visible to people using Goozio and may appear when a link is shared.</li>
         <li><b>People you choose:</b> people you give delegated access to can see and manage the parts of your account their role allows. Trusted and legacy contacts are only contacted for account recovery or legacy requests.</li>
         <li><b>Service providers</b> who run the Service for us under contract and only on our instructions: Vercel (website hosting), Supabase (database, file storage and sign-in), and email delivery providers. If you choose a language other than English, the text on the screen is sent to Google&apos;s translation service to translate it.</li>
         <li><b>Meta</b> (Facebook and Instagram), only the posts a business owner chooses to publish to their own connected accounts, once that feature is available.</li>
@@ -86,7 +86,7 @@ export default function Privacy() {
       <p>Our providers may process information in the United States and other countries. When information moves between countries, we use safeguards required by law.</p>
 
       <h2 id="keep">5. How long we keep information</h2>
-      <p>We keep account and profile information while your account is open. Stories disappear from view after 24 hours. Security records such as sign-in history are kept for a limited time. Support messages, reports and ID photos are kept only as long as needed to resolve the request and meet legal duties. When you delete your account, we delete your personal information within 30 days, except where we must keep limited records by law. Copies in routine backups are overwritten within 30 more days. Facebook and Instagram connection data is deleted as described in section 2.</p>
+      <p>We keep account and profile information while your account is open. Quick posts disappear from view after 24 hours. Security records such as sign-in history are kept for a limited time. Support messages, reports and ID photos are kept only as long as needed to resolve the request and meet legal duties. When you delete your account, we delete your personal information within 30 days, except where we must keep limited records by law. Copies in routine backups are overwritten within 30 more days. Facebook and Instagram connection data is deleted as described in section 2.</p>
 
       <h2>6. Security</h2>
       <p>We use encrypted connections (HTTPS), hashed passwords, optional two-step verification, sign-in alerts, private storage for support files, and database rules that let each person see and change only their own private information. No method of storage or transfer is completely secure, but we work to protect your information.</p>
@@ -95,7 +95,7 @@ export default function Privacy() {
       <p>The Service is only for people aged 18 and over (or the age of majority in their country, if higher). We ask for your date of birth when you create an account, keep it private, and use it to confirm you are old enough and, in the future, to match it with an identity check. We do not knowingly allow anyone under 18 to use Goozio. If we learn that an account belongs to someone under 18, we suspend it and delete its information. If you believe a minor is using Goozio, contact us.</p>
 
       <h2 id="delete">8. Deleting your data</h2>
-      <p>You can delete your account yourself at any time in <b>Settings and privacy</b> &gt; <b>Security and privacy</b> &gt; <b>Deactivate or delete account</b>. Deactivating hides your page without deleting anything. Deleting removes your profile, business pages, posts, stories, likes, saves, reposts and comments. You can also contact us <ContactLine subject="Delete my account" /> from the email address on your account. More details are on our <Link href="/data-deletion">data deletion page</Link>.</p>
+      <p>You can delete your account yourself at any time in <b>Settings and privacy</b> &gt; <b>Security and privacy</b> &gt; <b>Deactivate or delete account</b>. Deactivating hides your page without deleting anything. Deleting removes your profile, business pages, posts, Quick posts, likes, saves, reposts and comments. You can also contact us <ContactLine subject="Delete my account" /> from the email address on your account. More details are on our <Link href="/data-deletion">data deletion page</Link>.</p>
 
       <h2 id="rights">9. Your rights and choices</h2>
       <ul>

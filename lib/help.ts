@@ -33,7 +33,7 @@ export const ARTICLES: Article[] = [
     sections: [
       { id: "diff", h: "What's the difference", body: [
         { list: [
-          "**Personal account:** like, save and repost posts, save businesses, comment, and share your own posts and stories.",
+          "**Personal account:** like, save and repost posts, save businesses, comment, and share your own posts and Quick posts.",
           "**Business account:** everything a personal account can do, plus a business profile with your service type, contact options, address and reviews.",
         ] },
       ] },
@@ -78,7 +78,7 @@ export const ARTICLES: Article[] = [
       { id: "what", h: "Types of account restrictions", body: [
         { p: "If an account or post breaks our [Community Guidelines](/guidelines) or [Terms of Service](/terms), we may limit what it can do. Depending on the issue, this can include:" },
         { list: [
-          "**Content removal:** a post, clip, story, sound or comment is taken down.",
+          "**Content removal:** a post, clip, Quick post, sound or comment is taken down.",
           "**Feature limits:** posting, commenting or editing your page is paused for a period of time.",
           "**Page disabled:** your page is turned off and no longer visible to others.",
         ] },
@@ -99,7 +99,7 @@ export const ARTICLES: Article[] = [
       ] },
       { id: "delete", h: "Permanently delete your account", body: [
         { steps: [SETTINGS, "Tap **Security and privacy**, then **Deactivate or delete account**.", "Tap **Delete my account**, confirm, then enter your email and password."] },
-        { p: "This removes your profile, business pages, posts, videos, stories, likes, saves, reposts and comments. It can't be undone. Consider [downloading your data](/help/download-data) first." },
+        { p: "This removes your profile, business pages, posts, videos, Quick posts, likes, saves, reposts and comments. It can't be undone. Consider [downloading your data](/help/download-data) first." },
       ] },
     ],
   },
@@ -248,15 +248,18 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
-    slug: "stories", topic: "posting", title: "Stories",
+    slug: "quick", topic: "posting", title: "Quick",
     sum: "Share a photo or video that disappears after 24 hours.",
     sections: [
-      { id: "add", h: "Add a story", body: [
+      { id: "add", h: "Add to your Quick", body: [
         { steps: ["Go to your page.", "Tap the small **+** on the corner of your profile picture.", "Pick a photo or a video (up to 30 seconds) and share."] },
-        { p: "A colored ring appears around your profile picture while your story is live. People tap your picture to watch it. Stories disappear after 24 hours." },
+        { p: "A colored ring appears around your profile picture while your Quick is live. People tap your picture to watch it. Quick posts disappear after 24 hours." },
       ] },
-      { id: "delete", h: "Delete a story", body: [
-        { steps: ["Tap your profile picture to open your story.", "Tap **Delete**."] },
+      { id: "post", h: "Add one of your posts to your Quick", body: [
+        { steps: ["Open the post on your page.", "Tap **⋯** (More options) or the **Share** button.", "Tap **Add to Quick**. Your Quick opens so you can see it."] },
+      ] },
+      { id: "delete", h: "Delete a Quick post", body: [
+        { steps: ["Tap your profile picture to open your Quick.", "Tap **Delete**."] },
       ] },
     ],
   },
@@ -308,7 +311,7 @@ export const ARTICLES: Article[] = [
     sum: "What's public on Goozio and what stays private.",
     sections: [
       { id: "public", h: "Visible to others", body: [
-        { list: ["Your profile name, profile picture and bio.", "Your posts, stories, clips and reposts.", "Business pages: business name, service type, contact options and address you add.", "Comments and reviews you write."] },
+        { list: ["Your profile name, profile picture and bio.", "Your posts, Quick posts, clips and reposts.", "Business pages: business name, service type, contact options and address you add.", "Comments and reviews you write."] },
       ] },
       { id: "private", h: "Kept private", body: [
         { list: ["Your email address, phone number and password.", "Your devices, sign-ins and security settings.", "Your saved items and support conversations.", "Your exact location."] },
@@ -425,7 +428,7 @@ export const ARTICLES: Article[] = [
 export const TOPICS: { id: string; title: string; icon: string }[] = [
   { id: "account", title: "Account", icon: "people" },
   { id: "security", title: "Login and security", icon: "shield" },
-  { id: "posting", title: "Posts, stories and clips", icon: "app" },
+  { id: "posting", title: "Posts, Quick and clips", icon: "app" },
   { id: "business", title: "Business profiles", icon: "contacts" },
   { id: "privacy", title: "Privacy and data", icon: "lock" },
   { id: "safety", title: "Safety and reporting", icon: "flag" },

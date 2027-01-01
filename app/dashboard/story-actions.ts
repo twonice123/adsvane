@@ -19,13 +19,13 @@ export async function addStory(businessId: string, path: string, poster: string)
   if (!biz) return { error: "Please sign in again." };
   const ok = (p: string, ext: RegExp) => p.startsWith(`${biz.id}/story-`) && ext.test(p) && !p.includes("..");
   const isVideo = /\.(mp4|mov|webm)$/.test(path);
-  if (!ok(path, /\.(jpg|mp4|mov|webm)$/) || (poster && !ok(poster, /\.jpg$/))) return { error: "Couldn't add the story. Please try again." };
+  if (!ok(path, /\.(jpg|mp4|mov|webm)$/) || (poster && !ok(poster, /\.jpg$/))) return { error: "Couldn't add to your Quick. Please try again." };
   const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   const poster_url = poster ? supabase.storage.from(PHOTO_BUCKET).getPublicUrl(poster).data.publicUrl : null;
   const { error } = await supabase.from("stories").insert({ business_id: biz.id, path, url, poster_url, is_video: isVideo });
   if (error) {
     await supabase.storage.from(PHOTO_BUCKET).remove([path, ...(poster ? [poster] : [])]);
-    return { error: "Couldn't add the story. Please try again." };
+    return { error: "Couldn't add to your Quick. Please try again." };
   }
   revalidatePath(`/dashboard/${biz.id}`);
   revalidatePath(`/b/${biz.slug}`);
@@ -39,8 +39,13 @@ export async function deleteStory(businessId: string, storyId: string): Promise<
   if (!s) return { error: "Couldn't delete it." };
   await supabase.from("stories").delete().eq("id", storyId).eq("business_id", biz.id);
   // A highlight still shows this story: keep its file.
-  const { count: kept } = await supabase.from("highlight_items").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("path", s.path);
-  if (kept) {
+  // So does a post the Quick was made from (Add to Quick), or another Quick of the same post.
+  const [{ count: kept }, { count: post }, { count: twin }] = await Promise.all([
+    supabase.from("highlight_items").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("path", s.path),
+    supabase.from("business_photos").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("path", s.path),
+    supabase.from("stories").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("path", s.path),
+  ]);
+  if (kept || post || twin) {
     revalidatePath(`/dashboard/${biz.id}`);
     revalidatePath(`/b/${biz.slug}`);
     return {};
