@@ -46,7 +46,7 @@ export function Minors({ start }: { start: boolean }) {
       <span className="sp-ic"><Ic n="eye" /></span>
       <span className="sp-txt">
         <b>Allow viewers under 18</b>
-        <small>{on ? "On: your posts, videos and stories are visible to all age groups." : "Off (default): your content is restricted to users aged 18 and over. Enable only if your content is suitable for minors."}</small>
+        <small>{on ? "On: your posts, videos and Quick posts are visible to all age groups." : "Off (default): your content is restricted to users aged 18 and over. Enable only if your content is suitable for minors."}</small>
       </span>
       <Switch on={on} busy={busy} label="Allow viewers under 18" onClick={flip} />
       {err && <p className="err" role="alert" style={{ width: "100%", margin: "6px 0 0" }}>{err}</p>}

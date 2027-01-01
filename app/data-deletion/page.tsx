@@ -25,7 +25,7 @@ export default function DataDeletion() {
         <li>Tap <b>Security and privacy</b>, then <b>Deactivate or delete account</b>.</li>
         <li>Tap <b>Delete my account</b>, confirm, and enter your email and password.</li>
       </ol>
-      <p>This removes your profile, business pages, photos and videos, stories, saves, likes, reposts and comments. If you only want a break, choose <b>Pause my account</b> instead.</p>
+      <p>This removes your profile, business pages, photos and videos, Quick posts, saves, likes, reposts and comments. If you only want a break, choose <b>Pause my account</b> instead.</p>
 
       <h2>Or ask us to delete it</h2>
       <ol>

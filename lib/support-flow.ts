@@ -142,7 +142,7 @@ export const FLOWS: Record<string, Flow> = {
     start: {
       say: [
         "A few things fix most upload problems:",
-        "• Videos can be up to 3 minutes, stories up to 30 seconds.\n• Use a strong Wi-Fi or data connection.\n• Close and reopen the app, then try again.",
+        "• Videos can be up to 3 minutes, Quick posts up to 30 seconds.\n• Use a strong Wi-Fi or data connection.\n• Close and reopen the app, then try again.",
         "Did that help?",
       ],
       options: helped,
