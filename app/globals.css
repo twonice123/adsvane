@@ -2643,3 +2643,5 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .ed-shapes i{display:block;height:22px;border:2px solid currentColor;border-radius:3px}
 .ed-shapes i.free{width:22px;border-style:dashed}
 .ed-hint.low{top:auto;bottom:calc(env(safe-area-inset-bottom) + 84px);left:14px;right:90px;transform:none;white-space:normal;line-height:1.35;border-radius:14px}
+.ed-paused{position:absolute;left:50%;top:50%;z-index:3;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ed-paused svg{margin-left:4px}

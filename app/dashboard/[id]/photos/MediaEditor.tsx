@@ -108,6 +108,36 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
   const [cut, setCut] = useState<{ a: number; b: number }>({ a: 0, b: 0 });
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [cutSeen, setCutSeen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const tapEmpty = useRef<{ x: number; y: number } | null>(null);
+  // Some phone videos don't say how long they are until they've been read to the end once.
+  const lengthFixing = useRef(false);
+  function gotLength(v: HTMLVideoElement) {
+    if (v.videoWidth) setAr(v.videoWidth / v.videoHeight);
+    if (!Number.isFinite(v.duration)) {
+      if (!lengthFixing.current && v.readyState >= 1) {
+        lengthFixing.current = true;
+        v.currentTime = 1e7;
+      }
+      return;
+    }
+    if (lengthFixing.current) {
+      lengthFixing.current = false;
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+    if (Math.abs(v.duration - dur) < 0.01) return;
+    setDur(v.duration);
+    setCut({ a: 0, b: Math.min(v.duration, MAX_SECONDS) });
+  }
+  function togglePlay() {
+    const v = vid.current;
+    if (!v) return;
+    if (v.paused) {
+      if (v.currentTime < cutA || v.currentTime >= cutB - 0.05) v.currentTime = cutA;
+      v.play().catch(() => {});
+    } else v.pause();
+  }
   const cutting = panel === "cut";
   // While cutting, the whole picture shows with the crop frame on it; otherwise only the kept part.
   const ar = cutting ? srcAr : (srcAr * crop.w) / crop.h;
@@ -430,7 +460,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     const v = vid.current;
     if (!isVideo || !v || !dur) return;
     const keep = () => {
-      if (rec) return;
+      if (rec || barDrag.current || lengthFixing.current) return;
       if (v.currentTime < cutA - 0.15 || v.currentTime >= cutB) v.currentTime = cutA;
     };
     v.addEventListener("timeupdate", keep);
@@ -456,6 +486,9 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
         x?.drawImage(v, 0, 0, c.width, c.height);
         out.push(c.toDataURL("image/jpeg", 0.6));
       }
+      // Let go of the extra player right away: phones can only run a few videos at once.
+      v.removeAttribute("src");
+      v.load();
       if (!stop) setThumbs(out);
     })();
     return () => {
@@ -473,6 +506,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     barDrag.current = which;
+    vid.current?.pause();
   }
   function barMove(e: React.PointerEvent) {
     const w = barDrag.current;
@@ -490,9 +524,18 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       a = Math.max(0, a);
       b = Math.min(dur, b);
       const v = vid.current;
-      if (v) v.currentTime = w === "a" ? a : Math.max(a, b - 1.5);
+      // Show the frame under the handle, one seek at a time so slower phones keep up.
+      if (v && !v.seeking) v.currentTime = w === "a" ? a : Math.max(a, b - 0.1);
       return { a, b };
     });
+  }
+  function barUp() {
+    if (!barDrag.current) return;
+    barDrag.current = null;
+    const v = vid.current;
+    if (!v) return;
+    v.currentTime = cutA;
+    v.play().catch(() => {});
   }
 
   const selected = items.find((i) => i.id === sel) || null;
@@ -592,6 +635,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       return;
     }
     if (fingers.current.size === 2) {
+      tapEmpty.current = null;
       const g = twoFingers();
       const c = canvas.current!;
       // Pinch the text under the first finger, else the selected one, else the one closest to the fingers.
@@ -610,7 +654,11 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     if (fingers.current.size > 2) return;
     pinched.current = false;
     const hit = hitAt(nx, ny);
-    if (!hit) return setSel(null);
+    if (!hit) {
+      if (sel) return setSel(null);
+      tapEmpty.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
     drag.current = { id: hit.id, dx: nx - hit.x, dy: ny - hit.y, moved: false, sx: e.clientX, sy: e.clientY };
     setSel(hit.id);
   }
@@ -647,6 +695,9 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     }
     const d = drag.current;
     drag.current = null;
+    const te = tapEmpty.current;
+    tapEmpty.current = null;
+    if (te && !pinched.current && isVideo && !panel && Math.hypot(e.clientX - te.x, e.clientY - te.y) < 10) return togglePlay();
     if (typingNow()) {
       // A tap (not a move) while typing brings the keyboard back.
       if (!d?.moved && !pinched.current) {
@@ -661,6 +712,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
     if (it?.kind === "text") openText(it);
   }
   function onCancelPtr(e: React.PointerEvent) {
+    tapEmpty.current = null;
     fingers.current.delete(e.pointerId);
     if (fingers.current.size < 2) pinch.current = null;
     drag.current = null;
@@ -829,6 +881,7 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       console.error("editor", e);
       setBusy("");
       setErr("We couldn't finish your edits on this phone. Try again, or post without them.");
+      vid.current?.play().catch(() => {});
     }
   }
 
@@ -918,19 +971,34 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       a.currentTime = 0;
       a.play().catch(() => {});
     }
-    await new Promise<void>((res) => {
+    let lastT = -1, lastMove = performance.now(), nudged = false;
+    const finished = await new Promise<boolean>((res) => {
       const frame = () => {
         const t = base ? base.currentTime : (performance.now() - t0) / 1000;
         draw(t);
         const done = base ? t - cutA : t;
         setBusy(`Preparing your video… ${Math.min(99, Math.round((done / seconds) * 100))}%`);
-        if ((base && base.ended) || done >= seconds) return res();
+        if ((base && base.ended) || done >= seconds) return res(true);
+        // If the phone stops feeding the video, give it a push, and never wait forever.
+        if (base) {
+          const now = performance.now();
+          if (t !== lastT) { lastT = t; lastMove = now; nudged = false; }
+          else if (now - lastMove > 1500 && !nudged) { nudged = true; base.play().catch(() => {}); }
+          else if (now - lastMove > 6000) return res(done >= seconds * 0.9);
+        }
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     });
     mr.stop();
     await done;
+    if (!finished) {
+      base?.pause();
+      els.forEach((a) => a.pause());
+      holder.remove();
+      ac.close().catch(() => {});
+      throw new Error("stalled");
+    }
     base?.pause();
     els.forEach((a) => a.pause());
     holder.remove();
@@ -987,12 +1055,15 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
       <div className="ed-mid" onPointerDown={() => !panel && setSel(null)}>
         <div className="ed-stage" ref={stage} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancelPtr} style={{ ["--ar" as string]: ar }}>
           {isVideo ? (
-            <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} style={mediaStyle} onLoadedMetadata={(e) => { const v = e.currentTarget; setDur(v.duration); if (Number.isFinite(v.duration)) setCut({ a: 0, b: Math.min(v.duration, MAX_SECONDS) }); if (v.videoWidth) setAr(v.videoWidth / v.videoHeight); }} />
+            <video ref={vid} src={url} autoPlay loop playsInline muted={!origOn} style={mediaStyle} onLoadedMetadata={(e) => gotLength(e.currentTarget)} onDurationChange={(e) => gotLength(e.currentTarget)} onPlay={() => setPaused(false)} onPause={() => setPaused(true)} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img ref={img} src={url} alt="" style={mediaStyle} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setAr(i.naturalWidth / i.naturalHeight); }} onError={() => onDone(file, false)} />
           )}
           <canvas ref={canvas} className="ed-layer" style={cutting ? { display: "none" } : undefined} />
+          {isVideo && paused && !panel && !busy && !hidden && (
+            <span className="ed-paused" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="#fff" /></svg></span>
+          )}
           {cutting && (
             <div
               className="ed-cropbox"
@@ -1128,11 +1199,11 @@ export default function MediaEditor({ file, businessId, hidden = false, onCancel
 
       {cutting && (
         <div className="ed-panel ed-cut" onPointerDown={(e) => e.stopPropagation()}>
-          <div className="ed-ph"><b>{isVideo ? "Cut and crop" : "Crop"}</b><button type="button" className="ed-chip on" onClick={() => setPanel("")}>Done</button></div>
+          <div className="ed-ph"><b>{isVideo ? "Cut and crop" : "Crop"}</b><button type="button" className="ed-chip on" onClick={() => { setPanel(""); const v = vid.current; if (v) { v.currentTime = cutA; v.play().catch(() => {}); } }}>Done</button></div>
           {isVideo && dur > 0 && (
             <>
               <p className="ed-note">Drag the ends to keep only the part you want{dur > MAX_SECONDS ? ` (up to ${MAX_SECONDS} seconds)` : ""}.</p>
-              <div className="ed-bar" ref={bar} onPointerMove={barMove} onPointerUp={() => (barDrag.current = null)} onPointerCancel={() => (barDrag.current = null)}>
+              <div className="ed-bar" ref={bar} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp}>
                 <div className="ed-thumbs" aria-hidden="true">
                   {thumbs.map((t, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
