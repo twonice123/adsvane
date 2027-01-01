@@ -2698,3 +2698,6 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .staff-age{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;margin:8px 0}
 .staff-age small{display:block;color:#6f6483}
 .staff-age.off{border:1.5px solid #f3c2cf;background:#fff6f8}
+
+/* Edit profile: the bio box grows to show the whole bio (no hidden last line). */
+.ef textarea.ef-bio { field-sizing: content; min-height: 6.5em; }

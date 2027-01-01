@@ -265,3 +265,10 @@ export function okCategory(c: string) {
 /** Bios are up to 150 characters, like other apps. Emoji count as one and a line break as one. */
 export const BIO_MAX = 150;
 export const bioLen = (s: string) => Array.from(s.replace(/\r\n?/g, "\n")).length;
+// Like Instagram: typing stops at the limit instead of failing on Save.
+// (An older bio that is already longer can still be shortened, just not made longer.)
+export function clipBio(next: string, prev: string) {
+  const n = bioLen(next);
+  if (n <= BIO_MAX || n <= bioLen(prev)) return next;
+  return Array.from(next.replace(/\r\n?/g, "\n")).slice(0, Math.max(BIO_MAX, bioLen(prev))).join("");
+}

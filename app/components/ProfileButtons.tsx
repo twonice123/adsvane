@@ -1,9 +1,9 @@
 "use client";
 import { shareWithPic, prefetchPic } from "@/lib/sharePic";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { keepFields } from "@/lib/keepFields";
 import { useRouter } from "next/navigation";
-import { BIO_MAX, CATEGORIES, bioLen, whereText } from "@/lib/data";
+import { BIO_MAX, CATEGORIES, bioLen, clipBio, whereText } from "@/lib/data";
 import { saveProfile, type ProfileState } from "@/app/dashboard/actions";
 import LocationInput from "./LocationInput";
 import ManualAddress from "./ManualAddress";
@@ -73,12 +73,19 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfile, {});
   const [bio, setBio] = useState(p.description || "");
   const router = useRouter();
+  const errRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (state.ok) {
       router.refresh();
       onDone();
     }
   }, [state.ok, router, onDone]);
+  // A problem is shown right by the field it's about, and scrolled into view,
+  // so a Save that didn't go through never looks like it did nothing.
+  const bioErr = state.error && /bio/i.test(state.error) ? state.error : "";
+  useEffect(() => {
+    if (state.error) errRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [state]);
 
   return (
     <form onSubmit={keepFields(action)} className="ef">
@@ -95,7 +102,8 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
       </label>
       <label className="ff">
         <span>Bio <em className={bioLen(bio) > BIO_MAX ? "over" : undefined}>{bioLen(bio)}/{BIO_MAX}</em></span>
-        <textarea name="description" maxLength={2000} rows={4} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What you do, your prices or deposit, how to book." />
+        <textarea name="description" maxLength={2000} rows={5} className="ef-bio" value={bio} onChange={(e) => setBio(clipBio(e.target.value, bio))} placeholder="What you do, your prices or deposit, how to book." />
+        {bioErr && <small className="err" role="alert" ref={errRef as React.RefObject<HTMLElement>}>{bioErr}</small>}
       </label>
       <label className="ff">
         <span>Website</span>
@@ -124,7 +132,7 @@ function EditForm({ p, onDone }: { p: ProfileInfo; onDone: () => void }) {
         <span>Show my full address on my page<small className="pub-note">Note: This address will be shown in public.</small></span>
       </label>
 
-      {state.error && <p className="err" role="alert">{state.error}</p>}
+      {state.error && !bioErr && <p className="err" role="alert" ref={errRef as React.RefObject<HTMLParagraphElement>}>{state.error}</p>}
       <div className="ef-save">
         <button className="b" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
         <a className="b ghost" href={`/dashboard/${p.id}/edit`}>Hours, services &amp; social links</a>
