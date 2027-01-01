@@ -58,6 +58,21 @@ const review = (what: string): Flow => ({
 });
 
 export const FLOWS: Record<string, Flow> = {
+  // Accounts whose date of birth shows the person is under the minimum age (18).
+  "Account disabled": {
+    start: {
+      say: [
+        "Your account was disabled because the date of birth on it shows you are under 18. Goozio is only for people aged 18 and over.",
+        "If your date of birth was entered by mistake, you can send an appeal. Add a photo of your government ID that shows your real date of birth. Our team will review it and reply here.",
+      ],
+      options: [
+        { label: "Send an appeal", next: "appeal" },
+        { label: "Talk to a live agent", next: "agent" },
+      ],
+    },
+    appeal,
+    agent,
+  },
   "Page disabled": review("page was turned off"),
   "Page restricted": review("page has limits on it"),
   "Forgot password": {

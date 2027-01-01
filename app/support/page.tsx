@@ -8,13 +8,14 @@ export const dynamic = "force-dynamic";
 
 // Everyone (owners and customers) chats with Goozio support here.
 // Staff answer from /support/inbox for now.
-export default async function Support() {
+export default async function Support({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const sp = await searchParams;
   const supabase = await createClient();
   const me = await getMe(supabase);
   if (!me) redirect("/login?who=member&next=/support");
   return (
     <div className="wrap narrow sc-wrap">
-      <Chat userId={me.id} me={me.id} staff={false} title="Goozio support" email={me.email} />
+      <Chat userId={me.id} me={me.id} staff={false} title="Goozio support" email={me.email} startTopic={sp.topic} />
     </div>
   );
 }

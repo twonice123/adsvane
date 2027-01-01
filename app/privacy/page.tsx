@@ -92,7 +92,7 @@ export default function Privacy() {
       <p>We use encrypted connections (HTTPS), hashed passwords, optional two-step verification, sign-in alerts, private storage for support files, and database rules that let each person see and change only their own private information. No method of storage or transfer is completely secure, but we work to protect your information.</p>
 
       <h2>7. Children</h2>
-      <p>The Service is not meant for children under 13 (or the higher minimum age in their country), and we do not knowingly collect information from them. If you believe a child has given us information, contact us and we will delete it.</p>
+      <p>The Service is only for people aged 18 and over (or the age of majority in their country, if higher). We ask for your date of birth when you create an account, keep it private, and use it to confirm you are old enough and, in the future, to match it with an identity check. We do not knowingly allow anyone under 18 to use Goozio. If we learn that an account belongs to someone under 18, we suspend it and delete its information. If you believe a minor is using Goozio, contact us.</p>
 
       <h2 id="delete">8. Deleting your data</h2>
       <p>You can delete your account yourself at any time in <b>Settings and privacy</b> &gt; <b>Security and privacy</b> &gt; <b>Deactivate or delete account</b>. Deactivating hides your page without deleting anything. Deleting removes your profile, business pages, posts, stories, likes, saves, reposts and comments. You can also contact us <ContactLine subject="Delete my account" /> from the email address on your account. More details are on our <Link href="/data-deletion">data deletion page</Link>.</p>

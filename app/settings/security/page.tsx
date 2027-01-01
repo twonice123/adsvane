@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/auth";
 import { loadDevices, loadSecurity } from "@/lib/security";
 import { Row, Top } from "./ui";
-import { Minors, SaveLogin } from "./Toggles";
+import { SaveLogin } from "./Toggles";
 
 export const metadata = { title: "Security and privacy", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -33,7 +33,6 @@ export default async function SecurityHub() {
       </div>
       <p className="sp-head">Privacy</p>
       <div className="sp-list">
-        <Minors start={settings.allow_minors} />
         <Row href="/settings/security/report" icon="flag" title="Report a problem" note="Report copyright or trademark infringement, or other content that breaks our rules" />
         <Row href="/copyright" icon="shield" title="Copyright policy" />
       </div>

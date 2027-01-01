@@ -19,7 +19,7 @@ export default async function AccountHub() {
       <Top title="Account" back="/settings" />
       <div className="sp-list" style={{ marginTop: 14 }}>
         {biz && <Row href="/settings/business" icon="app" title="Business details" note="Business name, service type, contact information and address" />}
-        <Row href="/settings/profile" icon="mail" title="Personal details" note="Phone number and email address" />
+        <Row href="/settings/profile" icon="mail" title="Personal details" note="Phone number, email and date of birth" />
         <Row href="/settings/security/password?from=account" icon="key" title="Password" />
         {!biz && <Row href="/settings/account-type" icon="app" title="Switch to business account" note="You're currently using a personal account. Switch to a business account to get a business profile, reviews and contact tools." />}
         <Row href="/settings/account/legacy" icon="people" title="Account legacy" note="Plan ahead for how your account will be managed." value={s?.legacy_name ? "On" : undefined} on={!!s?.legacy_name} />

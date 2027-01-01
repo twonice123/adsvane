@@ -34,7 +34,7 @@ export default function LivePolicy() {
       <ul>
         <li>show or describe anything our Community Guidelines don&apos;t allow, including nudity, sexual content, violence, hate, harassment or dangerous acts;</li>
         <li>go live while driving or operating a vehicle, or in any situation where it puts you or others at risk;</li>
-        <li>show anyone under 18 unless a parent or guardian is present and they are dressed and behaving appropriately. Minors may never host a live alone;</li>
+        <li>show anyone under 18 unless a parent or guardian is present and they are dressed and behaving appropriately. Minors may never host, co-host or join a live as a guest;</li>
         <li>stream other people&apos;s content without permission, including TV, films, sports broadcasts, concerts or music you don&apos;t have the rights to;</li>
         <li>film people in private places, such as homes, restrooms, changing rooms or treatment rooms, without their clear consent;</li>
         <li>show private information, such as addresses, ID documents, payment cards or screens with personal data;</li>
