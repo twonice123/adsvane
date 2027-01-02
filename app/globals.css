@@ -2800,3 +2800,23 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-inapp,.lv-fx-off{background:#f1f1f2}
 .lv-terms{margin:0 0 2px;text-align:center;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lv-terms a{color:#fff;font-weight:600;text-decoration:underline}
+
+/* ===== Jan 2 2027 — Less purple (user's ask) =====
+   Top bar: no purple band. "Goozio", the bell and ☰ sit on the page's own background in plain dark writing.
+   Heart next to Contact: plain outline like the star, repost, save and share icons.
+   Quick ring, highlight circles and the bottom-menu +: neutral, no purple. */
+.bar{background:#f6f1fb linear-gradient(180deg,#f3edfc 0%,#faf3f9 55%,#fdf2f8 100%) fixed;box-shadow:none;color:var(--bar-ink,#111)}
+.bar .logo,.bar .logo span{color:var(--bar-ink,#111)}
+.bar .bell,.bar .menu-btn,.bar .nav a{color:var(--bar-ink,#111)}
+.bar .bell:hover,.bar .menu-btn:hover{background:rgba(0,0,0,.06)}
+.bar .acct-btn{background:transparent;color:var(--bar-ink,#111);border-color:rgba(0,0,0,.18)}
+.mp-heart{filter:none!important}
+.mp-heart path{fill:none!important;stroke:currentColor!important;stroke-opacity:1!important}
+.sp-new,.mp-biz .mp-pic .sp.sp-new{background:var(--t-btn,#111)}
+.sp-seen,.mp-biz .mp-pic .sp.sp-seen{background:#d9d9de}
+.mp-biz .mp-pic .sp{box-shadow:none}
+.mp-biz .sp-add{background:var(--t-btn,#111)}
+.hl-circle{box-shadow:0 0 0 1.5px #dcdce0}
+.hl-circle i{color:#111}
+.hl-new{color:#111;background:#fff;border-color:#c8c8ce}
+.bnav .bnav-plus::before{background:#111;box-shadow:0 3px 10px rgba(0,0,0,.22)}
