@@ -2779,3 +2779,22 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .gz-sheet h3{color:#8a8a8e}
 .gz-card.big{color:#222}
 .gz-card.big.on i::after{background:#111}
+
+/* Jan 2 2027 — Live screens: same clean look as the camera, no purple. */
+.lv-shade-top{background:linear-gradient(180deg,rgba(0,0,0,.3),transparent)}
+.lv-shade.tall{height:40%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
+.lv-setup .lv-setup-card,.lv-setup-card{background:rgba(0,0,0,.35);border:0}
+.lv-setup-bottom .lv-agree{background:rgba(0,0,0,.35)}
+.lv-agree input{accent-color:#fff}
+.lv-agree a,.lv-setup a{color:#fff;text-decoration:underline}
+.lv-title-pill,.lv-title-chip,.lv-host,.lv-chip,.lv-note,.lv-unmute,.lv-muted-tag,.lv-count small{background:rgba(0,0,0,.35);border:0}
+.lv-c,.lv-welcome{background:rgba(0,0,0,.3)}
+.lv-ib{background:rgba(0,0,0,.3);border:0}
+.lv-pic{background:#3a3a3c}
+.lv-go,.lv-gt-send,.lv-send,.lv-heart{background:#ff3b30;box-shadow:none}
+.lv-tag{background:#ff3b30;box-shadow:none}
+.lv-now-ring{background:#ff3b30}
+.lv-done-badge,.lv-coins span{background:#111}
+.lv-stats b,.lv-link,.lv-tray small,.lv-inapp,.lv-fx-off{color:#111}
+.lv-tray-note{color:#555}
+.lv-inapp,.lv-fx-off{background:#f1f1f2}
