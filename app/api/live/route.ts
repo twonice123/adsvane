@@ -18,6 +18,9 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { title?: string; businessId?: string | null; lat?: number; lng?: number; cam?: unknown };
   console.log("live: start", JSON.stringify(body.cam ?? null).slice(0, 400));
   const title = String(body.title || "").trim().slice(0, TITLE_MAX);
+  // Adults only: needs a date of birth on file showing 18+ (checked again in live_begin).
+  const { data: ok } = await supabase.rpc("can_go_live");
+  if (ok !== true) return NextResponse.json({ error: "Only members 18 or older can go LIVE. If you haven't added your date of birth yet, add it in Settings." }, { status: 403 });
 
 
   const made = await fetch(svc.base, {

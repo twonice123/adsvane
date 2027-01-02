@@ -23,7 +23,8 @@ export default function LivePolicy() {
 
       <h2 id="who">1. Who can go live</h2>
       <ul>
-        <li>Hosts must be at least 18 years old.</li>
+        <li>Hosts must be at least 18 years old. The date of birth on your account must show this before you can go live.</li>
+        <li>Children under 18 may appear in a live only while their parent or guardian is there with them. Minors may never host, co-host or join a live as a guest.</li>
         <li>The account must be in good standing, with no recent serious violations of our rules.</li>
         <li>Goozio may add other requirements, such as a verified email or phone number, or a minimum account age, and may change them over time.</li>
         <li>Going live is a privilege. We may limit or remove access to live for any account that breaks this policy.</li>

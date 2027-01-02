@@ -2798,3 +2798,5 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .lv-stats b,.lv-link,.lv-tray small,.lv-inapp,.lv-fx-off{color:#111}
 .lv-tray-note{color:#555}
 .lv-inapp,.lv-fx-off{background:#f1f1f2}
+.lv-terms{margin:0 0 2px;text-align:center;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lv-terms a{color:#fff;font-weight:600;text-decoration:underline}
