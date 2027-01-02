@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // Round icon buttons, like a classifieds home screen. Add more as new features come.
 const TI = (d: string) => <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />;
 const TILES: { label: string; href: string; color: string; icon: React.ReactNode }[] = [
-  { label: "Find services", href: "/find", color: "#4c3a99", icon: TI('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>') },
+  { label: "Find services", href: "/find", color: "#111111", icon: TI('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>') },
   { label: "Hair & braids", href: "/find?q=braids%20near%20me", color: "#d10869", icon: TI('<path d="M7 21c0-6 2-9 2-13a3 3 0 0 1 6 0c0 4 2 7 2 13"/><path d="M10 12h4M10 16h4"/>') },
   { label: "Barbers", href: "/find?q=barber%20near%20me", color: "#3897f0", icon: TI('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/>') },
   { label: "Nails & beauty", href: "/find?q=nails%20near%20me", color: "#fd8d32", icon: TI('<path d="M12 3c3 4 4 7 4 10a4 4 0 0 1-8 0c0-3 1-6 4-10z"/><path d="M10 14h4"/>') },

@@ -78,8 +78,8 @@ export default function Space() {
           <i style={{ width: `${pct}%`, background: "var(--grad)" }} />
         </div>
         <div className="space-key">
-          <span><i style={{ background: "#a067d6" }} />Goozio</span>
-          {quota > 0 && <span><i style={{ background: "#eee8f5" }} />Available to Goozio: {size(Math.max(0, quota - (used || 0)))}</span>}
+          <span><i style={{ background: "#9e9e9e" }} />Goozio</span>
+          {quota > 0 && <span><i style={{ background: "#eeeeee" }} />Available to Goozio: {size(Math.max(0, quota - (used || 0)))}</span>}
         </div>
       </div>
       <div className="sp-list">

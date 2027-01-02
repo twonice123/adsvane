@@ -106,7 +106,7 @@ export default function Shared({ businessId, rows }: { businessId: string; rows:
             </div>
           </form>
         ) : (
-          <button type="button" className="sp-row" style={{ color: "#6a3fb5", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add user</button>
+          <button type="button" className="sp-row" style={{ color: "#111111", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add user</button>
         )}
       </div>
       {!open && !link && err && <p className="err" role="alert">{err}</p>}

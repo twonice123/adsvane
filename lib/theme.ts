@@ -32,13 +32,13 @@ export const THEME_PARTS: { key: keyof Omit<Theme, "preset">; label: string; mix
 
 export const GOOZIO: Theme = {
   preset: "goozio",
-  page: ["#f3edfc", "#fdf2f8"],
-  button: ["#4c3a99", "#8a3fb8", "#d0468f"],
+  page: ["#ffffff"],
+  button: ["#111111"],
   name: "#0d0b12",
   bio: "#3d3848",
   hl: "#0d0b12",
-  icon: "#5a48a8",
-  link: "#4c3a99",
+  icon: "#111111",
+  link: "#111111",
 };
 
 export const PRESETS: { id: string; label: string; t: Theme }[] = [
