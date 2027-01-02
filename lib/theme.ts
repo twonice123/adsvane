@@ -143,5 +143,7 @@ export function themeVars(t: Theme): CSSProperties {
 /** The page background, as a CSS rule for the whole page. */
 export function pageCss(t: Theme) {
   const muted = isDark(t.page) ? "rgba(255,255,255,.75)" : "#6f6a7a";
-  return `html{background:${t.page[0]} ${t.page.length > 1 ? `linear-gradient(180deg,${t.page.join(",")})` : "none"} fixed}.bcrumb,.bcrumb a,.dwrap>.note,.dash-photos>.muted{color:${muted}!important}`;
+  const bg = `${t.page[0]} ${t.page.length > 1 ? `linear-gradient(180deg,${t.page.join(",")})` : "none"} fixed`;
+  // the top bar sits on the same background, with black or white writing (no purple band)
+  return `html{background:${bg}}body>header.bar{background:${bg};--bar-ink:${inkOn(t.page)}}.bcrumb,.bcrumb a,.dwrap>.note,.dash-photos>.muted{color:${muted}!important}`;
 }
