@@ -2742,3 +2742,40 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .pv-app.messages>span{background:#34c759}
 .pv-app.copy>span{background:var(--grad)}
 .pv-app.more>span{background:#ece8f3;color:var(--ink)}
+
+/* Jan 2 2027 — Camera: clean, no purple. Plain white icons straight on the camera picture (like Clips). */
+.gz-shade,.gz-shade.rec,.gz-shade.open{height:200px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
+.gz-shade-top{background:linear-gradient(180deg,rgba(0,0,0,.28),transparent)}
+.gz-ib,.lv-x{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.gz-chip,.gz-snd{background:rgba(0,0,0,.35);border:0}
+.gz-dot{background:#ff3b30}
+.gz-prog i{background:#fff}
+.gz-ring{background:none;box-shadow:none;border:5px solid #fff;padding:5px;box-sizing:border-box}
+.gz-ring.rec{border:0;padding:7px;background:conic-gradient(#fff calc(var(--p) * 360deg),rgba(255,255,255,.35) 0)}
+.gz-ring.rec span{background:rgba(0,0,0,.25)}
+.gz-ring.rec span::after{background:#ff3b30}
+.gz-up svg,.gz-up-pic{background:rgba(0,0,0,.2)}
+.gz-mini button{background:rgba(0,0,0,.2)}
+.gz-mini button.on{border-color:#fff;box-shadow:0 0 0 2px #fff}
+.gz-fx.on img{box-shadow:0 0 0 2px #fff}
+.gz-card.on i::after{background:#fff}
+.gz-bar{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;height:56px}
+.gz-bar button{font-size:11.5px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.gz-bar button svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.gz-bar button.on{color:#fff}
+.lv-modes,.gz-bottom .lv-modes{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lv-modes button{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lv-modes button.on{background:none;color:#fff}
+.gz-mode{background:rgba(0,0,0,.35);border:0}
+.gz-mode button.on,.gz-cats button.on{color:#111}
+.gz-more i{background:rgba(0,0,0,.35)}
+/* Effects sheet: neutral grey/black instead of purple */
+.gz-sheet-back{background:rgba(0,0,0,.4)}
+.gz-sheet{color:#111}
+.gz-grab{background:#d9d9d9}
+.gz-sheet-top button{color:#111}
+.gz-tabs button{background:#f1f1f2;color:#333}
+.gz-tabs button.on{background:#111;color:#fff}
+.gz-sheet h3{color:#8a8a8e}
+.gz-card.big{color:#222}
+.gz-card.big.on i::after{background:#111}
