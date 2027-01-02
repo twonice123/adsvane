@@ -2820,3 +2820,7 @@ button.sp-back{cursor:pointer;font-family:inherit;padding:0}
 .hl-circle i{color:#111}
 .hl-new{color:#111;background:#fff;border-color:#c8c8ce}
 .bnav .bnav-plus::before{background:#111;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+/* Round buttons beside Contact: black icons on white, like the Posts / Reviews / Rating card (user's ask).
+   The picked tab is a black circle with a white icon. Page colors no longer change this row. */
+.mp-biz .mp-r:not(.mp-r-edit),.mp-biz.themed .mp-r:not(.mp-r-edit){color:#111;background:#fff}
+.mp-biz .mp-r.on:not(.mp-r-edit),.mp-biz.themed .mp-r.on:not(.mp-r-edit){background:#111;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
