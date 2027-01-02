@@ -3,15 +3,15 @@
 // through the free Mediabunny library (MPL-2.0). Returns null when this phone can't, so callers fall back
 // to the older play-and-record way.
 
-// Posted videos: up to 3 minutes, 720 x 1280 at most, about 11 MB a minute. On a phone screen this looks the
-// same as 1080p and is what short-video apps serve to most phones.
+// Posted videos: up to 3 minutes, Full HD (1080 x 1920) at most, about 26 MB a minute: sharp and clear on
+// phone screens, like the big short-video apps (Jan 2 2027: raised from 720p at 1.4 Mbps, which looked soft).
 export const MAX_VIDEO_SECONDS = 180;
-export const OUT_SHORT = 720;
-export const OUT_LONG = 1280;
-export const OUT_VIDEO_BITRATE = 1_400_000;
-export const OUT_AUDIO_BITRATE = 96_000;
-// Already this small (bits per second, all in) and no bigger than 720p: post it as it is.
-const SMALL_ENOUGH_BPS = 1_800_000;
+export const OUT_SHORT = 1080;
+export const OUT_LONG = 1920;
+export const OUT_VIDEO_BITRATE = 3_500_000;
+export const OUT_AUDIO_BITRATE = 128_000;
+// Already this small (bits per second, all in) and no bigger than 1080p: post it as it is.
+const SMALL_ENOUGH_BPS = 4_000_000;
 
 export function outSize(w: number, h: number) {
   const s = Math.min(1, OUT_SHORT / Math.min(w, h), OUT_LONG / Math.max(w, h));
