@@ -72,7 +72,7 @@ export default function Trusted({ list }: { list: T[] }) {
             </div>
           </form>
         ) : (
-          list.length < 5 && <button type="button" className="sp-row" style={{ color: "#6a3fb5", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add trusted contact</button>
+          list.length < 5 && <button type="button" className="sp-row" style={{ color: "#111111", fontWeight: 700 }} onClick={() => setOpen(true)}>+ Add trusted contact</button>
         )}
       </div>
       {!open && err && <p className="err" role="alert">{err}</p>}

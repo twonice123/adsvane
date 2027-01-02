@@ -43,7 +43,7 @@ export async function sendLoginCode(supabase: SupabaseClient, purpose: "login" |
   const ok = await sendEmail(
     to,
     `${code} is your Goozio code`,
-    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#0d0b12"><p>Your Goozio login code is:</p><p style="font-size:32px;font-weight:700;letter-spacing:6px;color:#4c3a99">${code}</p><p>It works for 10 minutes. If you didn't try to log in, change your password right away.</p></div>`,
+    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#111111"><p>Your Goozio login code is:</p><p style="font-size:32px;font-weight:700;letter-spacing:6px;color:#111111">${code}</p><p>It works for 10 minutes. If you didn't try to log in, change your password right away.</p></div>`,
     `Your Goozio login code is ${code}. It works for 10 minutes. If you didn't try to log in, change your password right away.`
   );
   if (!ok) return { error: "We couldn't send the email. Please try again." };

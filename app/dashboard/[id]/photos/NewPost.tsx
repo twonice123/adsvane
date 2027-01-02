@@ -33,11 +33,11 @@ const I = {
   share: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6v-3.5c-5 0-8 1.5-10 5 .7-5.2 3.5-9.5 10-10.2z" /></svg>,
   chev: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   bulb: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" /></svg>,
-  up: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M12 17V8m-4 4 4-4 4 4" fill="none" stroke="#8a3fb8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  up: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M12 17V8m-4 4 4-4 4 4" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   draft: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 10h16M10 14h4" strokeLinecap="round" /></svg>,
   play: <svg viewBox="0 0 24 24" width="14" height="14" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>,
   x: <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>,
-  check: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#npg)" /><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><defs><linearGradient id="npg" x1="0" x2="1"><stop offset="0" stopColor="#4c3a99" /><stop offset="1" stopColor="#d0468f" /></linearGradient></defs></svg>,
+  check: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#npg)" /><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><defs><linearGradient id="npg" x1="0" x2="1"><stop offset="0" stopColor="#111111" /><stop offset="1" stopColor="#111111" /></linearGradient></defs></svg>,
 };
 
 export const SHARE: { key: Exclude<ShareTo, "">; label: string; icon: React.ReactNode }[] = [
