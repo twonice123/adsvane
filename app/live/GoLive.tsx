@@ -14,7 +14,6 @@ import Viewers from "./Viewers";
 import LiveEffects, { FxI } from "./LiveEffects";
 import { FxRenderer, engineReady, fxById, loadEngine, needs, type Fx } from "@/lib/camfx";
 
-const OK_KEY = "gz_live_ok";
 
 // Before going live: the camera fills the screen, with a title box and the Go Live button.
 export function Setup({
@@ -23,9 +22,6 @@ export function Setup({
   pic,
   title,
   setTitle,
-  agreed,
-  setAgreed,
-  askAgree,
   busy,
   err,
   onGo,
@@ -46,9 +42,6 @@ export function Setup({
   pic: string | null;
   title: string;
   setTitle: (t: string) => void;
-  agreed: boolean;
-  setAgreed: (b: boolean) => void;
-  askAgree: boolean;
   busy: boolean;
   err: string | null;
   onGo: () => void;
@@ -109,14 +102,9 @@ export function Setup({
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
           </button>
         )}
-        {askAgree && (
-          <label className="lv-agree">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>I&apos;m 18 or older and I&apos;ll follow the <Link href="/live-policy" target="_blank">Live Policy</Link>.</span>
-          </label>
-        )}
+        <p className="lv-terms">By going LIVE, you agree to the <Link href="/live-policy" target="_blank">Live Policy</Link>.<br />Children can appear only with a parent or guardian.</p>
         {err && <p className="lv-err">{err}</p>}
-        <button type="button" className="lv-go" onClick={onGo} disabled={busy || (askAgree && !agreed)}>
+        <button type="button" className="lv-go" onClick={onGo} disabled={busy}>
           {busy ? "Starting…" : goLabel}
         </button>
         <Modes on="live" onCamera={onPost} />
@@ -183,8 +171,6 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
   facingRef.current = facing;
   const [phase, setPhase] = useState<Phase>("setup");
   const [title, setTitle] = useState("");
-  const [agreed, setAgreed] = useState(false);
-  const [askAgree, setAskAgree] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -207,10 +193,6 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
   const [micOff, setMicOff] = useState(false);
   const micOffRef = useRef(false);
   micOffRef.current = micOff;
-
-  useEffect(() => {
-    setAskAgree(localStorage.getItem(OK_KEY) !== "1");
-  }, []);
 
   const [gate, allow] = useCamAsk();
 
@@ -399,7 +381,6 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
   async function go() {
     if (!stream.current) return setErr("Your camera isn't ready yet.");
     setErr(null);
-    localStorage.setItem(OK_KEY, "1");
     setPhase("count");
     const counting = (async () => {
       for (let n = 3; n > 0; n--) {
@@ -553,9 +534,6 @@ export default function GoLive({ me, name, pic, businessId, back, resume = null 
           pic={pic}
           title={title}
           setTitle={setTitle}
-          agreed={agreed}
-          setAgreed={setAgreed}
-          askAgree={askAgree && !back4}
           busy={busy || phase === "count"}
           counting={phase === "count"}
           err={err}
